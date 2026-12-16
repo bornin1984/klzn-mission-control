@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KLZN Alliance Rankings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* VOICE work: an alliance scoreboard to share with officers, dense and exact
+   IDEA a field-issued unit roster board: stencilled header, olive drab, ruled rows
+   PICTURE the full ranked roster with a points bar in every row, top three on a podium beside the title
+   COLOUR sand ground, olive drab fields, signal red for missed minimums; night is gunmetal
+   TYPE Saira Stencil One for the unit name + Barlow / Barlow Condensed for figures
+   LAYOUT olive title band with week picker, podium and key figures, then the sortable roster full width; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#efe9d6,#11150d);--ink:light-dark(#1b2112,#ebe6d4);--mute:light-dark(#5b6148,#a5a88f);--olive:light-dark(#46552a,#2f3a1c);--oliveInk:#f3efdf;--bar:light-dark(#6f8240,#93a965);--rule:light-dark(#cfc7ad,#2b3220);--red:light-dark(#b8322a,#ff6b5c);--card:light-dark(#f7f3e6,#181d12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--olive);color:var(--oliveInk)}
+.unit{font-family:"Saira Stencil One",Impact,sans-serif;font-size:clamp(18px,2.4vw,24px);letter-spacing:.02em;margin:0;opacity:.85}
+.headrow{display:flex;flex-wrap:nowrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.bar{position:sticky;top:0;z-index:5;background:var(--olive);color:var(--oliveInk);padding:14px max(5vw,16px,env(safe-area-inset-right,0px)) 10px max(5vw,16px,env(safe-area-inset-left,0px))}
+.hero.band{padding-top:2px}
+.daysrow{display:flex;justify-content:flex-end;margin-bottom:18px}
+.pick{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 36px 8px 12px;border:1px solid rgba(243,239,223,.5);border-radius:4px;background:rgba(0,0,0,.18);color:var(--oliveInk);appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat;cursor:pointer}
+.pickrow{display:flex;gap:8px;align-items:center;min-width:0}
+.lang{font:600 14px Barlow,sans-serif;min-height:44px;padding:0 12px;border:1px solid rgba(243,239,223,.5);border-radius:4px;background:transparent;color:var(--oliveInk);cursor:pointer;white-space:nowrap}
+.lang:focus-visible{outline:2px solid var(--oliveInk);outline-offset:2px}
+html[lang=ko] body{word-break:keep-all}
+.pick option{color:#1b2112;background:#f7f3e6}
+.pick:focus-visible{outline:2px solid var(--oliveInk);outline-offset:2px}
+.hero h1{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:20ch}
+.sub{margin:12px 0 0;font-size:16px;opacity:.85;max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;margin-top:28px;background:rgba(243,239,223,.25);border:1px solid rgba(243,239,223,.25)}
+.fg{background:var(--olive);padding:14px 16px}
+.fg b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
+.fg span{font-size:14px;opacity:.85}
+.sum{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sum li{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;font-size:clamp(20px,2.4vw,26px);line-height:1.2;padding-left:22px;position:relative}
+.sum li::before{content:"";position:absolute;left:2px;top:.45em;width:9px;height:9px;background:var(--oliveInk);opacity:.7}
+.sum li:first-child{font-size:clamp(28px,3.6vw,40px);font-weight:700;line-height:1.1;margin-bottom:4px}
+.sum li:first-child::before{top:.4em;width:11px;height:11px;opacity:1}
+.sum b{font-weight:700}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:14px;opacity:.85;margin:0 0 12px}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.pd{background:var(--card);color:var(--ink);padding:12px 14px 0;text-align:center}
+.pd .nm{font-weight:700;font-size:16px;overflow-wrap:anywhere;line-height:1.2}
+.pd .pts{font-size:22px;font-weight:700;color:var(--bar)}
+.pd .blk{margin:10px -14px 0;background:var(--ink);color:var(--bg);font-family:"Saira Stencil One",Impact,sans-serif;font-size:28px;display:grid;place-items:center}
+.pd:nth-child(1) .blk{height:64px}.pd:nth-child(2) .blk{height:96px}.pd:nth-child(3) .blk{height:44px}
+</style>
+<div class="bar" id="bar">
+ <div class="wrap headrow">
+  <p class="unit">[KLZN] Killzone</p>
+  <div class="pickrow"><select class="pick" id="view" aria-label="Choose a week or all time"></select><button type="button" class="lang" id="lang" lang="ko">한국어</button></div>
+ </div>
+</div>
+<header class="hero band">
+ <div class="wrap">
+  <div class="daysrow"><div class="days" id="days" aria-label="Days counted this week"></div></div>
+  <div class="top">
+   <div>
+    <h1 id="title" class="vh">KLZN Alliance Rankings</h1>
+    <ul class="sum" id="sum"><li>Loading rankings…</li></ul>
+    <p class="sub" id="sub"></p>
+   </div>
+   <div>
+    <p class="lead" id="podlead"></p>
+    <div class="pod" id="pod"></div>
+   </div>
+  </div>
+  <div class="figs" id="figs"></div>
+ </div>
+</header>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:flex-start;margin-bottom:12px}
+.tools input{font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;width:min(320px,100%);border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:4px}
+.tools input:focus-visible,th button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.count{font-size:14px;color:var(--mute)}
+.days{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:13px;color:var(--oliveInk)}
+.days[hidden]{display:none}
+.days .lbl{opacity:.75;margin-right:2px}
+.dy{display:inline-flex;align-items:center;gap:5px;opacity:.55}
+.dy i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}
+.dy.on{opacity:1;font-weight:600}
+.dy.on i{background:currentColor}
+@media(max-width:600px){.headrow{gap:8px 10px}.daysrow{justify-content:flex-start;margin-bottom:14px}.bar{padding-top:12px;padding-bottom:8px}.unit{font-size:16px;white-space:nowrap}.pick{font-size:14px;min-height:40px;padding:6px 30px 6px 10px;background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%}.days{gap:4px 7px;font-size:12px}.dy{gap:4px}.days .lbl{margin-right:0}}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--card)}
+.seg[hidden]{display:none}
+.seg button{all:unset;cursor:pointer;padding:0 16px;min-height:42px;display:inline-flex;align-items:center;font-weight:600;font-size:14px;color:var(--mute)}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.mute{color:var(--mute);font-weight:400}
+.ths{display:none}
+.dd{display:block;white-space:nowrap;font-size:13px}
+#roster.dayv td.cm{overflow-wrap:normal}
+td.topc{text-align:right;font-weight:600;overflow-wrap:anywhere}
+#roster.dayv thead th:nth-child(1){text-align:left}#roster.dayv thead th:nth-child(2){text-align:right}
+.tools .grow{flex:1 1 auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.scroll{overflow-x:clip}
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead th{position:sticky;top:var(--barh,0px);background:var(--bg);z-index:1;border-bottom:2px solid var(--ink);text-align:right;padding:0}
+thead th:nth-child(2){text-align:left}
+th button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;padding:10px 8px;min-height:24px;font-weight:600;font-size:14px;white-space:nowrap}
+th button[aria-sort]::after{content:" ▼";font-size:11px;color:var(--red)}
+th button[aria-sort=ascending]::after{content:" ▲"}
+td{padding:8px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:middle}
+td.cm{text-align:left;font-weight:600;overflow-wrap:anywhere}
+td.rk{color:var(--mute);width:3.5em}
+.tot{min-width:9.5em}
+.tot .num{font-weight:700;font-size:16px}
+.track{height:5px;background:var(--rule);margin-top:4px}
+.track i{display:block;height:100%;background:var(--bar)}
+.bad{color:var(--red);font-weight:700}
+.dlt{font-size:12px;font-weight:700;margin-left:5px;white-space:nowrap}.dlt.up{color:#2f7a33}.dlt.dn{color:var(--red)}.dlt.eq{color:var(--mute)}
+@media(max-width:600px){.dlt{display:block;margin:2px 0 0;font-size:11px}}
+.ast{color:var(--red);font-weight:700;margin-left:2px}
+.note{font-size:14px;color:var(--mute);margin:12px 0 0;max-width:70ch}
+.note+.note{margin-top:4px}
+.empty{padding:24px 8px;color:var(--mute);text-align:center}
+@media(max-width:600px){table{font-size:12px}td{padding:7px 2px}th button{padding:8px 2px;font-size:11px;white-space:normal;line-height:1.2;max-width:5em;margin-left:auto}thead th:nth-child(2) button{margin-left:0}.tot{min-width:0;width:5.6em}.tot .num{font-size:12px}td.rk{width:1.6em}}
+@media(max-width:600px){#roster.dayv thead th:nth-child(1) button{margin-left:0}th button{width:auto}#roster.dayv thead th:nth-child(6) button{max-width:6.5em}#roster.dayv thead th:nth-child(2) button{margin-left:auto}}
+@media(max-width:600px){.lang{min-height:40px;padding:0 8px;font-size:13px}.pickrow{gap:6px}}
+@media(max-width:380px){.unit{font-size:14px}.pick{font-size:13px;padding:6px 26px 6px 8px}.headrow{gap:8px 6px}}
+</style>
+<main class="band" style="padding-top:20px">
+ <div class="wrap">
+  <div class="tools">
+   <input id="q" type="search" placeholder="Find a commander" aria-label="Find a commander">
+   <div class="seg" id="seg" role="group" aria-label="Table view"><button type="button" data-t="totals" aria-pressed="true" id="segT">Totals</button><button type="button" data-t="days" aria-pressed="false" id="segD">By day</button></div>
+  </div>
+  <div class="scroll">
+   <table id="roster">
+    <thead id="head"></thead>
+    <tbody id="rows"></tbody>
+   </table>
+  </div>
+  <p class="note" id="note1"></p>
+  <p class="note" id="note3" hidden></p>
+  <p class="note" id="note4" hidden></p>
+ </div>
+</main>
+
+<style>
+footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
+footer p{margin:0 0 6px}
+</style>
+<footer class="band">
+ <div class="wrap">
+  <p id="note2"></p>
+  <p id="src">Source: Last War, Ranking, Daily Rank, alliance view. Monday to Friday are captured after each day ends, so they are final. Saturday is captured just before the 9 PM ET reset, the last point the game shows it; the game shows no data on Sunday. A minimum missed counts any day under the minimum, including zero.</p>
+  <p><em>Made in Palm Coast</em> 🌴</p>
+ </div>
+</footer>
+
+<script>
+{
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat'];
+const THEMES={Mon:'Drone',Tue:'Building',Wed:'Research',Thu:'Hero',Fri:'Total Mob.',Sat:'Buster'};
+const THEME={Mon:'Drone Day',Tue:'Building Day',Wed:'Research Day',Thu:'Hero Day',Fri:'Total Mobilization',Sat:'Buster Day'};
+const START=Date.UTC(2026,10,30);
+let LANG='en';const KO=()=>LANG==='ko';const tx=(en,ko)=>KO()?ko:en;const LOC=()=>KO()?'ko-KR':'en-US';
+const THEME_KO={Mon:'레이더 훈련',Tue:'기지 건설',Wed:'테크 연구',Thu:'영웅 육성',Fri:'전면 준비',Sat:'적군 토벌'};
+const DAY_KO={Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'};
+const dayLab=d=>KO()?DAY_KO[d]:d;
+const SRC_EN='Source: Last War, Ranking, Daily Rank, alliance view. Monday to Friday are captured after each day ends, so they are final. Saturday is captured just before the 9 PM ET reset, the last point the game shows it; the game shows no data on Sunday. A minimum missed counts any day under the minimum, including zero.';
+const SRC_KO='출처: 라스트 워 랭킹 > 일일 랭킹, 연맹 보기. 월요일~금요일은 하루가 끝난 뒤 기록하므로 확정값입니다. 토요일은 게임에서 마지막으로 볼 수 있는 미국 동부 시간 오후 9시 초기화 직전에 기록합니다. 일요일에는 게임에 데이터가 없습니다. 최소 기준 미달은 0점을 포함해 최소 기준보다 낮은 모든 날을 셉니다.';
+function applyStatic(){
+ document.documentElement.lang=LANG;
+ $('lang').textContent=tx('한국어','English');$('lang').lang=tx('ko','en');$('lang').setAttribute('aria-label',tx('한국어로 보기','View in English'));
+ $('segT').textContent=tx('Totals','합계');$('segD').textContent=tx('By day','요일별');
+ $('q').placeholder=tx('Find a commander','지휘관 찾기');$('q').setAttribute('aria-label',$('q').placeholder);
+ $('src').textContent=tx(SRC_EN,SRC_KO);
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('en-US');
+const short=n=>n>=1e9?(n/1e9).toFixed(2)+'B':(n/1e6).toFixed(1)+'M';
+const wkMs=w=>{const [y,m,d]=w.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const dayNum=(w,d)=>Math.round((wkMs(w)-START)/864e5)/7*6+DAYS.indexOf(d)+1;
+const dateOf=(w,d)=>new Date(wkMs(w)+DAYS.indexOf(d)*864e5);
+const md=dt=>KO()?dt.toLocaleDateString('ko-KR',{month:'long',day:'numeric',timeZone:'UTC'})+' ('+dt.toLocaleDateString('ko-KR',{weekday:'short',timeZone:'UTC'})+')':dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
+const mdn=dt=>dt.toLocaleDateString(LOC(),{month:KO()?'long':'short',day:'numeric',timeZone:'UTC'});
+const mdy=dt=>dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+
+let tab='totals',H=[],WEEKS=[],MINS=[],PL={},MERGED={},view='',sortK='total',dir=-1,q='',cur=null;
+const canon=id=>{let s=0;while(MERGED[id]&&s++<50)id=MERGED[id];return id};
+const $=id=>document.getElementById(id);
+
+function minFor(w){let m=MINS[0]?MINS[0].min:0;for(const x of MINS)if(x.week<=w)m=x.min;return m}
+function mode(arr){const c={};arr.forEach(v=>c[v]=(c[v]||0)+1);return +Object.keys(c).sort((a,b)=>c[b]-c[a]||b-a)[0]}
+
+function build(v){
+ const rows=v==='all'?H:H.filter(r=>r.w===v);
+ const lastDay=Math.max(...rows.map(r=>r.dn));
+ const by=new Map();
+ for(const r of rows){let p=by.get(r.id);if(!p){p={id:r.id,name:r.c,ndn:r.dn,total:0,days:0,zeros:0,missed:0,weeks:new Set()};by.set(r.id,p)}if(r.dn>=p.ndn){p.name=r.c;p.ndn=r.dn}if(v!=='all'){p.day=p.day||{};p.day[r.d]=r.p}p.total+=r.p;p.days++;p.weeks.add(r.w);if(r.p===0)p.zeros++;if(r.p<r.min)p.missed++}
+ if(v==='all')for(const p of by.values())if(PL[p.id])p.name=PL[p.id];
+ const hits=new Map();
+ for(const r of H){if(r.dn>lastDay||r.p<r.min)continue;if(!hits.has(r.id))hits.set(r.id,[]);hits.get(r.id).push(r.dn)}
+ const list=[...by.values()];
+ for(const p of list){
+  const d=[...new Set(hits.get(p.id)||[])].sort((a,b)=>a-b);
+  let best=0,run=0,prev=null;
+  for(const x of d){run=(prev!==null&&x===prev+1)?run+1:1;if(run>best)best=run;prev=x}
+  p.best=best;p.cur=(d.length&&d[d.length-1]===lastDay)?run:0;
+ }
+ list.sort((a,b)=>b.total-a.total);
+ list.forEach((p,i)=>p.rank=i+1);
+ const full=mode(list.map(p=>p.days));
+ list.forEach(p=>p.part=p.days<full);
+ const irl=new Set(v==='all'?[]:((MINS.find(x=>x.week===v)||{}).irl||[]).map(canon));
+ list.forEach(p=>p.irl=irl.has(p.id));
+ const dset=[...new Set(rows.map(r=>r.dn))].sort((a,b)=>a-b);
+ const first=rows.find(r=>r.dn===dset[0]),last=rows.find(r=>r.dn===dset[dset.length-1]);
+ const got=new Set(rows.map(r=>r.d));
+ return {list,first,last,weeks:new Set(rows.map(r=>r.w)).size,got,min:v==='all'?0:minFor(v)};
+}
+
+function show(v){
+ view=v;cur=build(v);
+ $('view').value=v;
+ if(all0(v))tab='totals';$('seg').hidden=all0(v);[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tab));setHash();
+ const L=cur.list,lead=L[0],all=v==='all';
+ $('title').textContent=all?tx('KLZN all-time summary','KLZN 전체 기간 요약'):tx('KLZN summary, week of ','KLZN 주간 요약, ')+md(dateOf(v,'Mon'));
+ {const rows=all?H:H.filter(r=>r.w===v),dt=new Map();
+  for(const r of rows){const k=r.w+'|'+r.d;const o=dt.get(k)||{h:0,n:0,t:0};o.n++;o.t+=r.p;if(r.p>=r.min)o.h++;dt.set(k,o)}
+  const ds=[...dt.entries()].sort((a,b)=>b[1].h-a[1].h||b[1].t-a[1].t);
+  const hl=o=>KO()?o.n+'명 중 '+o.h+'명 최소 기준 달성':o.h+' of '+o.n+' hit the minimum';
+  const dl=k=>{const [w,d]=k.split('|'),x=dateOf(w,d);return all?md(x):x.toLocaleDateString(LOC(),{weekday:'long',timeZone:'UTC'})};
+  const zd=L.reduce((a,p)=>a+p.zeros,0),zc=L.filter(p=>p.zeros).length,md2=L.reduce((a,p)=>a+p.missed,0),mc=L.filter(p=>p.missed).length;
+  const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+  const midwk=!all&&!cur.got.has('Sat'),nd0=dt.size;
+  const items=KO()?[(all?'전체 기간 1위: '+esc(lead.name)+' ('+short(lead.total)+')':midwk?'현재 연맹 1위: '+esc(lead.name)+' ('+nd0+'일간 '+short(lead.total)+')':'연맹 1위: '+esc(lead.name)+' ('+short(lead.total)+')'),
+   '지휘관 '+mc+'명이 최소 기준 '+md2+'회 미달',
+   '지휘관 '+zc+'명, 0점 '+zd+'회']:[esc(lead.name)+(all?' leads all time with '+short(lead.total):midwk?' leads the alliance with '+short(lead.total)+' over '+nd0+(nd0===1?' day':' days'):' led the alliance with '+short(lead.total)),
+   pl(mc,'commander')+' missed minimums '+pl(md2,'time'),
+   pl(zd,'zero day')+', from '+pl(zc,'commander')];
+  items.push(
+   ...(()=>{const nd=dt.size,ev=L.filter(p=>p.days===nd&&p.missed===nd&&!p.irl).sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'})).map(p=>esc(p.name));if(!ev.length)return [];if(KO())return [ev.join(', ')+': 매일 최소 기준 미달'];const j=ev.length===1?ev[0]:ev.slice(0,-1).join(', ')+' and '+ev[ev.length-1];return [j+' missed minimums every day']})(),
+   ...(()=>{if(all)return [];const prev=WEEKS[WEEKS.indexOf(v)+1];if(!prev)return [];
+    const pr=H.filter(r=>r.w===prev),now=new Set(L.map(p=>p.id)),was=new Map();for(const r of pr){const o=was.get(r.id);if(!o||r.dn>=o.dn)was.set(r.id,{n:r.c,dn:r.dn})}
+    const cmp=(a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'});
+    const gone=[...was].filter(([id])=>!now.has(id)).map(([,o])=>o.n).sort(cmp).map(esc),came=L.filter(p=>!was.has(p.id)).map(p=>p.name).sort(cmp).map(esc);
+    const jn=a=>a.length===1?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];const out=[];
+    if(came.length)out.push(KO()?'연맹 가입: '+came.join(', '):jn(came)+' joined the alliance');
+    if(gone.length)out.push(KO()?'연맹 탈퇴: '+gone.join(', '):jn(gone)+' left the alliance');
+    return out})(),
+   ...(()=>{const ir=L.filter(p=>p.irl).map(p=>p.name).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(esc);if(!ir.length)return [];
+    return [KO()?'개인 사정(IRL)으로 불참: '+ir.join(', '):(ir.length===1?ir[0]:ir.slice(0,-1).join(', ')+' and '+ir[ir.length-1])+(midwk?(ir.length===1?' is':' are'):(ir.length===1?' was':' were'))+' off for IRL']})(),
+   ...(()=>{const hi=ds[0][1].h,lo=ds[ds.length-1][1].h,ord=k=>{const [w,d]=k.split('|');return dayNum(w,d)};
+    const pick=h=>ds.filter(x=>x[1].h===h).sort((a,b)=>ord(a[0])-ord(b[0]));
+    const names=g=>{const n=g.map(x=>dl(x[0]));return KO()?n.join(', '):n.length===1?n[0]:n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
+    const B=pick(hi),W=pick(lo);
+    if(ds.length===1)return [tx('Best day: ','최고의 날: ')+names(B)+', '+hl(B[0][1])];
+    if(hi===lo)return [KO()?names(B)+' 동률: 각각 '+hl(B[0][1]):names(B)+' tied, '+hl(B[0][1])+' each day'];
+    return [(B.length>1?tx('Best days: ','최고의 날: '):tx('Best day: ','최고의 날: '))+names(B)+', '+hl(B[0][1])+(B.length>1?tx(' each',' (각각)'):''),
+     (W.length>1?tx('Worst days: ','최악의 날: '):tx('Worst day: ','최악의 날: '))+names(W)+', '+hl(W[0][1])+(W.length>1?tx(' each',' (각각)'):'')]})());
+  $('sum').innerHTML=items.map(t=>'<li>'+t+'</li>').join('')}
+ const lg=dt=>KO()?md(dt):dt.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})+' '+dt.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+ const yr=dateOf(cur.last.w,cur.last.d).getUTCFullYear(),span=KO()?yr+'년 '+lg(dateOf(cur.first.w,cur.first.d))+' ~ '+lg(dateOf(cur.last.w,cur.last.d)):lg(dateOf(cur.first.w,cur.first.d))+' to '+lg(dateOf(cur.last.w,cur.last.d))+', '+yr;
+ $('sub').textContent=!all?'':KO()?'기록된 모든 주 합계, '+span+' ('+cur.weeks+'주). 각 날은 그 주의 최소 기준으로 판단합니다.':'Every tracked week added together, '+span+' ('+cur.weeks+(cur.weeks===1?' week':' weeks')+'). Each day is judged by that week\'s minimum.';
+ $('sub').hidden=!all;
+ $('podlead').textContent=all?tx('Top three all time','전체 기간 상위 3명'):'';$('podlead').hidden=!all;
+ $('pod').innerHTML=[1,0,2].filter(i=>L[i]).map(i=>'<div class="pd"><div class="nm">'+esc(L[i].name)+'</div><div class="pts num">'+short(L[i].total)+'</div><div class="blk">'+(i+1)+'</div></div>').join('');
+ const tot=L.reduce((a,p)=>a+p.total,0);
+ const clean=L.filter(p=>!p.part&&p.missed===0).length,miss=L.filter(p=>p.missed>0).length;
+ const mins=[...new Set((all?WEEKS:[v]).map(minFor))],mlab=mins.length===1?short(mins[0]):'';
+ const figs=KO()?[[short(tot),'연맹 합계'],[L.length,'랭킹 지휘관 수'],[clean,'매일 '+(mlab?mlab+' ':'')+'최소 기준 달성'],[miss,'하루 이상 미달']]:[[short(tot),'alliance total'],[L.length,'commanders ranked'],[clean,'hit the '+(mlab?mlab+' ':'')+'minimum every day'],[miss,'missed at least one day']];
+ $('figs').innerHTML=figs.map(f=>'<div class="fg"><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('');
+ const dEl=$('days');dEl.hidden=all;
+ if(!all){const got=new Set(H.filter(r=>r.w===v).map(r=>r.d));dEl.innerHTML='<span class="lbl">'+tx('Days counted','집계된 날')+'</span>'+DAYS.map(d=>{const on=got.has(d);return '<span class="dy'+(on?' on':'')+'" title="'+esc(md(dateOf(v,d)))+(on?tx(': counted',': 집계됨'):tx(': not counted yet',': 아직 집계 안 됨'))+'"><i aria-hidden="true"></i>'+dayLab(d)+'<span class="sr">'+(on?tx(' counted',' 집계됨'):tx(' not counted',' 집계 안 됨'))+'</span></span>'}).join('')}
+ $('note1').textContent=all?tx('* Not in the alliance for every tracked day, so their total does not cover every day.','* 기록된 모든 날에 연맹에 있지 않아, 합계에 모든 날이 포함되지 않았습니다.'):tx('* Joined or left the alliance during the week, so their total does not cover every day.','* 이번 주 중 연맹에 가입하거나 탈퇴하여, 합계에 모든 날이 포함되지 않았습니다.');
+ {const n3=$('note3'),any=L.some(p=>p.irl);n3.hidden=!any;n3.textContent=any?tx('** Missed some days this week because IRL','** 개인 사정(IRL)으로 이번 주 일부 날 불참'):'';}
+ $('note2').textContent=KO()?'연속: 최소 기준 이상을 연속으로 달성한 날 수입니다. 기록 첫날인 2026년 11월 30일(월)부터 '+(all?'마지막 기록일까지':'이번 주 마지막 날까지')+' 세며, 일요일은 건너뜁니다.':'Streaks: consecutive days at or above the minimum, counted from Monday, Nov 30, 2026, the first day tracked'+(all?', through the latest day captured.':', through the end of this week.')+' Sundays are skipped.';
+ render();
+}
+
+const tbody=$('rows');
+{const setBar=()=>document.documentElement.style.setProperty('--barh',$('bar').offsetHeight+'px');setBar();window.addEventListener('resize',setBar);try{new ResizeObserver(setBar).observe($('bar'))}catch(e){}}
+const all0=v=>v==='all';
+function setHash(){try{history.replaceState(null,'','#'+(view==='all'?'all-time':'week-'+view+(tab==='days'?'/by-day':''))+(KO()?'/ko':''))}catch(e){}}
+const COLS_EN={totals:[['rank','Rank'],['name','Name'],['total','Total'],['zeros','Zero days'],['missed','Missed minimums'],['cur','Current streak'],['best','Best streak']],days:[['day','Day'],['total','Alliance total'],['hit','Hit minimum'],['missed','Missed'],['zeros','Zeros'],['top','Top commander']]};
+const COLS_KO={totals:[['rank','순위'],['name','이름'],['total','합계'],['zeros','0점 일수'],['missed','최소 기준 미달'],['cur','현재 연속'],['best','최고 연속']],days:[['day','요일'],['total','연맹 합계'],['hit','기준 달성'],['missed','미달'],['zeros','0점'],['top','1위 지휘관']]};
+const val=(r,k)=>k==='top'?r.topP:r[k];
+function render(){
+ if(!cur)return;
+ const cols=(KO()?COLS_KO:COLS_EN)[tab];
+ if(!cols.some(c=>c[0]===sortK)){sortK=tab==='days'?'day':'total';dir=tab==='days'?1:-1}
+ $('head').innerHTML='<tr>'+cols.map(c=>'<th><button type="button" data-k="'+c[0]+'"'+(c[0]===sortK?' aria-sort="'+(dir<0?'descending':'ascending')+'"':'')+'>'+c[1]+'</button></th>').join('')+'</tr>';
+ const days=tab==='days';$('roster').classList.toggle('dayv',days);
+ $('q').hidden=days;$('note1').hidden=days;if(days)$('note3').hidden=true;else $('note3').hidden=!cur.list.some(p=>p.irl);
+ if(days){
+  const dr=DAYS.map((d,i)=>{const on=cur.got.has(d),e=cur.list.filter(p=>p.day&&p.day[d]!=null);let top=null;for(const p of e)if(!top||p.day[d]>top.day[d])top=p;
+   return {d,i,on,day:i,total:e.reduce((a,p)=>a+p.day[d],0),n:e.length,hit:e.filter(p=>p.day[d]>=cur.min).length,missed:e.filter(p=>p.day[d]<cur.min).length,zeros:e.filter(p=>p.day[d]===0).length,top,topP:top?top.day[d]:-1}});
+  const prevW=WEEKS[WEEKS.indexOf(view)+1],PV={};
+  if(prevW)for(const d of DAYS){const e=H.filter(r=>r.w===prevW&&r.d===d);if(e.length)PV[d]={n:e.length,hit:e.filter(r=>r.p>=r.min).length,zeros:e.filter(r=>r.p===0).length}}
+  const pct=(a,b)=>Math.round(a/b*100);
+  const dH=r=>{const o=PV[r.d];if(!o)return '';const dv=r.hit/r.n*100-o.hit/o.n*100,rd=Math.round(dv),t=tx('Last week: ','지난주: ')+(KO()?o.hit+'/'+o.n:o.hit+' of '+o.n)+' ('+pct(o.hit,o.n)+'%)';
+   return rd===0?'<span class="dlt eq" title="'+esc(t)+'">–</span>':'<span class="dlt '+(rd>0?'up':'dn')+'" title="'+esc(t)+'" aria-label="'+esc(t)+'">'+(rd>0?'▲':'▼')+Math.abs(rd)+'%</span>'};
+  const dZ=r=>{const o=PV[r.d];if(!o)return '';const dv=r.zeros-o.zeros,t=tx('Last week: ','지난주: ')+o.zeros;
+   return dv===0?'<span class="dlt eq" title="'+esc(t)+'">–</span>':'<span class="dlt '+(dv<0?'up':'dn')+'" title="'+esc(t)+'" aria-label="'+esc(t)+'">'+(dv>0?'▲':'▼')+Math.abs(dv)+'</span>'};
+  $('note4').hidden=!prevW;$('note4').textContent=prevW?tx('▲▼ Change from the same day last week. Green is better, red is worse. Hit minimum compares the share of commanders.','▲▼ 지난주 같은 요일 대비 변화. 초록색은 개선, 빨간색은 악화. 기준 달성은 지휘관 비율로 비교합니다.'):'';
+  const on=dr.filter(r=>r.on),off=dr.filter(r=>!r.on);
+  on.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return (x-y)*dir||a.i-b.i});
+  const lab=r=>'<b>'+(KO()?THEME_KO[r.d]:THEME[r.d])+'</b><span class="mute dd">'+(KO()?md(dateOf(view,r.d)):r.d+' '+mdn(dateOf(view,r.d)))+'</span>';
+  tbody.innerHTML=on.map(r=>'<tr><td class="cm">'+lab(r)+'</td><td class="num" style="font-weight:700">'+short(r.total)+'</td><td class="num">'+(KO()?r.hit+'/'+r.n:r.hit+' of '+r.n)+dH(r)+'</td><td class="num'+(r.missed?' bad':'')+'">'+r.missed+'</td><td class="num"><span'+(r.zeros?' class="bad"':'')+'>'+r.zeros+'</span>'+dZ(r)+'</td><td class="topc">'+(r.top?esc(r.top.name)+' <span class="num mute">'+short(r.topP)+'</span>':'–')+'</td></tr>').join('')
+   +off.map(r=>'<tr><td class="cm">'+lab(r)+'</td><td colspan="5" class="empty" style="text-align:left;padding:8px">'+tx('Not counted yet','아직 집계 안 됨')+'</td></tr>').join('');
+  return;
+ }
+ $('note4').hidden=true;
+ const max=cur.list[0].total||1;
+ let list=cur.list.filter(r=>!q||r.name.toLowerCase().includes(q));
+ list.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);const c=typeof x==='string'?x.localeCompare(y,undefined,{sensitivity:'base'}):x-y;return c*dir||b.total-a.total});
+ const nm=r=>'<td class="rk num">'+r.rank+'</td><td class="cm">'+esc(r.name)+(r.part?'<span class="ast">*</span>':'')+(r.irl?'<span class="ast">**</span>':'')+'</td>';
+ const row=r=>'<tr>'+nm(r)+'<td class="tot"><span class="num">'+fmt(r.total)+'</span><div class="track"><i style="width:'+(r.total/max*100).toFixed(1)+'%"></i></div></td><td class="num'+(r.zeros?' bad':'')+'">'+r.zeros+'</td><td class="num'+(r.missed?' bad':'')+'">'+r.missed+'</td><td class="num">'+r.cur+'</td><td class="num">'+r.best+'</td></tr>';
+ tbody.innerHTML=list.length?list.map(row).join(''):'<tr><td colspan="'+cols.length+'" class="empty">'+tx('No commander matches that name.','일치하는 지휘관이 없습니다.')+'</td></tr>';
+}
+$('head').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;if(sortK===k)dir=-dir;else{sortK=k;dir=(k==='rank'||k==='name'||k==='day')?1:-1}render()});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||b.dataset.t===tab)return;tab=b.dataset.t;sortK=tab==='days'?'day':'total';dir=tab==='days'?1:-1;[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));setHash();render()});
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('view').addEventListener('change',e=>show(e.target.value));
+
+function fillPicker(){$('view').innerHTML=WEEKS.map(w=>{const lo={d:'Mon'},hi={d:'Sat'};return '<option value="'+esc(w)+'">'+(KO()?esc(mdn(dateOf(w,lo.d)))+'~'+esc(dateOf(w,lo.d).getUTCMonth()===dateOf(w,hi.d).getUTCMonth()?dateOf(w,hi.d).getUTCDate()+'일':mdn(dateOf(w,hi.d)))+' 주간':'Week of '+esc(mdn(dateOf(w,lo.d)))+'–'+esc(dateOf(w,lo.d).getUTCMonth()===dateOf(w,hi.d).getUTCMonth()?String(dateOf(w,hi.d).getUTCDate()):mdn(dateOf(w,hi.d))))+'</option>'}).join('')+'<option value="all">'+tx('All time','전체 기간')+'</option>';$('view').setAttribute('aria-label',tx('Choose a week or all time','주 또는 전체 기간 선택'))}
+function fromHash(){let h=location.hash.slice(1);const ko=h.endsWith('/ko');if(ko)h=h.slice(0,-3);LANG=ko?'ko':'en';applyStatic();const bd=h.endsWith('/by-day');if(bd)h=h.slice(0,-7);tab=bd?'days':'totals';if(bd!==(sortK==='day'||sortK==='hit'||sortK==='top')){sortK=bd?'day':'total';dir=bd?1:-1}[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tab));if(h==='all-time')return 'all';if(h.startsWith('week-')&&WEEKS.includes(h.slice(5)))return h.slice(5);return WEEKS[0]}
+window.addEventListener('hashchange',()=>{const l=LANG,v=fromHash();if(l!==LANG){fillPicker();show(v)}else if(v!==view)show(v);else render()});
+$('lang').addEventListener('click',()=>{LANG=KO()?'en':'ko';applyStatic();fillPicker();show(view)});
+
+Promise.all([fetch('data/index.json').then(r=>r.json()),fetch('data/players.json').then(r=>r.json()).catch(()=>({}))]).then(([ix,pl])=>{
+ PL=pl.players||{};MERGED=pl.merged||{};
+ MINS=(ix.weeks||[]).slice().sort((a,b)=>a.week<b.week?-1:1);
+ return Promise.all(MINS.map(x=>fetch('data/weeks/'+encodeURIComponent(x.week)+'.json').then(r=>r.json())));
+}).then(files=>{
+ H=[];for(const f of files)for(const r of f.rows)H.push({w:f.week,d:r[0],rank:r[1],c:r[2],p:r[3],id:canon(r[4]||('name:'+r[2]))});
+ H.forEach(r=>{r.dn=dayNum(r.w,r.d);r.min=minFor(r.w)});
+ WEEKS=[...new Set(H.map(r=>r.w))].sort().reverse();
+ const v0=fromHash();fillPicker();show(v0);
+}).catch(()=>{$('sum').innerHTML='<li>'+tx('Rankings could not be loaded. Refresh to try again.','랭킹을 불러오지 못했습니다. 새로고침해 주세요.')+'</li>'});
+}
+</script>
+</body>
+</html>

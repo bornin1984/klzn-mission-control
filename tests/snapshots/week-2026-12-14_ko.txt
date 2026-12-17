@@ -6,7 +6,7 @@ SUMMARY
 Consider1234, DanteDolly, Dmaddox26, LilBunbun, Shan lex, Softails, Unreal Tourny: 매일 최소 기준 미달
 연맹 가입: Billy The Killl, Gh0std0g Samura1
 연맹 탈퇴: DärkBïtchcräft, Don QuixotEasyE, General Radamanthys, NotDeceptiSean, TripleXXX69
-개인 사정(IRL)으로 불참: Clover Trini
+개인 사정(IRL)으로 불참: Canadian Rock Star, Clover Trini
 최고의 날: 월요일, 화요일, 96명 중 82명 최소 기준 달성 (각각)
 최악의 날: 수요일, 97명 중 81명 최소 기준 달성
 FIGURES
@@ -103,7 +103,7 @@ ROWS
 74 | Pier02026 | 16,005,103 | 0 | 1 | 2 | 6
 75 | 3nips | 15,890,959 | 0 | 0 | 3 | 11
 76 | obakekuma | 15,311,543 | 0 | 0 | 3 | 3
-77 | Canadian Rock Star | 15,132,868 | 0 | 0 | 15 | 15
+77 | Canadian Rock Star** | 15,132,868 | 0 | 0 | 15 | 15
 78 | Lunnster | 14,647,051 | 0 | 0 | 15 | 15
 79 | Renutgade | 13,790,373 | 0 | 0 | 7 | 7
 80 | ROSIÉ | 13,776,762 | 0 | 0 | 15 | 15

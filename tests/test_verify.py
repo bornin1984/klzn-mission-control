@@ -86,6 +86,21 @@ class VerifyCatchesTampering(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0, r.stdout)
         self.assertIn("lock removed since HEAD", r.stdout)
 
+    def test_changed_screenshot(self):
+        shots = sorted((self.repo / "screenshots").rglob("*.jpg"))
+        if not shots:
+            self.skipTest("no screenshots yet")
+        with shots[0].open("ab") as f:
+            f.write(b"x")
+        self.expect_fail("locked file was changed")
+
+    def test_badly_named_screenshot(self):
+        shots = sorted((self.repo / "screenshots").rglob("*.jpg"))
+        if not shots:
+            self.skipTest("no screenshots yet")
+        shots[0].rename(shots[0].with_name("photo.jpg"))
+        self.expect_fail("name must look like")
+
     def test_unknown_player_id(self):
         weeks = json.loads((self.repo / "rankings/data/index.json").read_text())["weeks"]
         wk = weeks[-1]["week"]

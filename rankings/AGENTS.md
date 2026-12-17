@@ -24,12 +24,12 @@ Live page: https://bornin1984.github.io/klzn-mission-control/rankings/
 
 ## Adding a captured day
 
-1. Write the capture CSV to `captures/<Monday>/<day>.csv` exactly as read from the game.
+1. Write the capture CSV to `captures/<Monday>/<day>.csv` exactly as read from the game. Save every screenshot you read it from to `../screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg` (01, 02, … in the order taken, JPG as taken). Days captured before Dec 16, 2026 have no screenshots.
 2. Match every name to a player ID. Same name as before means same ID. For every new name, ask Sean whether it is a rename of a missing player or a new player, and wait for his answer. A new player gets the next number (highest `P` number plus 1, three digits).
 3. Add that day's rows to `data/weeks/<Monday>.json` (create it for a new week), with the IDs.
 4. New week: add `{"week":"<Monday>","min":<minimum>}` to the end of `data/index.json`. Keep `irl` entries as Sean gives them.
 5. Set each ID's current name in `../data/players.json` to the name shown on the latest captured day.
-6. Run `python3 ../tools/lock.py` from this folder, or `python3 tools/lock.py` from the repo root. It locks the new capture, and the week file if Saturday is in.
+6. Run `python3 ../tools/lock.py` from this folder, or `python3 tools/lock.py` from the repo root. It locks the new capture and screenshots, and the week file if Saturday is in.
 7. Run all checks (root `AGENTS.md`). The All time and current-week snapshots will change because there is new data: run `python3 tests/test_pages.py --update`, then confirm in the diff that only those snapshots changed and that no finished week's snapshot changed.
 8. Commit with a message like `Week of 2026-12-14: Wed` and push to `main`. Check that the Actions run passes.
 

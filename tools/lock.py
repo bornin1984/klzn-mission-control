@@ -4,7 +4,7 @@
 Run from the repo root after adding a capture:
     python3 tools/lock.py
 
-It locks every raw capture file and the week file of every finished week (a week with Saturday).
+It locks every raw capture file, every screenshot, and the week file of every finished week (a week with Saturday).
 It only ADDS entries. It never changes or removes an existing one. Run tools/verify.py first:
 this refuses to lock anything while the data has problems.
 """
@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import verify  # noqa: E402
 
 final_weeks = verify.check_rankings()
+verify.check_screenshots()
 if verify.errors:
     print("Data has problems, nothing locked. Run python3 tools/verify.py to see them.")
     sys.exit(1)

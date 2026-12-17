@@ -45,14 +45,14 @@ Do not change the page code, layout or wording. Each capture only adds data. If 
 2. Tap the day's tab. In the 344×764 frame the tabs sit at y 163: Mon x 41, Tue 93, Wed 145, Thu 197, Fri 249, Sat about 300. Wait about 1.5 s, then zoom on the list (first view: region [0,140,344,680], scale 0.5).
 3. If the list shows "Loading", switch to another day's tab and back, then read the top rows again.
 4. Scroll with one `app_batch` drag: from (170,600) up to (170,390) in 20-point steps, then hold at (170,390) for about 9 more steps. This moves about 4 rows. After each drag, zoom region [0,200,344,680] at scale 0.5. Screens overlap, so no row is skipped.
-5. Record every row: rank, commander exactly as shown, points. Save to a local CSV after each batch.
+5. Record every row: rank, commander exactly as shown, points. Save to a local CSV after each batch. Each screenshot and zoom result names the file it was saved to ("Image source: …"). Keep a list of those files in the order taken, including the first full-window screenshot; they are saved to the repo in Step 6.
 6. The list has ended when a drag shows the same last rank as before. The last ranks are often 0 points.
 
 ## Step 3B: Capture from screenshots
 
 Saturday comes from Sean's screenshots. He may send them as images in the chat, or open them in Photos on the phone.
 
-- Images in chat: read every row from them.
+- Images in chat: read every row from them. If the images are available as files in the workspace, keep a list of them in order for Step 6.
 - Photos on the phone: swipes do not work in Photos through iPhone Mirroring. Press the right arrow key for the next photo and left to go back (click the photo once first if the key does nothing). After each key press, wait 1 s and zoom on the list. Stop at the first photo that is not a Daily Rank list, then press left once. Check the date and time at the top of the viewer to confirm the day.
 
 Either way, check each screenshot's first rank follows the previous one's last rank. If a rank is missing, look in the neighbouring screenshot or ask Sean.
@@ -78,6 +78,7 @@ For each day:
 
 Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 1. Write `rankings/captures/<Monday>/<day>.csv` (`Rank,Commander,Points`, UTF-8, exactly as read).
+   Copy every screenshot from the list, unchanged, to `screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg` (for example `2026-12-16_wed_daily-rank_01.jpg`), numbered 01, 02, … in the order taken. Keep them as JPG; never convert or re-compress.
 2. Add that day's rows to `rankings/data/weeks/<Monday>.json` with IDs, Mon..Sat order, one row per line. New week: create the file and add `{"week":"<Monday>","min":<minimum>}` to `rankings/data/index.json` (minimum carries over from the last week unless Sean set a new one).
 3. Set current names in `data/players.json`.
 4. `python3 tools/lock.py`

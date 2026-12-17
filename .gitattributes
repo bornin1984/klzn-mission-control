@@ -1,3 +1,4 @@
 # Keep data files byte-for-byte identical on every machine, so fingerprints never drift.
 *.csv -text
 *.json -text
+*.jpg -text

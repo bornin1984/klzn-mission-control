@@ -163,9 +163,37 @@ def check_rankings():
     return final_weeks
 
 
+SHOT_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})_(mon|tue|wed|thu|fri|sat)_daily-rank_\d{2,}\.jpg$")
+
+
+def check_screenshots():
+    """Screenshots live in screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg."""
+    base = ROOT / "screenshots"
+    if not base.exists():
+        return
+    for p in sorted(base.rglob("*")):
+        if p.is_dir():
+            continue
+        rel = p.relative_to(ROOT)
+        parts = rel.parts
+        if len(parts) != 4 or parts[1] != "klzn-rankings" or not WEEK_RE.match(parts[2]):
+            fail(f"{rel}: screenshots go in screenshots/klzn-rankings/<Monday>/")
+            continue
+        m = SHOT_RE.match(parts[3])
+        if not m:
+            fail(f"{rel}: name must look like 2026-12-16_wed_daily-rank_01.jpg")
+            continue
+        import datetime
+        day = datetime.date.fromisoformat(m.group(1))
+        monday = datetime.date.fromisoformat(parts[2])
+        if (day - monday).days != DAYS.index(m.group(2).capitalize()) or day.weekday() != DAYS.index(m.group(2).capitalize()):
+            fail(f"{rel}: date, day and week folder do not agree")
+
+
 def must_lock(final_weeks):
-    """Files that must be locked: every raw capture, and the week file of every finished week."""
+    """Files that must be locked: every raw capture, every screenshot, and the week file of every finished week."""
     out = {str(p.relative_to(ROOT)) for p in (ROOT / "rankings" / "captures").glob("*/*.csv")}
+    out |= {str(p.relative_to(ROOT)) for p in (ROOT / "screenshots").rglob("*.jpg")}
     out |= {f"rankings/data/weeks/{w}.json" for w in final_weeks}
     return out
 
@@ -203,6 +231,7 @@ def main():
     ap.add_argument("--base", help="git commit to compare locks.json against")
     args = ap.parse_args()
     final_weeks = check_rankings()
+    check_screenshots()
     check_locks(final_weeks, args.base)
     if errors:
         print(f"FAILED: {len(errors)} problem(s)")

@@ -17,6 +17,7 @@ The Alliance Rankings tool for the [KLZN] Killzone alliance in the game Last War
 | `index.html` | Sends visitors of the site root straight to `rankings/`. Not a page of its own |
 | `data/players.json` | Shared player list for every tool: `{"merged":{}, "players":{"P001":"Current name"}}` |
 | `rankings/` | Alliance Rankings tool (Daily Rank points). See `rankings/AGENTS.md` |
+| `screenshots/klzn-rankings/<Monday>/` | The phone screenshots each capture was read from, one subfolder per week. Name: `<game day>_<day>_daily-rank_NN.jpg`, for example `2026-12-16_wed_daily-rank_01.jpg`, numbered in the order taken. Locked. Not published on the site |
 | `locks.json` | SHA-256 fingerprints of data files that may never change |
 | `tools/verify.py` | Data check. Must pass before any commit |
 | `tools/lock.py` | Adds fingerprints for newly finished data. Only adds, never changes |
@@ -33,6 +34,7 @@ This repo and its site are public: everything here can be read by anyone. Only t
 
 1. Never edit, delete, rename or reformat a file listed in `locks.json`. Never edit or remove an entry in `locks.json`. The checks compare against the previous commit and will fail.
 2. Raw captures are evidence. A capture file holds exactly what the game showed. Never "fix" a capture. If a capture was wrong, stop and tell Sean.
+   The screenshots in `screenshots/` are the original evidence behind each capture. Anyone checking a capture can compare it row by row with that day's screenshots. Never edit, re-compress, rename or delete a screenshot. Keep them as JPG, as taken.
 3. Player IDs are permanent. Never reuse an ID or change which person an ID means. Renames and merges follow `rankings/AGENTS.md`.
 4. Never force-push and never delete `main`. GitHub blocks both.
 5. Data files are stored byte-for-byte (`.gitattributes`). Do not let an editor change line endings or re-indent JSON.
@@ -61,6 +63,7 @@ Rules:
 ## How anyone can verify the data
 
 - Run `python3 tools/verify.py`. It uses only the Python standard library.
+- Or compare a capture with its screenshots: `rankings/captures/<Monday>/<day>.csv` against `screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_*.jpg`.
 - Or check the fingerprints by hand: `sha256sum <file>` must equal its entry in `locks.json`.
 - Or read the history: `git log -p -- rankings/captures rankings/data locks.json` shows every change ever made to the data, by whom and when.
 - Every push shows its check results on GitHub under Actions.

@@ -98,11 +98,10 @@ def main():
         page.on("pageerror", lambda e: errs.append(str(e)))
         page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
 
-        page.goto(base + "/")
-        if "Mission Control" not in page.inner_text("h1"):
-            problems.append("home page: missing Mission Control title")
-        if not page.locator("a[href='rankings/']").count():
-            problems.append("home page: missing link to rankings")
+        page.goto(base + "/#all-time")
+        page.wait_for_selector("#rows tr")
+        if not page.url.endswith("/rankings/#all-time"):
+            problems.append(f"site root should send visitors to rankings/, ended at {page.url}")
 
         for view, want in exp.items():
             for lang in ("", "/ko"):

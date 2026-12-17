@@ -31,3 +31,7 @@ Both pages were opened in a browser and the text of 14 views was compared: each 
 ## Three independent records agree
 
 Raw captures, the Google Sheet and the Claude page all hold the same data, and so does this repo. From this point on, this repo is the only master copy. The Google Sheet is frozen as an archive and is no longer updated.
+
+## 5. The live GitHub Pages site shows the same thing
+
+After publishing, all 14 views were opened on https://bornin1984.github.io/klzn-mission-control/rankings/ in a normal browser. The SHA-256 of each view's text matched the saved snapshot for every one of the 14 views.

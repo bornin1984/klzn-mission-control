@@ -1,20 +1,20 @@
-# KLZN Mission Control: instructions for any agent or person editing this repo
+# KLZN repo: instructions for any agent or person editing it
 
 Read this whole file before changing anything. Then read the AGENTS.md inside the tool folder you are working in (for example `rankings/AGENTS.md`).
 
 ## What this is
 
-Tools for the [KLZN] Killzone alliance in the game Last War. The owner is Sean (GitHub `bornin1984`).
+The Alliance Rankings tool for the [KLZN] Killzone alliance in the game Last War. The owner is Sean (GitHub `bornin1984`). The repo is named for KLZN Mission Control, a future collection of alliance tools. That is a roadmap item: do not build a home page or other tools unless Sean asks.
 
 - This repo is the only master copy of every tool's code and data. Never edit a copy somewhere else and expect it to show up here.
-- The live site is published from this repo by GitHub Pages: https://bornin1984.github.io/klzn-mission-control/
+- The live page is published from this repo by GitHub Pages: https://bornin1984.github.io/klzn-mission-control/rankings/
 - Publishing is automatic. Every push to `main` runs the checks in `.github/workflows/publish.yml`. The site is published only if every check passes. If a check fails, the live site stays on the last good version.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
-| `index.html` | Mission Control home page, linking to each tool |
+| `index.html` | Sends visitors of the site root straight to `rankings/`. Not a page of its own |
 | `data/players.json` | Shared player list for every tool: `{"merged":{}, "players":{"P001":"Current name"}}` |
 | `rankings/` | Alliance Rankings tool (Daily Rank points). See `rankings/AGENTS.md` |
 | `locks.json` | SHA-256 fingerprints of data files that may never change |
@@ -26,7 +26,7 @@ Tools for the [KLZN] Killzone alliance in the game Last War. The owner is Sean (
 | `skills/` | Copies of the Claude skills that run the weekly capture |
 | `docs/` | Proof records (for example the migration proof) |
 
-Future tools (train history and schedule is next) get their own folder next to `rankings/`, with their own `AGENTS.md`, and use `data/players.json` for player IDs.
+This repo and its site are public: everything here can be read by anyone. Only tools meant to be public go here. Right now that is only `rankings/`. A tool that must stay private (for example train history and schedule, if Sean wants it private) must not be added here; it needs its own private home. Ask Sean before adding any tool.
 
 ## Rules that protect the data (never break these)
 

@@ -1,13 +1,12 @@
-# KLZN Mission Control
+# KLZN Alliance Rankings
 
-Tools for the [KLZN] Killzone alliance in Last War.
+Daily Rank tracking for the [KLZN] Killzone alliance in Last War. The repo is named for KLZN Mission Control, a future collection of alliance tools; today it holds only the rankings.
 
-**Live site:** https://bornin1984.github.io/klzn-mission-control/
+**Live site:** https://bornin1984.github.io/klzn-mission-control/rankings/
 
 | Tool | Link |
 |---|---|
 | Alliance Rankings | https://bornin1984.github.io/klzn-mission-control/rankings/ |
-| Train History | Coming soon |
 
 ## How it works
 

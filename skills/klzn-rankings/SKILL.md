@@ -28,6 +28,7 @@ Do not change the page code, layout or wording. Each capture only adds data. If 
 1. Attach the repo with `add_repo` (owner `bornin1984`, repo `klzn-mission-control`, access `push`), then clone it as that tool's answer says. If it is already cloned in this session, run `git pull`.
 2. Read `AGENTS.md` and `rankings/AGENTS.md`.
 3. Run `python3 tools/verify.py`. If it fails before you change anything, stop and tell Sean.
+4. Back up this skill: compare the full text of this SKILL.md, as loaded, with `skills/klzn-rankings/SKILL.md` in the repo. If they differ, replace the repo copy with this skill's exact text, commit `Back up klzn-rankings skill`, and push to `main` (see "Keeping this skill backed up" below).
 
 ## Step 2: Connect to the phone
 
@@ -95,3 +96,7 @@ Keep it short:
 - Anything you could not read or had to skip.
 
 Do not add analysis he did not ask for.
+
+## Keeping this skill backed up
+
+The backup copy of this skill lives in the repo at `skills/klzn-rankings/SKILL.md`. Whenever this skill is changed (by Sean, or by a proposal he saves), put the new full text there in the same session: replace the file with the exact new SKILL.md, commit `Back up klzn-rankings skill`, and push to `main`. Step 1.4 catches any change made outside a session.

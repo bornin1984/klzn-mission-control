@@ -31,7 +31,7 @@ Live page: https://bornin1984.github.io/klzn-mission-control/rankings/
 5. Set each ID's current name in `../data/players.json` to the name shown on the latest captured day.
 6. Run `python3 ../tools/lock.py` from this folder, or `python3 tools/lock.py` from the repo root. It locks the new capture and screenshots, and the week file if Saturday is in.
 7. Run all checks (root `AGENTS.md`). The All time and current-week snapshots will change because there is new data: run `python3 tests/test_pages.py --update`, then confirm in the diff that only those snapshots changed and that no finished week's snapshot changed.
-8. Commit with a message like `Week of 2026-12-14: Wed` and push to `main`. Check that the Actions run passes.
+8. Commit with a message like `Week of 2026-12-14: Wed` on your task branch. Follow the [Git workflow](../docs/git-workflow.md) through PR, merge and verified publication.
 
 ## Late rename found after a week is locked
 

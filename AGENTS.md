@@ -1,8 +1,14 @@
 # KLZN repo: instructions for any agent or person editing it
 
+## Multi-agent Git workflow
+
+Read and follow [Git workflow](docs/git-workflow.md) before making changes. Assume concurrent agents. Use an isolated worktree and unique task branch from fresh remote main. Commit only your task. Never push to main or touch another agent's work. Integrate through sequential pull requests.
+
+**Clear, simple edits ship automatically through the PR process. Brainstorming stays in preview until Sean asks to publish.** Keep iterating in the same preview. Infer intent from context and default to preview when uncertain.
+
 ## Start every session with Last War research
 
-This project serves the [KLZN] Killzone alliance in **Last War: Survival Game**. Before working on the task, read this file and the relevant tool's `AGENTS.md`, then research the game using current sources.
+This project serves the [KLZN] Killzone alliance in **Last War: Survival Game**. Before working on the task, read this file and the relevant tool's `AGENTS.md`, then research relevant game rules using current sources. Reuse verified context during quick edits. Pure styling, non-game wording and repository maintenance need no fresh game research.
 
 1. Start with a brief overview of how commanders, alliances and servers relate. Then look up the specific event or screen involved. Check the terms and rules that affect the task, including who is being compared, which points count and when the scoring period resets.
 2. Prefer in-game rules, screenshots and official announcements. Cross-check community guides against those sources and check that the information applies to the relevant season, server and date. Use the original captures for historical results. Use Sean's instructions and the week's records for KLZN policies such as minimum points and IRL exceptions.
@@ -12,7 +18,7 @@ This project serves the [KLZN] Killzone alliance in **Last War: Survival Game**.
 
 Use Superpowers by default. Start with `using-superpowers` and invoke the relevant skills before each phase. If a skill is unavailable, say so and follow the equivalent steps below. The same standards apply across tools and sessions.
 
-**Routine work** includes documentation edits and daily captures that follow the existing procedure. Follow the relevant tool instructions, obtain any required player confirmations, review the diff and run the checks below. No design document is needed. If a capture requires a new rule, change to the file format or change in how identities are matched, treat that part as engineering work.
+**Routine work** includes simple copy and styling edits, documentation and daily captures that follow the existing procedure. Follow the relevant tool instructions, obtain any required player confirmations, review the diff and run the checks below. No design document is needed. If a capture requires a new rule, change to the file format or change in how identities are matched, treat that part as engineering work.
 
 **Engineering work** includes changes to behavior, calculations, storage, verification or publishing. Address one problem at a time.
 
@@ -20,7 +26,7 @@ Use Superpowers by default. Start with `using-superpowers` and invoke the releva
 2. **Diagnose and test** (`systematic-debugging`, `test-driven-development`). For bugs, reproduce the problem and establish the cause. For new behavior or a fix, write a test first and see it fail for the expected reason. For a refactor, establish a passing baseline and prove the same inputs still give the same results. Use temporary fixtures for invalid data. Keep locked evidence intact.
 3. **Implement and review** (`requesting-code-review`, `receiving-code-review`). Make the smallest change that meets the plan. Review the diff against the requirements and check for unintended data changes. Get an independent review for significant changes before merging. Resolve findings against evidence and rerun affected tests. If independent review is unavailable, flag it as pending.
 
-**Before every commit** use `verification-before-completion`. Run all four commands in “How to test” on the final changes, inspect their output and stop on failure. After pushing, check GitHub Actions for the exact commit. Report what changed, what passed and anything still pending. Distinguish local results from successful publication.
+**Before every commit** use `verification-before-completion`. Use the checks in “How to test” for the actual diff. Inspect their output and stop on failure. After pushing, check GitHub Actions for the exact commit. Report what changed, what passed and anything still pending. Distinguish local results from successful publication.
 
 ## Use precise Last War terminology in code
 
@@ -46,7 +52,7 @@ The Alliance Rankings tool for the [KLZN] Killzone alliance in the game Last War
 
 - This repo is the only master copy of every tool's code and data. Never edit a copy somewhere else and expect it to show up here.
 - The live page is published from this repo by GitHub Pages: https://bornin1984.github.io/klzn-mission-control/rankings/
-- Publishing is automatic. Every push to `main` runs the checks in `.github/workflows/publish.yml`. The site is published only if every check passes. If a check fails, the live site stays on the last good version.
+- Publishing is automatic. Every merge to `main` runs the applicable checks in `.github/workflows/publish.yml`. The site is published only if every check passes. If a check fails, the live site stays on the last good version.
 
 ## Layout
 
@@ -78,9 +84,15 @@ This repo and its site are public: everything here can be read by anyone. Only t
 5. Data files are stored byte-for-byte (`.gitattributes`). Do not let an editor change line endings or re-indent JSON.
 6. Ask Sean before any rename or new-player match. Wait for his answer before writing.
 
-## How to test (before every commit)
+## How to test
 
-Run these from the repo root. All four must pass. GitHub runs the same four on every push and publishes only if they pass.
+Run from the repo root. Always run the first command before committing. Pick the level from the actual impact. When in doubt, use the full suite.
+
+- **Quick** (wording, cosmetic CSS, documentation). Inspect the change and test the affected view on a phone-sized screen. Check both languages for copy. Run the relevant feature test, e.g. `python3 -m unittest tests.test_features.Features.test_F33_phone_layout` for phone layout. For documentation, check instructions and links instead. No design ceremony.
+- **Standard** (routine captures, small behavior changes). Follow the tool procedure. Test affected features and snapshots. Captures require all checks.
+- **Significant** (data model, calculations, identity, locks, tests or deployment). Follow the engineering workflow above and run all checks. A one-line logic change still counts.
+
+The feature suite includes snapshots (F36) and integrity tests (F37), so the first and last commands together cover all four checks. The middle commands also work separately for focused feedback. GitHub runs integrity checks for every PR and merge. Documentation-only PRs outside the site can skip browsers. Merges always check and publish the combined site. All site changes require the full suite.
 
 ```
 python3 tools/verify.py --base origin/main      # data: locks, captures, page data
@@ -104,7 +116,7 @@ Rules:
 - Or compare a capture with its screenshots: `rankings/captures/<Monday>/<day>.csv` against `screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_*.jpg`.
 - Or check the fingerprints by hand: `sha256sum <file>` must equal its entry in `locks.json`.
 - Or read the history: `git log -p -- rankings/captures rankings/data locks.json` shows every change ever made to the data, by whom and when.
-- Every push shows its check results on GitHub under Actions.
+- Every PR and merge shows its check results on GitHub under Actions.
 
 ## Style
 

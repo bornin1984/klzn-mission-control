@@ -82,8 +82,9 @@ Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 4. `python3 tools/lock.py`
 5. `python3 tools/verify.py --base origin/main` and `python3 -m unittest tests/test_verify.py` must pass.
 6. `python3 tests/test_pages.py --update`, then `git diff --stat tests/snapshots`: only the current week's and All time snapshots may change. If a finished week's snapshot changed, stop and tell Sean.
-7. Commit (`Week of <Monday>: <days>`) and push to `main` with `git -c push.negotiate=true push origin main`.
-8. Wait for the GitHub Actions run for that commit (`gh api repos/bornin1984/klzn-mission-control/actions/runs`) to finish with `success`. If it fails, read why, fix it, and push again. Never force-push.
+7. `python3 -m unittest tests/test_features.py` must pass.
+8. Commit (`Week of <Monday>: <days>`) and push to `main` with `git -c push.negotiate=true push origin main`.
+9. Wait for the GitHub Actions run for that commit (`gh api repos/bornin1984/klzn-mission-control/actions/runs`) to finish with `success`. If it fails, read why, fix it, and push again. Never force-push.
 
 ## Step 7: Report to Sean
 

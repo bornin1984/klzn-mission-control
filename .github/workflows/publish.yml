@@ -43,6 +43,9 @@ jobs:
           python3 -m playwright install --with-deps chromium
           python3 tests/test_pages.py
 
+      - name: Feature tests (one per feature in rankings/FEATURES.md)
+        run: python3 -m unittest tests/test_features.py -v
+
   publish:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

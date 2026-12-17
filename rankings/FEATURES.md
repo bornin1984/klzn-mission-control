@@ -1,0 +1,67 @@
+# Alliance Rankings: feature list
+
+Every feature here has an automated test with the same number in `tests/test_features.py` (`test_F01_...`, `test_F02_...`).
+If you add or change a feature, update this list and its test in the same commit. A feature without a test does not count as done.
+
+Run all tests: see "How to test" in the root `AGENTS.md`.
+
+## Header and navigation
+
+1. **F01** The header shows "[KLZN] Killzone".
+2. **F02** The week picker lists every captured week, newest first, labeled with the full week ("Week of Dec 14–19"), followed by All time.
+3. **F03** With no link options, the page opens on the newest week.
+4. **F04** Choosing a week or All time in the picker switches the view and updates the link (`#week-YYYY-MM-DD` or `#all-time`).
+5. **F05** Links open a view directly: `#week-YYYY-MM-DD`, `#week-YYYY-MM-DD/by-day`, `#all-time`, each with optional `/ko`. An unknown week falls back to the newest week.
+6. **F06** The language button switches between English and Korean. It reads "한국어" in English and "English" in Korean, and the link gains or loses `/ko`.
+7. **F07** Korean uses the game's own Korean names for each day (레이더 훈련, 기지 건설, 테크 연구, 영웅 육성, 전면 준비, 적군 토벌).
+8. **F08** "Days counted" shows Mon to Sat with the captured days marked. It is hidden on All time.
+
+## Summary
+
+9. **F09** First line names the leader: "X leads the alliance with N over D days" mid-week (no Saturday yet), "X led the alliance with N" for a finished week, "X leads all time with N" on All time.
+10. **F10** "N commanders missed minimums M times".
+11. **F11** "N zero days, from M commanders".
+12. **F12** "A, B and C missed minimums every day": only commanders ranked every counted day who missed every day, never anyone off for IRL.
+13. **F13** "X joined the alliance" and "Y left the alliance", compared with the previous week. Not shown on the first week or on All time.
+14. **F14** "X is/are off for IRL" mid-week, "was/were" for a finished week.
+15. **F15** Best and worst day by how many hit the minimum. Ties name every tied day. If every day ties: "Monday and Tuesday tied, …". With one day counted, only the best day shows.
+16. **F16** Summary order: leader, missed minimums, zero days, missed every day, joined, left, off for IRL, best day, worst day. Lines with nothing to report are left out.
+
+## Key figures and podium
+
+17. **F17** Four figures: alliance total, commanders ranked, hit the minimum every day, missed at least one day.
+18. **F18** The podium shows the top three by total.
+
+## Totals table
+
+19. **F19** Columns: Rank, Name, Total, Zero days, Missed minimums, Current streak, Best streak.
+20. **F20** Each commander's total, zero days and missed minimums equal the data.
+21. **F21** Current and best streaks equal the data: consecutive days at or above the minimum, from Nov 30, 2026, Sundays skipped.
+22. **F22** Rows start sorted by total, highest first, with ranks 1 to N.
+23. **F23** Clicking a column heading sorts by it; clicking again reverses.
+24. **F24** Search filters by name, ignoring case. No match shows "No commander matches that name."
+25. **F25** `*` marks commanders with fewer days than most (joined or left mid-period), with a note explaining it.
+26. **F26** `**` marks commanders off for IRL, with a note. The note shows only when someone is marked.
+27. **F27** Week views show the name used that week. All time shows each player's current name.
+
+## By day table
+
+28. **F28** One row per day, Monday to Saturday. Days not captured yet say "Not counted yet".
+29. **F29** Each day shows its event name and date, Alliance total, Hit minimum ("X of Y"), Missed, Zeros and Top commander, all equal to the data.
+30. **F30** Hit minimum shows ▲/▼ with the change in share (percentage points) versus the same day last week, Zeros shows ▲/▼ with the change in count. Better is green, worse is red, no change is "–". Hovering shows last week's value. No markers on the first week.
+31. **F31** The Totals / By day switch updates the link (`/by-day`), hides search in By day, and is hidden on All time.
+
+## Layout
+
+32. **F32** The top bar (alliance name, picker, language button) stays at the top while scrolling, and the table headings stay just below it.
+33. **F33** On a phone-width screen the page does not scroll sideways, and the alliance name, picker and language button share one row.
+
+## Footer
+
+34. **F34** The footer has the streak definition, then the source note, then "Made in Palm Coast 🌴" in italics.
+
+## Quality
+
+35. **F35** No script errors on any view.
+36. **F36** Every view, in English and Korean, matches its saved text snapshot (`tests/test_pages.py`).
+37. **F37** Data integrity: locks, captures and page data all check out (`tools/verify.py`, `tests/test_verify.py`).

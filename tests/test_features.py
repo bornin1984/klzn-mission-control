@@ -1,0 +1,657 @@
+"""One automated test per feature in rankings/FEATURES.md (test_F01_..., test_F02_..., ...).
+
+Expected values are worked out here, in Python, straight from the data files. They do not reuse
+any page code, so a bug in the page cannot hide itself.
+
+Needs: pip install playwright && python3 -m playwright install chromium
+Run from the repo root:  python3 -m unittest tests/test_features.py -v
+"""
+import functools
+import http.server
+import json
+import math
+import re
+import socketserver
+import subprocess
+import sys
+import threading
+import unittest
+from collections import Counter, defaultdict
+from datetime import date, timedelta
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+DAY_LONG = {"Mon": "Monday", "Tue": "Tuesday", "Wed": "Wednesday", "Thu": "Thursday", "Fri": "Friday", "Sat": "Saturday"}
+EVENT = {"Mon": "Drone Day", "Tue": "Building Day", "Wed": "Research Day", "Thu": "Hero Day", "Fri": "Total Mobilization", "Sat": "Buster Day"}
+EVENT_KO = {"Mon": "레이더 훈련", "Tue": "기지 건설", "Wed": "테크 연구", "Thu": "영웅 육성", "Fri": "전면 준비", "Sat": "적군 토벌"}
+START = date(2026, 11, 30)
+MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+# ---------------------------------------------------------------- independent model of the data
+
+def short(n):
+    return f"{n / 1e9:.2f}B" if n >= 1e9 else f"{n / 1e6:.1f}M"
+
+
+def js_round(x):
+    return math.floor(x + 0.5)
+
+
+def plural(n, w):
+    return f"{n} {w}{'' if n == 1 else 's'}"
+
+
+def wdate(week, day):
+    y, m, d = map(int, week.split("-"))
+    return date(y, m, d) + timedelta(days=DAYS.index(day))
+
+
+class Data:
+    def __init__(self):
+        idx = json.loads((ROOT / "rankings/data/index.json").read_text(encoding="utf-8"))
+        pl = json.loads((ROOT / "data/players.json").read_text(encoding="utf-8"))
+        self.merged, self.current = pl.get("merged", {}), pl.get("players", {})
+        self.weeks_meta = {w["week"]: w for w in idx["weeks"]}
+        self.weeks = sorted(self.weeks_meta, reverse=True)  # newest first
+        self.H = []
+        for w in sorted(self.weeks_meta):
+            for d, rank, name, pts, pid in json.loads((ROOT / f"rankings/data/weeks/{w}.json").read_text(encoding="utf-8"))["rows"]:
+                pid = self.canon(pid)
+                dn = (date.fromisoformat(w) - START).days // 7 * 6 + DAYS.index(d) + 1
+                self.H.append(dict(w=w, d=d, rank=rank, name=name, p=pts, id=pid, dn=dn, min=self.min_for(w)))
+
+    def canon(self, i):
+        n = 0
+        while i in self.merged and n < 50:
+            i, n = self.merged[i], n + 1
+        return i
+
+    def min_for(self, w):
+        m = None
+        for x in sorted(self.weeks_meta):
+            if x <= w or m is None:
+                m = self.weeks_meta[x]["min"] if x <= w or m is None else m
+        return m
+
+    def rows(self, v):
+        return self.H if v == "all" else [r for r in self.H if r["w"] == v]
+
+    def finished(self, v):
+        return v != "all" and any(r["d"] == "Sat" for r in self.rows(v))
+
+    def players(self, v):
+        rows = self.rows(v)
+        last_day = max(r["dn"] for r in rows)
+        by = {}
+        for r in rows:
+            p = by.setdefault(r["id"], dict(id=r["id"], name=r["name"], ndn=r["dn"], total=0, days=0, zeros=0, missed=0, day={}))
+            if r["dn"] >= p["ndn"]:
+                p["name"], p["ndn"] = r["name"], r["dn"]
+            p["day"][r["d"]] = r["p"]
+            p["total"] += r["p"]
+            p["days"] += 1
+            p["zeros"] += r["p"] == 0
+            p["missed"] += r["p"] < r["min"]
+        if v == "all":
+            for p in by.values():
+                p["name"] = self.current.get(p["id"], p["name"])
+        hits = defaultdict(set)
+        for r in self.H:
+            if r["dn"] <= last_day and r["p"] >= r["min"]:
+                hits[r["id"]].add(r["dn"])
+        for p in by.values():
+            best = run = 0
+            prev = None
+            for x in sorted(hits[p["id"]]):
+                run = run + 1 if prev is not None and x == prev + 1 else 1
+                best, prev = max(best, run), x
+            p["best"] = best
+            p["cur"] = run if hits[p["id"]] and max(hits[p["id"]]) == last_day else 0
+        lst = sorted(by.values(), key=lambda p: -p["total"])
+        cnt = Counter(p["days"] for p in lst)
+        full = sorted(cnt, key=lambda k: (-cnt[k], -k))[0]
+        irl = set() if v == "all" else {self.canon(i) for i in self.weeks_meta[v].get("irl", [])}
+        for i, p in enumerate(lst):
+            p["rank"], p["part"], p["irl"] = i + 1, p["days"] < full, p["id"] in irl
+        return lst
+
+    def day_stats(self, v):
+        """[(week, day, hit, n, total)] for each captured day."""
+        out = defaultdict(lambda: [0, 0, 0])
+        for r in self.rows(v):
+            o = out[(r["w"], r["d"])]
+            o[1] += 1
+            o[2] += r["p"]
+            o[0] += r["p"] >= r["min"]
+        return out
+
+    def prev_week(self, v):
+        i = self.weeks.index(v)
+        return self.weeks[i + 1] if i + 1 < len(self.weeks) else None
+
+    def joined_left(self, v):
+        prev = self.prev_week(v)
+        if not prev:
+            return [], []
+        now = {p["id"] for p in self.players(v)}
+        was = {}
+        for r in self.rows(prev):
+            if r["id"] not in was or r["dn"] >= was[r["id"]][1]:
+                was[r["id"]] = (r["name"], r["dn"])
+        came = [p["name"] for p in self.players(v) if p["id"] not in was]
+        gone = [n for i, (n, _) in was.items() if i not in now]
+        return sorted(came), sorted(gone)
+
+
+D = Data()
+VIEWS = D.weeks + ["all"]
+
+
+def h(v):
+    return "#all-time" if v == "all" else f"#week-{v}"
+
+
+# ---------------------------------------------------------------- browser
+
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+class Features(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.httpd = socketserver.TCPServer(("127.0.0.1", 0), functools.partial(Q, directory=str(ROOT)))
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}/rankings/"
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+        cls.errors = []
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+        cls.httpd.shutdown()
+
+    def setUp(self):
+        self.ctx = self.browser.new_context(viewport={"width": 1280, "height": 900})
+        self.page = self.ctx.new_page()
+        self.page.on("pageerror", lambda e: self.errors.append(str(e)))
+
+    def tearDown(self):
+        self.ctx.close()
+
+    def open(self, hash_=""):
+        self.page.goto(self.base + hash_)
+        self.page.wait_for_function("document.querySelectorAll('#rows tr').length>0 && !document.querySelector('#sum').innerText.includes('Loading')")
+        self.page.wait_for_timeout(100)
+
+    def go(self, hash_):
+        self.page.evaluate(f"location.hash={json.dumps(hash_)}")
+        self.page.wait_for_timeout(250)
+
+    def sum_lines(self):
+        return self.page.eval_on_selector_all("#sum li", "e=>e.map(x=>x.innerText.trim())")
+
+    def table(self):
+        return self.page.eval_on_selector_all("#rows tr", "rs=>rs.map(r=>[...r.cells].map(c=>c.innerText.trim()))")
+
+    def heads(self):
+        return self.page.eval_on_selector_all("#head th", "e=>e.map(x=>x.innerText.trim())")
+
+    # ---------------------------------------------------------------- header and navigation
+
+    def test_F01_header_shows_alliance(self):
+        self.open()
+        self.assertEqual(self.page.inner_text(".unit").strip(), "[KLZN] Killzone")
+
+    def test_F02_picker_lists_weeks(self):
+        self.open()
+        opts = self.page.eval_on_selector_all("#view option", "o=>o.map(x=>[x.value,x.text])")
+        self.assertEqual([o[0] for o in opts], D.weeks + ["all"])
+        for (val, text) in opts[:-1]:
+            mon, sat = wdate(val, "Mon"), wdate(val, "Sat")
+            end = f"{sat.day}" if mon.month == sat.month else f"{MON[sat.month - 1]} {sat.day}"
+            self.assertEqual(text, f"Week of {MON[mon.month - 1]} {mon.day}–{end}")
+        self.assertEqual(opts[-1][1], "All time")
+
+    def test_F03_opens_on_newest_week(self):
+        self.open()
+        self.assertEqual(self.page.input_value("#view"), D.weeks[0])
+
+    def test_F04_picker_switches_view_and_link(self):
+        self.open()
+        for v in VIEWS:
+            self.page.select_option("#view", "all" if v == "all" else v)
+            self.page.wait_for_timeout(150)
+            self.assertTrue(self.page.url.endswith(h(v)), self.page.url)
+
+    def test_F05_links_open_views(self):
+        w = D.weeks[-1]
+        self.open(f"#week-{w}/by-day/ko")
+        self.assertEqual(self.page.input_value("#view"), w)
+        self.assertEqual(self.page.get_attribute("html", "lang"), "ko")
+        self.assertEqual(self.page.get_attribute("#segD", "aria-pressed"), "true")
+        self.go("#all-time")
+        self.assertEqual(self.page.input_value("#view"), "all")
+        self.assertEqual(self.page.get_attribute("html", "lang"), "en")
+        self.go("#week-1999-01-04")
+        self.assertEqual(self.page.input_value("#view"), D.weeks[0])
+
+    def test_F06_language_button(self):
+        self.open(h(D.weeks[0]))
+        self.assertEqual(self.page.inner_text("#lang").strip(), "한국어")
+        self.page.click("#lang")
+        self.page.wait_for_timeout(150)
+        self.assertEqual(self.page.get_attribute("html", "lang"), "ko")
+        self.assertEqual(self.page.inner_text("#lang").strip(), "English")
+        self.assertTrue(self.page.url.endswith("/ko"))
+        self.assertEqual(self.page.inner_text("#segT").strip(), "합계")
+        self.page.click("#lang")
+        self.page.wait_for_timeout(150)
+        self.assertEqual(self.page.get_attribute("html", "lang"), "en")
+        self.assertFalse(self.page.url.endswith("/ko"))
+
+    def test_F07_korean_day_names(self):
+        w = next(x for x in D.weeks if D.finished(x))
+        self.open(f"#week-{w}/by-day/ko")
+        names = [r[0].split("\n")[0].strip() for r in self.table()]
+        self.assertEqual(names, [EVENT_KO[d] for d in DAYS])
+
+    def test_F08_days_counted(self):
+        for v in D.weeks:
+            self.open(h(v))
+            got = {r["d"] for r in D.rows(v)}
+            on = self.page.eval_on_selector_all("#days .dy", "e=>e.map(x=>x.classList.contains('on'))")
+            self.assertEqual(on, [d in got for d in DAYS], v)
+        self.go("#all-time")
+        self.assertTrue(self.page.eval_on_selector("#days", "e=>e.hidden"))
+
+    # ---------------------------------------------------------------- summary
+
+    def test_F09_leader_line(self):
+        for v in VIEWS:
+            self.open(h(v))
+            top = D.players(v)[0]
+            line = self.sum_lines()[0]
+            if v == "all":
+                want = f"{top['name']} leads all time with {short(top['total'])}"
+            elif D.finished(v):
+                want = f"{top['name']} led the alliance with {short(top['total'])}"
+            else:
+                nd = len(D.day_stats(v))
+                want = f"{top['name']} leads the alliance with {short(top['total'])} over {nd} {'day' if nd == 1 else 'days'}"
+            self.assertEqual(line, want, v)
+
+    def test_F10_missed_minimums_line(self):
+        for v in VIEWS:
+            self.open(h(v))
+            L = D.players(v)
+            want = f"{plural(sum(1 for p in L if p['missed']), 'commander')} missed minimums {plural(sum(p['missed'] for p in L), 'time')}"
+            self.assertEqual(self.sum_lines()[1], want, v)
+
+    def test_F11_zero_days_line(self):
+        for v in VIEWS:
+            self.open(h(v))
+            L = D.players(v)
+            want = f"{plural(sum(p['zeros'] for p in L), 'zero day')}, from {plural(sum(1 for p in L if p['zeros']), 'commander')}"
+            self.assertEqual(self.sum_lines()[2], want, v)
+
+    def test_F12_missed_every_day_line(self):
+        for v in VIEWS:
+            self.open(h(v))
+            nd = len(D.day_stats(v))
+            ev = {p["name"] for p in D.players(v) if p["days"] == nd and p["missed"] == nd and not p["irl"]}
+            line = next((x for x in self.sum_lines() if x.endswith(" missed minimums every day")), None)
+            if not ev:
+                self.assertIsNone(line, v)
+                continue
+            got = set(re.split(r", | and ", line[: -len(" missed minimums every day")]))
+            self.assertEqual(got, ev, v)
+            irl_names = {p["name"] for p in D.players(v) if p["irl"]}
+            self.assertFalse(got & irl_names, v)
+
+    def test_F13_joined_left(self):
+        for v in VIEWS:
+            self.open(h(v))
+            lines = self.sum_lines()
+            j = next((x for x in lines if x.endswith(" joined the alliance")), None)
+            l_ = next((x for x in lines if x.endswith(" left the alliance")), None)
+            came, gone = ([], []) if v == "all" else D.joined_left(v)
+            for line, want, tail in ((j, came, " joined the alliance"), (l_, gone, " left the alliance")):
+                if not want:
+                    self.assertIsNone(line, v)
+                else:
+                    self.assertEqual(set(re.split(r", | and ", line[: -len(tail)])), set(want), v)
+
+    def test_F14_irl_line(self):
+        for v in VIEWS:
+            self.open(h(v))
+            irl = {p["name"] for p in D.players(v) if p["irl"]}
+            line = next((x for x in self.sum_lines() if x.endswith(" off for IRL")), None)
+            if not irl:
+                self.assertIsNone(line, v)
+                continue
+            verb = ("was" if len(irl) == 1 else "were") if D.finished(v) else ("is" if len(irl) == 1 else "are")
+            self.assertTrue(line.endswith(f" {verb} off for IRL"), line)
+            self.assertEqual(set(re.split(r", | and ", line[: -len(f" {verb} off for IRL")])), irl)
+
+    def test_F15_best_worst_day(self):
+        for v in D.weeks:
+            self.open(h(v))
+            st = D.day_stats(v)
+            hs = {k: o[0] for k, o in st.items()}
+            hi, lo = max(hs.values()), min(hs.values())
+            names = lambda hv: [DAY_LONG[d] for (w, d) in sorted(st, key=lambda k: DAYS.index(k[1])) if hs[(w, d)] == hv]  # noqa: E731
+            lines = self.sum_lines()
+            best = [x for x in lines if x.startswith("Best day")]
+            worst = [x for x in lines if x.startswith("Worst day")]
+            tied = [x for x in lines if " tied, " in x]
+            if len(st) == 1:
+                self.assertEqual(len(best), 1)
+                self.assertEqual(worst, [])
+            elif hi == lo:
+                self.assertEqual(len(tied), 1, v)
+                for n in names(hi):
+                    self.assertIn(n, tied[0])
+            else:
+                self.assertEqual(len(best), 1, v)
+                self.assertEqual(len(worst), 1, v)
+                for n in names(hi):
+                    self.assertIn(n, best[0])
+                for n in names(lo):
+                    self.assertIn(n, worst[0])
+                self.assertIn(f"{hi} of ", best[0])
+                self.assertIn(f"{lo} of ", worst[0])
+
+    def test_F16_summary_order(self):
+        order = ["lead", "missed minimums ", "zero day", "every day", "joined", "left the", "off for IRL", "Best day", "Worst day"]
+
+        def kind(x):
+            if " led the alliance" in x or " leads " in x:
+                return 0
+            if x.endswith(" missed minimums every day"):
+                return 3
+            if " missed minimums " in x:
+                return 1
+            if "zero day" in x:
+                return 2
+            if x.endswith("joined the alliance"):
+                return 4
+            if x.endswith("left the alliance"):
+                return 5
+            if x.endswith("off for IRL"):
+                return 6
+            if x.startswith("Best day") or " tied, " in x:
+                return 7
+            if x.startswith("Worst day"):
+                return 8
+            return 99
+
+        for v in VIEWS:
+            self.open(h(v))
+            ks = [kind(x) for x in self.sum_lines()]
+            self.assertNotIn(99, ks, (v, self.sum_lines()))
+            self.assertEqual(ks, sorted(ks), (v, order))
+
+    # ---------------------------------------------------------------- figures and podium
+
+    def test_F17_key_figures(self):
+        for v in VIEWS:
+            self.open(h(v))
+            L = D.players(v)
+            figs = self.page.eval_on_selector_all("#figs .fg", "e=>e.map(x=>[x.querySelector('b').innerText.trim(),x.querySelector('span').innerText.trim()])")
+            mins = {D.min_for(w) for w in (D.weeks if v == "all" else [v])}
+            mlab = short(next(iter(mins))) + " " if len(mins) == 1 else ""
+            want = [[short(sum(p["total"] for p in L)), "alliance total"],
+                    [str(len(L)), "commanders ranked"],
+                    [str(sum(1 for p in L if not p["part"] and p["missed"] == 0)), f"hit the {mlab}minimum every day"],
+                    [str(sum(1 for p in L if p["missed"] > 0)), "missed at least one day"]]
+            self.assertEqual(figs, want, v)
+
+    def test_F18_podium(self):
+        for v in VIEWS:
+            self.open(h(v))
+            got = set(self.page.eval_on_selector_all("#pod .nm", "e=>e.map(x=>x.innerText.trim())"))
+            self.assertEqual(got, {p["name"] for p in D.players(v)[:3]}, v)
+
+    # ---------------------------------------------------------------- totals table
+
+    def test_F19_totals_columns(self):
+        self.open()
+        self.assertEqual(self.heads(), ["Rank", "Name", "Total", "Zero days", "Missed minimums", "Current streak", "Best streak"])
+
+    def test_F20_totals_match_data(self):
+        for v in VIEWS:
+            self.open(h(v))
+            got = {r[1].rstrip("*"): (int(r[2].replace(",", "")), int(r[3]), int(r[4])) for r in self.table()}
+            want = {p["name"]: (p["total"], p["zeros"], p["missed"]) for p in D.players(v)}
+            self.assertEqual(got, want, v)
+
+    def test_F21_streaks_match_data(self):
+        for v in VIEWS:
+            self.open(h(v))
+            got = {r[1].rstrip("*"): (int(r[5]), int(r[6])) for r in self.table()}
+            want = {p["name"]: (p["cur"], p["best"]) for p in D.players(v)}
+            self.assertEqual(got, want, v)
+
+    def test_F22_default_order(self):
+        for v in VIEWS:
+            self.open(h(v))
+            t = self.table()
+            totals = [int(r[2].replace(",", "")) for r in t]
+            self.assertEqual(totals, sorted(totals, reverse=True), v)
+            self.assertEqual([int(r[0]) for r in t], list(range(1, len(t) + 1)), v)
+
+    def test_F23_sort_by_column(self):
+        self.open("#all-time")
+        self.page.click("#head button[data-k='zeros']")
+        z = [int(r[3]) for r in self.table()]
+        self.assertEqual(z, sorted(z, reverse=True))
+        self.page.click("#head button[data-k='zeros']")
+        z = [int(r[3]) for r in self.table()]
+        self.assertEqual(z, sorted(z))
+        self.page.click("#head button[data-k='name']")
+        n = [r[1].rstrip("*").casefold() for r in self.table()]
+        self.assertEqual(n[0], min(n))
+
+    def test_F24_search(self):
+        self.open("#all-time")
+        name = D.players("all")[0]["name"]
+        part = name[1:4].upper()
+        self.page.fill("#q", part)
+        self.page.wait_for_timeout(100)
+        names = [r[1].rstrip("*") for r in self.table()]
+        self.assertIn(name, names)
+        self.assertTrue(all(part.lower() in x.lower() for x in names))
+        self.page.fill("#q", "zzqqxxnomatch")
+        self.page.wait_for_timeout(100)
+        self.assertEqual(self.table(), [["No commander matches that name."]])
+
+    def test_F25_partial_marker(self):
+        for v in VIEWS:
+            self.open(h(v))
+            got = {r[1].rstrip("*") for r in self.table() if re.search(r"(?<!\*)\*$", r[1]) or r[1].endswith("***")}
+            want = {p["name"] for p in D.players(v) if p["part"]}
+            self.assertEqual(got, want, v)
+            if want:
+                self.assertTrue(self.page.inner_text("#note1").startswith("* "))
+
+    def test_F26_irl_marker(self):
+        for v in VIEWS:
+            self.open(h(v))
+            got = {r[1].rstrip("*") for r in self.table() if r[1].endswith("**")}
+            want = {p["name"] for p in D.players(v) if p["irl"]}
+            self.assertEqual(got, want, v)
+            hidden = self.page.eval_on_selector("#note3", "e=>e.hidden")
+            self.assertEqual(hidden, not want, v)
+
+    def test_F27_names_by_view(self):
+        for v in VIEWS:
+            self.open(h(v))
+            names = {r[1].rstrip("*") for r in self.table()}
+            if v == "all":
+                self.assertEqual(names, {D.current[p["id"]] for p in D.players("all")})
+            else:
+                last = {}
+                for r in D.rows(v):
+                    last[r["id"]] = r["name"]  # rows are in day order, so the last one wins
+                self.assertEqual(names, set(last.values()), v)
+
+    # ---------------------------------------------------------------- by day table
+
+    def test_F28_by_day_rows(self):
+        for v in D.weeks:
+            self.open(f"#week-{v}/by-day")
+            t = self.table()
+            got = {r["d"] for r in D.rows(v)}
+            self.assertEqual(len(t), 6, v)
+            labels = {r[0].split("\n")[0].strip(): r for r in t}
+            for d in DAYS:
+                row = labels[EVENT[d]]
+                self.assertEqual(row[1] == "Not counted yet", d not in got, (v, d))
+
+    def test_F29_by_day_numbers(self):
+        for v in D.weeks:
+            self.open(f"#week-{v}/by-day")
+            t = {r[0].split("\n")[0].strip(): r for r in self.table()}
+            L = D.players(v)
+            for d in sorted({r["d"] for r in D.rows(v)}, key=DAYS.index):
+                row = t[EVENT[d]]
+                dt = wdate(v, d)
+                self.assertIn(f"{d} {MON[dt.month - 1]} {dt.day}", row[0])
+                e = [p for p in L if d in p["day"]]
+                mn = D.min_for(v)
+                top = None
+                for p in e:
+                    if top is None or p["day"][d] > top["day"][d]:
+                        top = p
+                self.assertEqual(row[1], short(sum(p["day"][d] for p in e)), (v, d))
+                self.assertTrue(row[2].startswith(f"{sum(1 for p in e if p['day'][d] >= mn)} of {len(e)}"), (v, d, row[2]))
+                self.assertEqual(row[3], str(sum(1 for p in e if p["day"][d] < mn)), (v, d))
+                self.assertTrue(row[4].startswith(str(sum(1 for p in e if p["day"][d] == 0))), (v, d))
+                self.assertEqual(row[5], f"{top['name']} {short(top['day'][d])}", (v, d))
+
+    def test_F30_change_markers(self):
+        for v in D.weeks:
+            self.open(f"#week-{v}/by-day")
+            prev = D.prev_week(v)
+            marks = self.page.eval_on_selector_all("#rows tr", """rs=>rs.map(r=>[...r.querySelectorAll('.dlt')].map(s=>[s.className,s.innerText.trim(),s.title]))""")
+            if not prev:
+                self.assertTrue(all(m == [] for m in marks), v)
+                self.assertTrue(self.page.eval_on_selector("#note4", "e=>e.hidden"))
+                continue
+            self.assertFalse(self.page.eval_on_selector("#note4", "e=>e.hidden"))
+            t = self.table()
+            cur, old = D.day_stats(v), D.day_stats(prev)
+            for row, mk in zip(t, marks):
+                d = next(k for k, ev in EVENT.items() if row[0].startswith(ev))
+                if (v, d) not in cur or (prev, d) not in old:
+                    continue
+                ch, cn, _ = cur[(v, d)]
+                oh, on, _ = old[(prev, d)]
+                rd = js_round(ch / cn * 100 - oh / on * 100)
+                cz = sum(1 for r in D.rows(v) if r["d"] == d and r["p"] == 0)
+                oz = sum(1 for r in D.rows(prev) if r["d"] == d and r["p"] == 0)
+                hit_m, zero_m = mk
+                if rd == 0:
+                    self.assertEqual(hit_m[1], "–")
+                else:
+                    self.assertEqual(hit_m[1], ("▲" if rd > 0 else "▼") + f"{abs(rd)}%")
+                    self.assertIn("up" if rd > 0 else "dn", hit_m[0])
+                self.assertIn(f"Last week: {oh} of {on}", hit_m[2])
+                dz = cz - oz
+                if dz == 0:
+                    self.assertEqual(zero_m[1], "–")
+                else:
+                    self.assertEqual(zero_m[1], ("▲" if dz > 0 else "▼") + str(abs(dz)))
+                    self.assertIn("dn" if dz > 0 else "up", zero_m[0])  # fewer zeros is better (green)
+                self.assertEqual(zero_m[2], f"Last week: {oz}")
+
+    def test_F31_totals_by_day_switch(self):
+        v = D.weeks[0]
+        self.open(h(v))
+        self.page.click("#segD")
+        self.page.wait_for_timeout(150)
+        self.assertTrue(self.page.url.endswith(f"#week-{v}/by-day"))
+        self.assertTrue(self.page.eval_on_selector("#q", "e=>e.hidden"))
+        self.assertEqual(self.heads(), ["Day", "Alliance total", "Hit minimum", "Missed", "Zeros", "Top commander"])
+        self.page.click("#segT")
+        self.page.wait_for_timeout(150)
+        self.assertTrue(self.page.url.endswith(f"#week-{v}"))
+        self.assertFalse(self.page.eval_on_selector("#q", "e=>e.hidden"))
+        self.go("#all-time")
+        self.assertTrue(self.page.eval_on_selector("#seg", "e=>e.hidden"))
+
+    # ---------------------------------------------------------------- layout
+
+    def test_F32_sticky_bar_and_headings(self):
+        self.open("#all-time")
+        self.page.evaluate("window.scrollTo(0, 2500)")
+        self.page.wait_for_timeout(300)
+        self.assertGreater(self.page.evaluate("window.scrollY"), 1000)
+        bar = self.page.eval_on_selector("#bar", "e=>e.getBoundingClientRect().toJSON()")
+        th = self.page.eval_on_selector("#head th", "e=>e.getBoundingClientRect().toJSON()")
+        self.assertLessEqual(abs(bar["top"]), 1)
+        self.assertLessEqual(abs(th["top"] - bar["bottom"]), 2)
+
+    def test_F33_phone_layout(self):
+        ctx = self.browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        page = ctx.new_page()
+        for hh in ["#all-time", h(D.weeks[0]), f"#week-{D.weeks[0]}/by-day", f"#week-{D.weeks[0]}/by-day/ko"]:
+            page.goto(self.base + hh)
+            page.wait_for_selector("#rows tr")
+            page.wait_for_timeout(150)
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 390, hh)
+            u = page.eval_on_selector(".unit", "e=>e.getBoundingClientRect().toJSON()")
+            p = page.eval_on_selector("#view", "e=>e.getBoundingClientRect().toJSON()")
+            b = page.eval_on_selector("#lang", "e=>e.getBoundingClientRect().toJSON()")
+            mid = lambda r: (r["top"] + r["bottom"]) / 2  # noqa: E731
+            self.assertLess(abs(mid(u) - mid(p)), 20, hh)
+            self.assertLess(abs(mid(p) - mid(b)), 20, hh)
+        ctx.close()
+
+    # ---------------------------------------------------------------- footer
+
+    def test_F34_footer(self):
+        self.open()
+        order = self.page.evaluate("""()=>{const a=document.getElementById('note2'),b=document.getElementById('src'),c=[...document.querySelectorAll('footer em')].find(e=>e.innerText.includes('Made in Palm Coast'));
+          return [!!a&&!!b&&!!c, a.compareDocumentPosition(b)&4, b.compareDocumentPosition(c)&4, c.parentElement.innerText.trim(), a.innerText.slice(0,8)]}""")
+        self.assertTrue(order[0])
+        self.assertTrue(order[1] and order[2])
+        self.assertEqual(order[3], "Made in Palm Coast 🌴")
+        self.assertEqual(order[4], "Streaks:")
+
+    # ---------------------------------------------------------------- quality
+
+    def test_F35_no_script_errors(self):
+        for v in VIEWS:
+            for suffix in ["", "/by-day", "/ko", "/by-day/ko"]:
+                if v == "all" and "by-day" in suffix:
+                    continue
+                self.open(h(v) + suffix)
+        self.assertEqual(self.errors, [])
+
+    def test_F36_snapshots(self):
+        r = subprocess.run([sys.executable, str(ROOT / "tests/test_pages.py")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_F37_data_integrity(self):
+        r = subprocess.run([sys.executable, str(ROOT / "tools/verify.py")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        r = subprocess.run([sys.executable, "-m", "unittest", "tests/test_verify.py"], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_every_feature_has_a_test(self):
+        listed = set(re.findall(r"\*\*(F\d\d)\*\*", (ROOT / "rankings/FEATURES.md").read_text(encoding="utf-8")))
+        tested = {m[5:8] for m in dir(self) if m.startswith("test_F")}
+        self.assertEqual(listed, tested)
+
+
+if __name__ == "__main__":
+    unittest.main()

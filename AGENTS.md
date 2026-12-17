@@ -22,6 +22,7 @@ The Alliance Rankings tool for the [KLZN] Killzone alliance in the game Last War
 | `tools/lock.py` | Adds fingerprints for newly finished data. Only adds, never changes |
 | `tests/test_verify.py` | Proves the data check catches tampering |
 | `tests/test_pages.py` | Opens the pages in a browser and checks every number against the data, plus text snapshots |
+| `tests/test_features.py` | One test per feature in `rankings/FEATURES.md` |
 | `tests/snapshots/` | Saved text of every page view |
 | `skills/` | Copies of the Claude skills that run the weekly capture |
 | `docs/` | Proof records (for example the migration proof) |
@@ -37,19 +38,25 @@ This repo and its site are public: everything here can be read by anyone. Only t
 5. Data files are stored byte-for-byte (`.gitattributes`). Do not let an editor change line endings or re-indent JSON.
 6. Ask Sean before any rename or new-player match. Wait for his answer before writing.
 
-## Before every commit
+## How to test (before every commit)
 
-Run these from the repo root. All three must pass.
+Run these from the repo root. All four must pass. GitHub runs the same four on every push and publishes only if they pass.
 
 ```
-python3 tools/verify.py --base origin/main
-python3 -m unittest tests/test_verify.py
-python3 tests/test_pages.py
+python3 tools/verify.py --base origin/main      # data: locks, captures, page data
+python3 -m unittest tests/test_verify.py        # proves the data check catches tampering
+python3 tests/test_pages.py                     # every view matches its saved text snapshot
+python3 -m unittest tests/test_features.py      # one test per feature in rankings/FEATURES.md
 ```
 
-`tests/test_pages.py` needs `pip install playwright` and `python3 -m playwright install chromium` once.
+One-time setup for the browser tests: `pip install playwright` then `python3 -m playwright install chromium`.
 
-If you change how a page looks or words things, `tests/test_pages.py` will report snapshot differences. If the change was intended, run `python3 tests/test_pages.py --update`, read the snapshot diff, and commit the updated snapshots with the change. Never update snapshots to hide a change in numbers.
+Rules:
+- `rankings/FEATURES.md` is the list of what the page must do. Each feature `Fnn` has a test `test_Fnn_...` in `tests/test_features.py`. A test checks that every feature in the list has a test.
+- Adding or changing a feature: update `rankings/FEATURES.md` and its test in the same commit.
+- Expected values in `tests/test_features.py` are worked out from the data files in Python. Never copy logic from the page into a test, and never change a test's expected numbers just to make it pass.
+- If you change how a page looks or words things, `tests/test_pages.py` will report snapshot differences. If the change was intended, run `python3 tests/test_pages.py --update`, read the snapshot diff, and commit the updated snapshots with the change. Never update snapshots to hide a change in numbers.
+- A failing test means stop and fix, or ask Sean. Never skip, delete or weaken a test to get a change through.
 
 ## How anyone can verify the data
 

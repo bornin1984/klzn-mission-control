@@ -39,6 +39,8 @@ Do not edit any week file. Add `"<new ID>":"<old ID>"` to `merged` in `../data/p
 
 ## What the page shows (keep working)
 
+The full numbered list, each with its test, is `FEATURES.md` in this folder. Summary:
+
 - Header "[KLZN] Killzone", a week picker (each week labeled Mon–Sat, plus All time), and a Korean/English toggle using the game's Korean terms.
 - Summary lines: leader (present tense mid-week, past tense for a finished week), missed minimums, zero days, who missed every day (not counting IRL), joined, left, off for IRL, best and worst day (ties name all tied days).
 - Totals view: Rank, Name, Total, Zero days, Missed minimums, Current streak, Best streak. `*` joined or left during the week; `**` off for IRL.

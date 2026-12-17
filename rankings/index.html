@@ -99,8 +99,9 @@ html[lang=ko] body{word-break:keep-all}
 .dy i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}
 .dy.on{opacity:1;font-weight:600}
 .dy.on i{background:currentColor}
-.dy .dn[aria-current="date"]{position:relative}
-.dy .dn[aria-current="date"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor}
+.dy[aria-current="date"]{position:relative;opacity:1}
+.dy[aria-current="date"]::before{content:"";position:absolute;inset:-4px;background:rgba(243,239,223,.08);border-radius:6px;pointer-events:none}
+.dy[aria-current="date"]:not(.on)>*{opacity:.55}
 .dy .lab{display:inline-flex;align-items:baseline}
 @media(max-width:600px){.days .lbl{flex-basis:100%}.dy .lab{flex-direction:column;align-items:flex-start;line-height:1.15}.dy .sl{display:none}.dy .ev{font-size:11px}}
 @media(max-width:600px){.headrow{gap:8px 10px}.daysrow{justify-content:flex-start;margin-bottom:14px}.bar{padding-top:12px;padding-bottom:8px}.unit{font-size:16px;white-space:nowrap}.pick{font-size:14px;min-height:40px;padding:6px 30px 6px 10px;background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%}.days{gap:4px 7px;font-size:12px}.dy{gap:4px}.days .lbl{margin-right:0}}
@@ -245,7 +246,7 @@ const weekCalendarDate=new Intl.DateTimeFormat('en-US',{timeZone:'UTC'});
 function markToday(){
  if(!view||view==='all')return;
  const today=easternCalendarDate.format(new Date());
- document.querySelectorAll('#days .dn').forEach((label,i)=>{
+ document.querySelectorAll('#days .dy').forEach((label,i)=>{
   if(weekCalendarDate.format(dateOf(view,DAYS[i]))===today)label.setAttribute('aria-current','date');
   else label.removeAttribute('aria-current');
  });

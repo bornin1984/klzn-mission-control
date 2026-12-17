@@ -6,8 +6,25 @@ This project serves the [KLZN] Killzone alliance in **Last War: Survival Game**.
 
 1. Start with a brief overview of how commanders, alliances and servers relate. Then look up the specific event or screen involved. Check the terms and rules that affect the task, including who is being compared, which points count and when the scoring period resets.
 2. Prefer in-game rules, screenshots and official announcements. Cross-check community guides against those sources and check that the information applies to the relevant season, server and date. Use the original captures for historical results. Use Sean's instructions and the week's records for KLZN policies such as minimum points and IRL exceptions.
-3. Use precise names in new fields and functions. A commander's alliance role (R1–R5), their position on the Daily Rank screen with “Your Alliance” selected, and their calculated weekly standing are three different things. Make the event, scope and time period clear wherever a word like `rank` could be ambiguous.
-4. When a decision depends on a game rule, briefly cite the source in your explanation. If you cannot verify a rule or sources disagree, explain the uncertainty and ask Sean before making a change that depends on it.
+3. When a decision depends on a game rule, briefly cite the source in your explanation. If you cannot verify a rule or sources disagree, explain the uncertainty and ask Sean before making a change that depends on it.
+
+## Use precise Last War terminology in code
+
+When designing or renaming functions, variables, parameters, constants, types and data fields, use the verified in-game term whenever one exists. Check the relevant screen or rules first. Use the same term for the same concept across tools.
+
+- Identify the subject, event, comparison group, time period and unit wherever needed to distinguish similar concepts. A clear enclosing name can supply context. Avoid bare names like `rank`, `points` or `getRank()` when several meanings are possible.
+- Use `get` for reading a recorded value and `calculate` for deriving one. Give KLZN policies and calculated statistics names that make their origin clear.
+- Check the name where it will be used. Could someone mistake it for another Last War concept without reading the implementation? If so, make it more specific.
+
+For example, inside a module dedicated to Alliance Duel (VS), these names distinguish three meanings of “rank”.
+
+| Name | Meaning |
+|---|---|
+| `commanderAllianceRole` | The commander's R1–R5 role in the alliance |
+| `getCommanderDailyRankWithinAlliance()` | The position shown on Daily Rank with “Your Alliance” selected |
+| `calculateCommanderWeeklyRankWithinAlliance()` | The standing KLZN calculates from the week's points |
+
+Outside that module, keep the event visible at the call site, for example `allianceDuel.getCommanderDailyRankWithinAlliance()`. Preserve original capture headers and locked records.
 
 ## What this is
 

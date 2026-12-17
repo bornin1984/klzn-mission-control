@@ -14,7 +14,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 5. **F05** Links open a view directly: `#week-YYYY-MM-DD`, `#week-YYYY-MM-DD/by-day`, `#all-time`, each with optional `/ko`. An unknown week falls back to the newest week.
 6. **F06** The language button switches between English and Korean. It reads "한국어" in English and "English" in Korean, and the link gains or loses `/ko`.
 7. **F07** Korean uses the game's own Korean names for each day (레이더 훈련, 기지 건설, 테크 연구, 영웅 육성, 전면 준비, 적군 토벌).
-8. **F08** "Days counted" shows each day with its Alliance Duel event, with the captured days marked: Mon/Drone, Tues/Bldg, Wed/Rsrch, Thur/Hero, Fri/Mob, Sat/Buster (Korean: 월/레이더, 화/건설, 수/연구, 목/영웅, 금/준비, 토/토벌). On a phone-width screen each label shows the day above the event. A thin, faint underline marks today’s weekday in Eastern time only in the current week, independent of captures and game reset. It is hidden on All time.
+8. **F08** "Days counted" shows each day with its Alliance Duel event, with the captured days marked: Mon/Drone, Tues/Bldg, Wed/Rsrch, Thur/Hero, Fri/Mob, Sat/Buster (Korean: 월/레이더, 화/건설, 수/연구, 목/영웅, 금/준비, 토/토벌). On a phone-width screen each label shows the day above the event. A faint rounded cream background surrounds today’s circle, weekday and event (Eastern time) only in the current week, independent of captures and game reset. It is hidden on All time.
 
 ## Summary
 

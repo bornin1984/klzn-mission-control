@@ -1,0 +1,33 @@
+VIEW Week of Nov 30–Dec 5
+SUMMARY
+DärkBïtchcräft led the alliance with 127.9M
+32 commanders missed minimums 84 times
+12 zero days, from 8 commanders
+MikeJ62 and ULTRA Vegeta missed minimums every day
+Best day: Thursday, 89 of 97 hit the minimum
+Worst day: Saturday, 73 of 98 hit the minimum
+FIGURES
+4.87B
+alliance total
+99
+commanders ranked
+66
+hit the 3.6M minimum every day
+32
+missed at least one day
+HEAD
+Day
+Alliance total
+Hit minimum
+Missed
+Zeros
+Top commander
+ROWS
+Drone Day Mon Nov 30 | 1.05B | 87 of 95 | 8 | 2 | DärkBïtchcräft 52.9M
+Building Day Tue Dec 1 | 583.3M | 86 of 96 | 10 | 1 | ScreamQueen90 16.5M
+Research Day Wed Dec 2 | 734.8M | 84 of 97 | 13 | 4 | Stephy wyk 22.6M
+Hero Day Thu Dec 3 | 1.31B | 89 of 97 | 8 | 1 | DWAB 46.1M
+Total Mobilization Fri Dec 4 | 632.7M | 79 of 99 | 20 | 1 | Whitepau 33.2M
+Buster Day Sat Dec 5 | 554.9M | 73 of 98 | 25 | 3 | Jatixx 27.5M
+NOTES
+Streaks: consecutive days at or above the minimum, counted from Monday, Nov 30, 2026, the first day tracked, through the end of this week. Sundays are skipped.

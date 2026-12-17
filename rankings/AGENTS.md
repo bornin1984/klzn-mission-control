@@ -1,0 +1,47 @@
+# Alliance Rankings: instructions
+
+Read the root `AGENTS.md` first. This file covers only the rankings tool.
+
+Live page: https://bornin1984.github.io/klzn-mission-control/rankings/
+
+## Game rules behind the data
+
+- The game's week runs Monday to Saturday. A week is named by its Monday date (`YYYY-MM-DD`).
+- Each day resets at 9 PM ET. Monday to Friday stay viewable after the reset, so they are captured after 9 PM ET and are final.
+- Saturday cannot be seen after its reset, and the game shows nothing on Sunday. Saturday is captured from screenshots Sean takes just before 9 PM ET.
+- Each player must score at least the week's minimum every day (`min` in `data/index.json`). Below it, including 0, counts as a missed minimum.
+- Source in game: Ranking > Daily Rank, the day's tab, "Your Alliance" checked. The green row pinned at the bottom is Sean's own row: skip it.
+
+## Files
+
+| Path | Format | Rules |
+|---|---|---|
+| `captures/<Monday>/<day>.csv` | `Rank,Commander,Points`, one row per commander, names exactly as shown in game | Locked as soon as it is added. Day file names: `mon.csv` .. `sat.csv` |
+| `data/weeks/<Monday>.json` | `{"week":"<Monday>","rows":[["Mon",1,"Name",52921495,"P001"], ...]}`, Mon..Sat order, rank order | Must equal the captures exactly (day, rank, name, points). Locked once Saturday is in |
+| `data/index.json` | `{"weeks":[{"week":"<Monday>","min":3600000,"irl":["P009"]}, ...]}`, oldest first | `irl` (optional) lists player IDs off for real-life reasons that week |
+| `../data/players.json` | `{"merged":{"P120":"P045"},"players":{"P001":"Current name"}}` | Every ID in any week file must be here. `merged` maps a duplicate ID to the real one, so locked week files never need editing |
+| `index.html` | The page | Do not change unless Sean asks |
+
+## Adding a captured day
+
+1. Write the capture CSV to `captures/<Monday>/<day>.csv` exactly as read from the game.
+2. Match every name to a player ID. Same name as before means same ID. For every new name, ask Sean whether it is a rename of a missing player or a new player, and wait for his answer. A new player gets the next number (highest `P` number plus 1, three digits).
+3. Add that day's rows to `data/weeks/<Monday>.json` (create it for a new week), with the IDs.
+4. New week: add `{"week":"<Monday>","min":<minimum>}` to the end of `data/index.json`. Keep `irl` entries as Sean gives them.
+5. Set each ID's current name in `../data/players.json` to the name shown on the latest captured day.
+6. Run `python3 ../tools/lock.py` from this folder, or `python3 tools/lock.py` from the repo root. It locks the new capture, and the week file if Saturday is in.
+7. Run all checks (root `AGENTS.md`). The All time and current-week snapshots will change because there is new data: run `python3 tests/test_pages.py --update`, then confirm in the diff that only those snapshots changed and that no finished week's snapshot changed.
+8. Commit with a message like `Week of 2026-12-14: Wed` and push to `main`. Check that the Actions run passes.
+
+## Late rename found after a week is locked
+
+Do not edit any week file. Add `"<new ID>":"<old ID>"` to `merged` in `../data/players.json`, set the old ID's current name, remove the new ID from `players`. Ask Sean first.
+
+## What the page shows (keep working)
+
+- Header "[KLZN] Killzone", a week picker (each week labeled Mon–Sat, plus All time), and a Korean/English toggle using the game's Korean terms.
+- Summary lines: leader (present tense mid-week, past tense for a finished week), missed minimums, zero days, who missed every day (not counting IRL), joined, left, off for IRL, best and worst day (ties name all tied days).
+- Totals view: Rank, Name, Total, Zero days, Missed minimums, Current streak, Best streak. `*` joined or left during the week; `**` off for IRL.
+- By day view: one row per day with Alliance total, Hit minimum (X of Y with change in share versus the same day last week), Missed, Zeros (change in count versus last week), Top commander.
+- Week views show the name used that week. All time shows current names.
+- Links can open a view directly: `#week-YYYY-MM-DD`, `#week-YYYY-MM-DD/by-day`, `#all-time`, each with optional `/ko`.

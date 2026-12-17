@@ -1,0 +1,72 @@
+# Checks every change, and publishes the site only when every check passes.
+# A change that fails a check is never published: the live site stays on the last good version.
+name: Check and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Data check (locks, captures, page data)
+        run: |
+          BASE=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then BASE="${{ github.event.pull_request.base.sha }}"; fi
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then BASE="${{ github.event.before }}"; fi
+          if [ -n "$BASE" ]; then python3 tools/verify.py --base "$BASE"; else python3 tools/verify.py; fi
+
+      - name: Tamper tests (prove the data check catches changes)
+        run: python3 -m unittest tests/test_verify.py
+
+      - name: Page tests (numbers on the page match the data; snapshots match)
+        run: |
+          pip install playwright==1.63.0
+          python3 -m playwright install --with-deps chromium
+          python3 tests/test_pages.py
+
+  publish:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build site folder
+        run: |
+          mkdir _site
+          cp index.html _site/
+          cp -r data rankings _site/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

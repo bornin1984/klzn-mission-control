@@ -342,7 +342,7 @@ function fromHash(){let h=location.hash.slice(1);const ko=h.endsWith('/ko');if(k
 window.addEventListener('hashchange',()=>{const l=LANG,v=fromHash();if(l!==LANG){fillPicker();show(v)}else if(v!==view)show(v);else render()});
 $('lang').addEventListener('click',()=>{LANG=KO()?'en':'ko';applyStatic();fillPicker();show(view)});
 
-Promise.all([fetch('data/index.json').then(r=>r.json()),fetch('data/players.json').then(r=>r.json()).catch(()=>({}))]).then(([ix,pl])=>{
+Promise.all([fetch('data/index.json').then(r=>r.json()),fetch('../data/players.json').then(r=>r.json()).catch(()=>({}))]).then(([ix,pl])=>{
  PL=pl.players||{};MERGED=pl.merged||{};
  MINS=(ix.weeks||[]).slice().sort((a,b)=>a.week<b.week?-1:1);
  return Promise.all(MINS.map(x=>fetch('data/weeks/'+encodeURIComponent(x.week)+'.json').then(r=>r.json())));

@@ -1,21 +1,20 @@
-# KLZN Killzone Rankings
+# KLZN Mission Control
 
-Backup and history for the KLZN alliance's Daily Rank tracking in Last War.
+Tools for the [KLZN] Killzone alliance in Last War.
 
-This repo is a copy. Nothing here runs live:
-- The shared page lives at https://claude.ai/artifact/1jLopLo7tVSH6XT9QA8JtF
-- The source of truth for points is the Google Sheet "KLZN Daily Rank History"
+**Live site:** https://bornin1984.github.io/klzn-mission-control/
 
-## Folders
+| Tool | Link |
+|---|---|
+| Alliance Rankings | https://bornin1984.github.io/klzn-mission-control/rankings/ |
+| Train History | Coming soon |
 
-- `page/` – the shared page (`index.html`) and its data files, exactly as published.
-  - `data/weeks/YYYY-MM-DD.json` – one file per week (Monday date). Rows are `[day, rank, name, points, player ID]`.
-  - `data/players.json` – current name for each player ID.
-  - `data/index.json` – list of weeks, daily minimum, and who is off for IRL.
-- `captures/YYYY-MM-DD/` – raw capture files for each day, as read from the game (rank, commander, points).
-- `skill/SKILL.md` – the weekly capture steps.
+## How it works
 
-## Rules
+- This repo is the master copy of all code and data. Edit here, from any tool or on the GitHub website.
+- Every change is checked automatically. The site is published only if every check passes.
+- Finished data is locked with fingerprints in `locks.json`. Any change to locked data fails the checks and is never published.
 
-- A week is final once its Saturday is captured. Never change a final week's file.
-- Each update adds a new version here, so any mistake can be rolled back.
+Agents and people editing this repo: read `AGENTS.md` first.
+
+Proof that the data moved here intact: `docs/migration-proof-2026-12-17.md`.

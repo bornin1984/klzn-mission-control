@@ -1,0 +1,37 @@
+VIEW Week of Dec 7–12
+SUMMARY
+Dark BS led the alliance with 202.8M
+36 commanders missed minimums 88 times
+13 zero days, from 8 commanders
+Breanni and Unreal Tourny missed minimums every day
+Don QuixotEasyE and General Radamanthys joined the alliance
+BigMeech375 left the alliance
+3nips, Becky3u and Dark Herc were off for IRL
+Best day: Thursday, 92 of 100 hit the minimum
+Worst day: Saturday, 75 of 100 hit the minimum
+FIGURES
+6.93B
+alliance total
+100
+commanders ranked
+64
+hit the 3.6M minimum every day
+36
+missed at least one day
+HEAD
+Day
+Alliance total
+Hit minimum
+Missed
+Zeros
+Top commander
+ROWS
+Drone Day Mon Dec 7 | 1.74B | 87 of 100▼5% | 13 | 1▼1 | Dark BS 68.9M
+Building Day Tue Dec 8 | 875.6M | 86 of 100▼4% | 14 | 1– | icebot 24.7M
+Research Day Wed Dec 9 | 1.08B | 89 of 100▲2% | 11 | 3▼1 | Dark BS 39.4M
+Hero Day Thu Dec 10 | 1.84B | 92 of 100– | 8 | 3▲2 | NotDeceptiSean 97.2M
+Total Mobilization Fri Dec 11 | 769.8M | 83 of 100▲3% | 17 | 2▲1 | Whitepau 30.1M
+Buster Day Sat Dec 12 | 612.1M | 75 of 100▲1% | 25 | 3– | Jatixx 38.5M
+NOTES
+▲▼ Change from the same day last week. Green is better, red is worse. Hit minimum compares the share of commanders.
+Streaks: consecutive days at or above the minimum, counted from Monday, Nov 30, 2026, the first day tracked, through the end of this week. Sundays are skipped.

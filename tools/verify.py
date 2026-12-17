@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Check that KLZN Mission Control data is intact.
+
+Run from the repo root:
+    python3 tools/verify.py                 # check the files as they are now
+    python3 tools/verify.py --base origin/main   # also check no lock was removed or changed since that commit
+
+Exit code 0 means every check passed. Anything else means do not publish.
+Uses only the Python standard library, so any machine with Python 3 can run it.
+"""
+import argparse
+import csv
+import hashlib
+import io
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+DAY_FILE = {d: d.lower() + ".csv" for d in DAYS}
+WEEK_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ID_RE = re.compile(r"^P\d{3,}$")
+
+errors = []
+
+
+def fail(msg):
+    errors.append(msg)
+
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_json(path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        fail(f"{path.relative_to(ROOT)}: not valid JSON ({e})")
+        return None
+
+
+def read_capture(path):
+    rows = []
+    with path.open(encoding="utf-8", newline="") as f:
+        reader = csv.reader(f)
+        header = next(reader, None)
+        if header != ["Rank", "Commander", "Points"]:
+            fail(f"{path.relative_to(ROOT)}: header must be Rank,Commander,Points")
+            return rows
+        for i, r in enumerate(reader, start=2):
+            if len(r) != 3:
+                fail(f"{path.relative_to(ROOT)} line {i}: expected 3 columns")
+                continue
+            try:
+                rows.append((int(r[0]), r[1], int(r[2])))
+            except ValueError:
+                fail(f"{path.relative_to(ROOT)} line {i}: rank and points must be whole numbers")
+    return rows
+
+
+def check_day(label, rows):
+    """rows: list of (rank, name, points)."""
+    ranks = [r[0] for r in rows]
+    if ranks != list(range(1, len(rows) + 1)):
+        fail(f"{label}: ranks must run 1..{len(rows)} with no gaps or repeats")
+    for a, b in zip(rows, rows[1:]):
+        if b[2] > a[2]:
+            fail(f"{label}: rank {b[0]} has more points than rank {a[0]}")
+    names = [r[1] for r in rows]
+    dup = {n for n in names if names.count(n) > 1}
+    if dup:
+        fail(f"{label}: commander listed twice: {sorted(dup)}")
+    for r in rows:
+        if r[2] < 0:
+            fail(f"{label}: negative points at rank {r[0]}")
+        if not r[1] or r[1] != r[1].strip():
+            fail(f"{label}: blank name or extra spaces at rank {r[0]}")
+
+
+def check_rankings():
+    base = ROOT / "rankings"
+    index = load_json(base / "data" / "index.json")
+    players = load_json(ROOT / "data" / "players.json")
+    if index is None or players is None:
+        return set()
+    pl = players.get("players", {})
+    merged = players.get("merged", {})
+    for k, v in merged.items():
+        if v not in pl:
+            fail(f"data/players.json: merged {k} points to {v}, which is not in players")
+
+    weeks = [w.get("week") for w in index.get("weeks", [])]
+    if weeks != sorted(weeks) or len(set(weeks)) != len(weeks):
+        fail("rankings/data/index.json: weeks must be unique and oldest first")
+    for w in index.get("weeks", []):
+        if not WEEK_RE.match(str(w.get("week"))):
+            fail(f"rankings/data/index.json: bad week {w.get('week')}")
+        if not isinstance(w.get("min"), int) or w["min"] <= 0:
+            fail(f"rankings/data/index.json: week {w.get('week')} needs a whole-number min")
+    files = sorted(p.stem for p in (base / "data" / "weeks").glob("*.json"))
+    if files != sorted(weeks):
+        fail(f"rankings/data/index.json lists {weeks} but week files are {files}")
+
+    final_weeks = set()
+    for wk in weeks:
+        path = base / "data" / "weeks" / f"{wk}.json"
+        data = load_json(path)
+        if data is None:
+            continue
+        label = f"rankings/data/weeks/{wk}.json"
+        if data.get("week") != wk:
+            fail(f"{label}: 'week' field must be {wk}")
+        by_day = {}
+        for i, r in enumerate(data.get("rows", [])):
+            if not (isinstance(r, list) and len(r) == 5):
+                fail(f"{label} row {i}: must be [day, rank, name, points, id]")
+                continue
+            d, rank, name, pts, pid = r
+            if d not in DAYS:
+                fail(f"{label} row {i}: bad day {d}")
+                continue
+            if not (isinstance(rank, int) and isinstance(pts, int) and isinstance(name, str)):
+                fail(f"{label} row {i}: rank and points must be whole numbers, name text")
+                continue
+            if not (isinstance(pid, str) and ID_RE.match(pid)):
+                fail(f"{label} row {i}: bad player ID {pid}")
+            elif pid not in pl and pid not in merged:
+                fail(f"{label} row {i}: player ID {pid} is not in data/players.json")
+            by_day.setdefault(d, []).append((rank, name, pts, pid))
+        order = [r[0] for r in data.get("rows", []) if isinstance(r, list) and r and r[0] in DAYS]
+        if order != sorted(order, key=DAYS.index):
+            fail(f"{label}: days must be in Mon..Sat order")
+        for d, rows in by_day.items():
+            check_day(f"{label} {d}", [r[:3] for r in rows])
+            ids = [r[3] for r in rows]
+            if len(set(ids)) != len(ids):
+                fail(f"{label} {d}: a player ID appears twice")
+        # every day must match its raw capture exactly
+        cap_dir = base / "captures" / wk
+        cap_days = sorted((p.name for p in cap_dir.glob("*.csv")), key=lambda n: [DAY_FILE[d] for d in DAYS].index(n) if n in DAY_FILE.values() else 99) if cap_dir.exists() else []
+        for n in cap_days:
+            if n not in DAY_FILE.values():
+                fail(f"rankings/captures/{wk}/{n}: file name must be mon.csv .. sat.csv")
+        json_days = [d for d in DAYS if d in by_day]
+        if [DAY_FILE[d] for d in json_days] != [n for n in cap_days if n in DAY_FILE.values()]:
+            fail(f"{label}: days {json_days} do not match captures {cap_days}")
+        for d in json_days:
+            cap = cap_dir / DAY_FILE[d]
+            if not cap.exists():
+                continue
+            raw = read_capture(cap)
+            check_day(f"rankings/captures/{wk}/{DAY_FILE[d]}", raw)
+            pub = [r[:3] for r in by_day[d]]
+            if raw != pub:
+                bad = next((i for i, (a, b) in enumerate(zip(raw, pub)) if a != b), min(len(raw), len(pub)))
+                fail(f"{label} {d}: does not match rankings/captures/{wk}/{DAY_FILE[d]} (first difference at row {bad + 1})")
+        if "Sat" in by_day:
+            final_weeks.add(wk)
+    return final_weeks
+
+
+def must_lock(final_weeks):
+    """Files that must be locked: every raw capture, and the week file of every finished week."""
+    out = {str(p.relative_to(ROOT)) for p in (ROOT / "rankings" / "captures").glob("*/*.csv")}
+    out |= {f"rankings/data/weeks/{w}.json" for w in final_weeks}
+    return out
+
+
+def check_locks(final_weeks, base_ref):
+    path = ROOT / "locks.json"
+    locks = load_json(path)
+    if locks is None:
+        return
+    files = locks.get("files", {})
+    for rel, h in sorted(files.items()):
+        p = ROOT / rel
+        if not p.exists():
+            fail(f"locked file is missing: {rel}")
+        elif sha256(p) != h:
+            fail(f"locked file was changed: {rel}")
+    for rel in sorted(must_lock(final_weeks) - set(files)):
+        fail(f"not locked yet: {rel} (run python3 tools/lock.py)")
+    if base_ref:
+        try:
+            old = subprocess.run(["git", "show", f"{base_ref}:locks.json"], cwd=ROOT, capture_output=True, check=True).stdout
+        except subprocess.CalledProcessError:
+            print(f"note: no locks.json at {base_ref}, skipping history check")
+            return
+        old_files = json.load(io.BytesIO(old)).get("files", {})
+        for rel, h in sorted(old_files.items()):
+            if rel not in files:
+                fail(f"lock removed since {base_ref}: {rel}")
+            elif files[rel] != h:
+                fail(f"lock changed since {base_ref}: {rel}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", help="git commit to compare locks.json against")
+    args = ap.parse_args()
+    final_weeks = check_rankings()
+    check_locks(final_weeks, args.base)
+    if errors:
+        print(f"FAILED: {len(errors)} problem(s)")
+        for e in errors:
+            print(" -", e)
+        sys.exit(1)
+    locks = json.loads((ROOT / "locks.json").read_text(encoding="utf-8"))["files"]
+    print(f"OK: all checks passed. {len(locks)} locked files match their fingerprints. Finished weeks: {', '.join(sorted(final_weeks)) or 'none'}.")
+
+
+if __name__ == "__main__":
+    main()

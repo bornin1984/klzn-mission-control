@@ -280,16 +280,24 @@ class Features(unittest.TestCase):
         # phone width: day above event, all six labels inside the screen
         ctx = self.browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         page = ctx.new_page()
+        # Friday UTC, still Thursday after the game reset in Eastern time.
+        page.clock.set_fixed_time("2026-12-18T03:30:00Z")
         for lang in ("", "/ko"):
-            page.goto(self.base + h(D.weeks[0]) + lang)
+            page.goto(self.base + "#week-2026-12-14" + lang)
             page.wait_for_selector("#days .dy")
             page.wait_for_timeout(150)
+            today = page.locator('#days .dn[aria-current="date"]')
+            self.assertEqual(today.all_text_contents(), ["목" if lang else "Thur"])
+            self.assertEqual(today.evaluate("e=>getComputedStyle(e).textDecorationLine"), "underline")
             boxes = page.eval_on_selector_all("#days .dy", "e=>e.map(x=>{const a=x.querySelector('.dn').getBoundingClientRect(),b=x.querySelector('.ev').getBoundingClientRect();return [a.bottom<=b.top+1, x.getBoundingClientRect().right]})")
             self.assertTrue(all(b[0] for b in boxes), lang)
             self.assertTrue(all(b[1] <= 390 for b in boxes), lang)
             tops = page.eval_on_selector_all("#days .dy", "e=>e.map(x=>Math.round(x.getBoundingClientRect().top))")
             self.assertEqual(len(set(tops)), 1, (lang, 'all six days on one row', tops))
             self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 390, lang)
+        page.goto(self.base + "#week-2026-12-07")
+        page.wait_for_function("document.querySelector('#view').value === '2026-12-07'")
+        self.assertEqual(today.count(), 0)
         ctx.close()
 
     # ---------------------------------------------------------------- summary

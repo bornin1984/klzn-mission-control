@@ -99,6 +99,7 @@ html[lang=ko] body{word-break:keep-all}
 .dy i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}
 .dy.on{opacity:1;font-weight:600}
 .dy.on i{background:currentColor}
+.dy .dn[aria-current="date"]{text-decoration:underline 1px rgb(243 239 223 / 55%);text-underline-offset:2px}
 .dy .lab{display:inline-flex;align-items:baseline}
 @media(max-width:600px){.days .lbl{flex-basis:100%}.dy .lab{flex-direction:column;align-items:flex-start;line-height:1.15}.dy .sl{display:none}.dy .ev{font-size:11px}}
 @media(max-width:600px){.headrow{gap:8px 10px}.daysrow{justify-content:flex-start;margin-bottom:14px}.bar{padding-top:12px;padding-bottom:8px}.unit{font-size:16px;white-space:nowrap}.pick{font-size:14px;min-height:40px;padding:6px 30px 6px 10px;background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%}.days{gap:4px 7px;font-size:12px}.dy{gap:4px}.days .lbl{margin-right:0}}
@@ -238,6 +239,18 @@ function build(v){
  return {list,first,last,weeks:new Set(rows.map(r=>r.w)).size,got,min:v==='all'?0:minFor(v)};
 }
 
+const easternCalendarDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'});
+function markToday(){
+ if(!view||view==='all')return;
+ const today=easternCalendarDate.format(new Date());
+ document.querySelectorAll('#days .dn').forEach((label,i)=>{
+  if(dateOf(view,DAYS[i]).toISOString().slice(0,10)===today)label.setAttribute('aria-current','date');
+  else label.removeAttribute('aria-current');
+ });
+}
+setInterval(markToday,60000);
+document.addEventListener('visibilitychange',markToday);
+
 function show(v){
  view=v;cur=build(v);
  $('view').value=v;
@@ -291,6 +304,7 @@ function show(v){
  $('figs').innerHTML=figs.map(f=>'<div class="fg"><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('');
  const dEl=$('days');dEl.hidden=all;
  if(!all){const got=new Set(H.filter(r=>r.w===v).map(r=>r.d));dEl.innerHTML='<span class="lbl">'+tx('Days counted','집계된 날')+'</span>'+DAYS.map(d=>{const on=got.has(d);return '<span class="dy'+(on?' on':'')+'" title="'+esc(md(dateOf(v,d)))+(on?tx(': counted',': 집계됨'):tx(': not counted yet',': 아직 집계 안 됨'))+'"><i aria-hidden="true"></i>'+dayLab(d)+'<span class="sr">'+(on?tx(' counted',' 집계됨'):tx(' not counted',' 집계 안 됨'))+'</span></span>'}).join('')}
+ markToday();
  $('note1').textContent=all?tx('* Not in the alliance for every tracked day, so their total does not cover every day.','* 기록된 모든 날에 연맹에 있지 않아, 합계에 모든 날이 포함되지 않았습니다.'):tx('* Joined or left the alliance during the week, so their total does not cover every day.','* 이번 주 중 연맹에 가입하거나 탈퇴하여, 합계에 모든 날이 포함되지 않았습니다.');
  {const n3=$('note3'),any=L.some(p=>p.irl);n3.hidden=!any;n3.textContent=any?tx('** Missed some days this week because IRL','** 개인 사정(IRL)으로 이번 주 일부 날 불참'):'';}
  $('note2').textContent=KO()?'연속: 최소 기준 이상을 연속으로 달성한 날 수입니다. 기록 첫날인 2026년 11월 30일(월)부터 '+(all?'마지막 기록일까지':'이번 주 마지막 날까지')+' 세며, 일요일은 건너뜁니다.':'Streaks: consecutive days at or above the minimum, counted from Monday, Nov 30, 2026, the first day tracked'+(all?', through the latest day captured.':', through the end of this week.')+' Sundays are skipped.';

@@ -90,8 +90,22 @@ def check_rankings():
     pl = players.get("players", {})
     merged = players.get("merged", {})
     for k, v in merged.items():
+        if k in pl:
+            fail(f"data/players.json: merged ID {k} must be removed from players")
         if v not in pl:
             fail(f"data/players.json: merged {k} points to {v}, which is not in players")
+
+    # Names can change, but each exact spelling must resolve to one commander.
+    # Start with the current roster and retain old names across all weeks.
+    commander_ids_by_name = {}
+
+    def check_commander_name(name, commander_id, source):
+        expected = commander_ids_by_name.setdefault(name, commander_id)
+        if expected != commander_id:
+            fail(f"{source}: commander {name!r} belongs to {expected}, got {commander_id}")
+
+    for commander_id, current_name in pl.items():
+        check_commander_name(current_name, commander_id, "data/players.json")
 
     weeks = [w.get("week") for w in index.get("weeks", [])]
     if weeks != sorted(weeks) or len(set(weeks)) != len(weeks):
@@ -130,6 +144,9 @@ def check_rankings():
                 fail(f"{label} row {i}: bad player ID {pid}")
             elif pid not in pl and pid not in merged:
                 fail(f"{label} row {i}: player ID {pid} is not in data/players.json")
+            else:
+                pid = merged.get(pid, pid)
+                check_commander_name(name, pid, f"{label} {d} rank {rank}")
             by_day.setdefault(d, []).append((rank, name, pts, pid))
         order = [r[0] for r in data.get("rows", []) if isinstance(r, list) and r and r[0] in DAYS]
         if order != sorted(order, key=DAYS.index):

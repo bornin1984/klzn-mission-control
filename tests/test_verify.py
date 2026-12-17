@@ -2,6 +2,7 @@
 
 Run from the repo root:  python3 -m unittest tests/test_verify.py
 """
+import hashlib
 import json
 import shutil
 import subprocess
@@ -15,6 +16,71 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def run_verify(repo, *args):
     return subprocess.run([sys.executable, str(repo / "tools" / "verify.py"), *args], capture_output=True, text=True)
+
+
+class CommanderIdentityTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name)
+        shutil.copytree(ROOT / "tools", self.repo / "tools")
+        (self.repo / "data").mkdir()
+        (self.repo / "rankings/data/weeks").mkdir(parents=True)
+        self.players = {"players": {"P001": "Nova", "P002": "Moon"}, "merged": {"P003": "P001"}}
+        self.weeks = []
+        self.fingerprints = {}
+
+    def add_week(self, monday, entries):
+        self.weeks.append({"week": monday, "min": 10})
+        folder = self.repo / "rankings/captures" / monday
+        folder.mkdir(parents=True)
+        rows = [["Mon", i, name, 100 - i, pid] for i, (name, pid) in enumerate(entries, 1)]
+        with (folder / "mon.csv").open("w") as f:
+            f.write("Rank,Commander,Points\n")
+            for _, rank, name, points, _ in rows:
+                f.write(f"{rank},{name},{points}\n")
+        capture = folder / "mon.csv"
+        self.fingerprints[str(capture.relative_to(self.repo))] = hashlib.sha256(capture.read_bytes()).hexdigest()
+        path = self.repo / "rankings/data/weeks" / f"{monday}.json"
+        path.write_text(json.dumps({"week": monday, "rows": rows}))
+
+    def check_identities(self):
+        (self.repo / "data/players.json").write_text(json.dumps(self.players))
+        (self.repo / "rankings/data/index.json").write_text(json.dumps({"weeks": self.weeks}))
+        (self.repo / "locks.json").write_text(json.dumps({"files": self.fingerprints}))
+        return run_verify(self.repo)
+
+    def expect_identity_error(self, message):
+        result = self.check_identities()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(message, result.stdout)
+        return result.stdout
+
+    def test_swapped_ids_for_historical_names(self):
+        self.add_week("2026-11-30", [("Star", "P003"), ("Luna", "P002")])
+        self.add_week("2026-12-07", [("Star", "P002"), ("Luna", "P001")])
+        errors = self.expect_identity_error("2026-12-07.json Mon rank 1")
+        self.assertIn("'Star' belongs to P001, got P002", errors)
+        self.assertIn("'Luna' belongs to P002, got P001", errors)
+
+    def test_current_name_cannot_be_assigned_to_another_id(self):
+        self.add_week("2026-11-30", [("Nova", "P002")])
+        self.expect_identity_error("'Nova' belongs to P001, got P002")
+
+    def test_rename_and_merged_id_preserve_identity(self):
+        self.add_week("2026-11-30", [("Star", "P003")])
+        self.add_week("2026-12-07", [("Star", "P001")])
+        self.add_week("2026-12-14", [("Nova", "P001")])
+        result = self.check_identities()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_merged_ids_cannot_score_twice_on_one_day(self):
+        self.add_week("2026-11-30", [("Star", "P003"), ("Nova", "P001")])
+        self.expect_identity_error("a player ID appears twice")
+
+    def test_merged_id_must_be_retired(self):
+        self.players["players"]["P003"] = "Star"
+        self.expect_identity_error("merged ID P003 must be removed from players")
 
 
 class VerifyCatchesTampering(unittest.TestCase):

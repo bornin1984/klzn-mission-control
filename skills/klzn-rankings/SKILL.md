@@ -32,9 +32,11 @@ Do not change the page code, layout or wording. Each capture only adds data. If 
 ## Step 2: Connect to the phone
 
 1. Load the computer-use skill. Resolve and request access to "iPhone Mirroring" (bundle `com.apple.ScreenContinuity`). Do not request access to "ChatGPT Computer Use".
-2. Sean prefers background mode. Use the `app_` tools on the phone window (`app_list_windows` gives its window_id; pick the tall phone-shaped one). Its coordinate frame has been about 344×764.
-3. If the screen shows "iPhone in Use", Sean picked up the phone. Stop and ask him to lock it and click Connect.
-4. When done with the phone, call `app_release` (and `release_full_control` if you took full control).
+2. Sean prefers background mode. Use the `app_` tools on the phone window (`app_list_windows` gives its window_id; pick the tall phone-shaped one, not "Welcome to iPhone Mirroring"). Its coordinate frame has been about 344×764.
+3. If background drags are refused (for example the window is on another desktop), Sean is fine with you taking over the screen: call `request_full_control`, then `open_application` for iPhone Mirroring and take a full `screenshot` to read the real phone position. The first click after taking control may only focus the window; if nothing changes, click once on a neutral spot in the phone screen.
+4. If a click lands on another app's invisible window (for example "ChatGPT Computer Use"), do not request access to that app. Ask Sean to quit it, then try again.
+5. If the screen shows "iPhone in Use", Sean picked up the phone. Stop and ask him to lock it and click Connect.
+6. When done with the phone, call `app_release` (and `release_full_control` if you took full control).
 
 ## Step 3A: Capture from the live game
 
@@ -47,7 +49,12 @@ Do not change the page code, layout or wording. Each capture only adds data. If 
 
 ## Step 3B: Capture from screenshots
 
-Sean may send Saturday's screenshots as images in the chat. Read every row from them. Check each screenshot's first rank follows the previous screenshot's last rank; if a rank is missing, look in the neighbouring screenshot or ask Sean.
+Saturday comes from Sean's screenshots. He may send them as images in the chat, or open them in Photos on the phone.
+
+- Images in chat: read every row from them.
+- Photos on the phone: swipes do not work in Photos through iPhone Mirroring. Press the right arrow key for the next photo and left to go back (click the photo once first if the key does nothing). After each key press, wait 1 s and zoom on the list. Stop at the first photo that is not a Daily Rank list, then press left once. Check the date and time at the top of the viewer to confirm the day.
+
+Either way, check each screenshot's first rank follows the previous one's last rank. If a rank is missing, look in the neighbouring screenshot or ask Sean.
 
 ## Step 4: Check the capture before writing anything
 
@@ -63,7 +70,8 @@ For each day:
 2. List new names (never seen) and missing names (ranked earlier this week or on the last captured day, but not today).
 3. If there are new names, stop before writing anything. For each, look for a likely match among the missing players (similar name, same avatar, similar points). Send Sean one short message: each new name with your best match and why, or "looks new". Wait for his answer.
 4. A confirmed rename takes the old ID. A new player gets the highest P number plus 1, three digits.
-5. Ask Sean whether anyone is off for IRL this week if he has mentioned it; record what he says in `irl`.
+5. If Sean says someone is off for IRL this week, record their ID in that week's `irl` list in `rankings/data/index.json`.
+6. If Sean later says an already published new player was really a rename, follow "Late rename" in `rankings/AGENTS.md` (add to `merged`; never edit a week file).
 
 ## Step 6: Write the data into the repo
 

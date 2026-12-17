@@ -6,6 +6,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
   workflow_dispatch:
 
 permissions:
@@ -13,10 +14,12 @@ permissions:
 
 concurrency:
   group: publish-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,28 +30,45 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Data check (locks, captures, page data)
+      - name: Select checks from the entire diff
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.event.merge_group.base_sha }}
         run: |
-          BASE=""
-          if [ "${{ github.event_name }}" = "pull_request" ]; then BASE="${{ github.event.pull_request.base.sha }}"; fi
-          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then BASE="${{ github.event.before }}"; fi
-          if [ -n "$BASE" ]; then python3 tools/verify.py --base "$BASE"; else python3 tools/verify.py; fi
+          full=true
+          if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then
+            git rev-parse --verify "$BASE^{commit}"
+            # A docs push may supersede a queued site push. Always test and publish main.
+            if [[ "$EVENT" == pull_request || "$EVENT" == merge_group ]] && git diff --quiet "$BASE" HEAD -- . ':(exclude)AGENTS.md' ':(exclude)README.md' ':(exclude,glob)docs/**/*.md' ':(exclude)skills/klzn-rankings/SKILL.md'; then
+              full=false
+            fi
+            python3 tools/verify.py --base "$BASE"
+          else
+            python3 tools/verify.py
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
 
-      - name: Tamper tests (prove the data check catches changes)
+      - name: Integrity tests for documentation changes
+        if: steps.scope.outputs.full == 'false'
         run: python3 -m unittest tests/test_verify.py
 
-      - name: Page tests (numbers on the page match the data; snapshots match)
+      - uses: actions/cache@v4
+        if: steps.scope.outputs.full == 'true'
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-playwright-1.63.0-shell
+
+      - name: Feature tests including snapshots (F36) and integrity tests (F37)
+        if: steps.scope.outputs.full == 'true'
         run: |
           pip install playwright==1.63.0
-          python3 -m playwright install --with-deps chromium
-          python3 tests/test_pages.py
-
-      - name: Feature tests (one per feature in rankings/FEATURES.md)
-        run: python3 -m unittest tests/test_features.py -v
+          python3 -m playwright install --only-shell chromium
+          python3 -m unittest tests/test_features.py -v
 
   build:
     needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: needs.check.outputs.full == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

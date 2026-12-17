@@ -25,10 +25,10 @@ Do not change the page code, layout or wording. Each capture only adds data. If 
 
 ## Step 1: Get the repo
 
-1. Attach the repo with `add_repo` (owner `bornin1984`, repo `klzn-mission-control`, access `push`), then clone it as that tool's answer says. If it is already cloned in this session, run `git pull`.
-2. Read `AGENTS.md` and `rankings/AGENTS.md`.
+1. Attach the repo with `add_repo` (owner `bornin1984`, repo `klzn-mission-control`, access `push`), then clone it as that tool's answer says. If already cloned, fetch origin/main without modifying the shared checkout.
+2. Read `AGENTS.md`, `docs/git-workflow.md` and `rankings/AGENTS.md`. Create an isolated worktree and unique task branch from the latest origin/main.
 3. Run `python3 tools/verify.py`. If it fails before you change anything, stop and tell Sean.
-4. Back up this skill: compare the full text of this SKILL.md, as loaded, with `skills/klzn-rankings/SKILL.md` in the repo. If they differ, replace the repo copy with this skill's exact text, commit `Back up klzn-rankings skill`, and push to `main` (see "Keeping this skill backed up" below).
+4. Back up this skill: compare the full text of this SKILL.md, as loaded, with `skills/klzn-rankings/SKILL.md` in the repo. If they differ, reconcile the versions first to preserve newer repo instructions. For an approved update, update the repo copy, commit `Back up klzn-rankings skill`, and integrate through a separate task branch and PR following `docs/git-workflow.md` (see "Keeping this skill backed up" below).
 
 ## Step 2: Connect to the phone
 
@@ -85,8 +85,8 @@ Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 5. `python3 tools/verify.py --base origin/main` and `python3 -m unittest tests/test_verify.py` must pass.
 6. `python3 tests/test_pages.py --update`, then `git diff --stat tests/snapshots`: only the current week's and All time snapshots may change. If a finished week's snapshot changed, stop and tell Sean.
 7. `python3 -m unittest tests/test_features.py` must pass.
-8. Commit (`Week of <Monday>: <days>`) and push to `main` with `git -c push.negotiate=true push origin main`.
-9. Wait for the GitHub Actions run for that commit (`gh api repos/bornin1984/klzn-mission-control/actions/runs`) to finish with `success`. If it fails, read why, fix it, and push again. Never force-push.
+8. Commit (`Week of <Monday>: <days>`) on your task branch and integrate through a PR following `docs/git-workflow.md`.
+9. Wait for the GitHub Actions run for the merged commit (`gh api repos/bornin1984/klzn-mission-control/actions/runs`) to finish with `success`. If it fails, read why, fix it through a new task branch and PR. Never force-push.
 
 ## Step 7: Report to Sean
 
@@ -100,4 +100,4 @@ Do not add analysis he did not ask for.
 
 ## Keeping this skill backed up
 
-The backup copy of this skill lives in the repo at `skills/klzn-rankings/SKILL.md`. Whenever this skill is changed (by Sean, or by a proposal he saves), put the new full text there in the same session: replace the file with the exact new SKILL.md, commit `Back up klzn-rankings skill`, and push to `main`. Step 1.4 catches any change made outside a session.
+The backup copy of this skill lives in the repo at `skills/klzn-rankings/SKILL.md`. Whenever this skill is changed (by Sean, or by a proposal he saves), put the new full text there in the same session: replace the file with the exact new SKILL.md, commit `Back up klzn-rankings skill`, and integrate through a separate task branch and PR following `docs/git-workflow.md`. Step 1.4 catches any change made outside a session.

@@ -264,13 +264,33 @@ class Features(unittest.TestCase):
         self.assertEqual(names, [EVENT_KO[d] for d in DAYS])
 
     def test_F08_days_counted(self):
+        labels_en = ["Mon/Drone", "Tues/Bldg", "Wed/Rsrch", "Thur/Hero", "Fri/Mob", "Sat/Buster"]
+        labels_ko = ["월/레이더", "화/건설", "수/연구", "목/영웅", "금/준비", "토/토벌"]
+        visible = "e=>e.map(x=>[...x.querySelectorAll('.dn,.ev')].map(s=>s.innerText.trim()).join('/'))"
         for v in D.weeks:
             self.open(h(v))
             got = {r["d"] for r in D.rows(v)}
             on = self.page.eval_on_selector_all("#days .dy", "e=>e.map(x=>x.classList.contains('on'))")
             self.assertEqual(on, [d in got for d in DAYS], v)
+            self.assertEqual(self.page.eval_on_selector_all("#days .dy", visible), labels_en, v)
+        self.go(h(D.weeks[0]) + "/ko")
+        self.assertEqual(self.page.eval_on_selector_all("#days .dy", visible), labels_ko)
         self.go("#all-time")
         self.assertTrue(self.page.eval_on_selector("#days", "e=>e.hidden"))
+        # phone width: day above event, all six labels inside the screen
+        ctx = self.browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        page = ctx.new_page()
+        for lang in ("", "/ko"):
+            page.goto(self.base + h(D.weeks[0]) + lang)
+            page.wait_for_selector("#days .dy")
+            page.wait_for_timeout(150)
+            boxes = page.eval_on_selector_all("#days .dy", "e=>e.map(x=>{const a=x.querySelector('.dn').getBoundingClientRect(),b=x.querySelector('.ev').getBoundingClientRect();return [a.bottom<=b.top+1, x.getBoundingClientRect().right]})")
+            self.assertTrue(all(b[0] for b in boxes), lang)
+            self.assertTrue(all(b[1] <= 390 for b in boxes), lang)
+            tops = page.eval_on_selector_all("#days .dy", "e=>e.map(x=>Math.round(x.getBoundingClientRect().top))")
+            self.assertEqual(len(set(tops)), 1, (lang, 'all six days on one row', tops))
+            self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 390, lang)
+        ctx.close()
 
     # ---------------------------------------------------------------- summary
 

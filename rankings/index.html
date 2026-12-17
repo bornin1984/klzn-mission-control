@@ -99,6 +99,8 @@ html[lang=ko] body{word-break:keep-all}
 .dy i{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;box-sizing:border-box}
 .dy.on{opacity:1;font-weight:600}
 .dy.on i{background:currentColor}
+.dy .lab{display:inline-flex;align-items:baseline}
+@media(max-width:600px){.days .lbl{flex-basis:100%}.dy .lab{flex-direction:column;align-items:flex-start;line-height:1.15}.dy .sl{display:none}.dy .ev{font-size:11px}}
 @media(max-width:600px){.headrow{gap:8px 10px}.daysrow{justify-content:flex-start;margin-bottom:14px}.bar{padding-top:12px;padding-bottom:8px}.unit{font-size:16px;white-space:nowrap}.pick{font-size:14px;min-height:40px;padding:6px 30px 6px 10px;background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%}.days{gap:4px 7px;font-size:12px}.dy{gap:4px}.days .lbl{margin-right:0}}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--card)}
 .seg[hidden]{display:none}
@@ -179,7 +181,10 @@ const START=Date.UTC(2026,10,30);
 let LANG='en';const KO=()=>LANG==='ko';const tx=(en,ko)=>KO()?ko:en;const LOC=()=>KO()?'ko-KR':'en-US';
 const THEME_KO={Mon:'레이더 훈련',Tue:'기지 건설',Wed:'테크 연구',Thu:'영웅 육성',Fri:'전면 준비',Sat:'적군 토벌'};
 const DAY_KO={Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'};
-const dayLab=d=>KO()?DAY_KO[d]:d;
+const DAY_LABEL_SHORT_EN={Mon:'Mon',Tue:'Tues',Wed:'Wed',Thu:'Thur',Fri:'Fri',Sat:'Sat'};
+const ALLIANCE_DUEL_EVENT_SHORT_EN={Mon:'Drone',Tue:'Bldg',Wed:'Rsrch',Thu:'Hero',Fri:'Mob',Sat:'Buster'};
+const ALLIANCE_DUEL_EVENT_SHORT_KO={Mon:'레이더',Tue:'건설',Wed:'연구',Thu:'영웅',Fri:'준비',Sat:'토벌'};
+const dayLab=d=>'<span class="lab"><span class="dn">'+(KO()?DAY_KO[d]:DAY_LABEL_SHORT_EN[d])+'</span><span class="sl" aria-hidden="true">/</span><span class="ev">'+(KO()?ALLIANCE_DUEL_EVENT_SHORT_KO[d]:ALLIANCE_DUEL_EVENT_SHORT_EN[d])+'</span></span>';
 const SRC_EN='Source: Last War, Ranking, Daily Rank, alliance view. Monday to Friday are captured after each day ends, so they are final. Saturday is captured just before the 9 PM ET reset, the last point the game shows it; the game shows no data on Sunday. A minimum missed counts any day under the minimum, including zero.';
 const SRC_KO='출처: 라스트 워 랭킹 > 일일 랭킹, 연맹 보기. 월요일~금요일은 하루가 끝난 뒤 기록하므로 확정값입니다. 토요일은 게임에서 마지막으로 볼 수 있는 미국 동부 시간 오후 9시 초기화 직전에 기록합니다. 일요일에는 게임에 데이터가 없습니다. 최소 기준 미달은 0점을 포함해 최소 기준보다 낮은 모든 날을 셉니다.';
 function applyStatic(){

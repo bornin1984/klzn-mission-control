@@ -8,6 +8,20 @@ This project serves the [KLZN] Killzone alliance in **Last War: Survival Game**.
 2. Prefer in-game rules, screenshots and official announcements. Cross-check community guides against those sources and check that the information applies to the relevant season, server and date. Use the original captures for historical results. Use Sean's instructions and the week's records for KLZN policies such as minimum points and IRL exceptions.
 3. When a decision depends on a game rule, briefly cite the source in your explanation. If you cannot verify a rule or sources disagree, explain the uncertainty and ask Sean before making a change that depends on it.
 
+## Engineering workflow for every agent
+
+Use Superpowers by default. Start with `using-superpowers` and invoke the relevant skills before each phase. If a skill is unavailable, say so and follow the equivalent steps below. The same standards apply across tools and sessions.
+
+**Routine work** includes documentation edits and daily captures that follow the existing procedure. Follow the relevant tool instructions, obtain any required player confirmations, review the diff and run the checks below. No design document is needed. If a capture requires a new rule, change to the file format or change in how identities are matched, treat that part as engineering work.
+
+**Engineering work** includes changes to behavior, calculations, storage, verification or publishing. Address one problem at a time.
+
+1. **Design and plan** (`brainstorming`, `writing-plans`). Explain the risk in plain language, identify the source of truth and agree on the intended outcome with Sean. For significant changes, get agreement on the design before implementation. Write a short plan with checks for success, what must stay unchanged and how to roll back.
+2. **Diagnose and test** (`systematic-debugging`, `test-driven-development`). For bugs, reproduce the problem and establish the cause. For new behavior or a fix, write a test first and see it fail for the expected reason. For a refactor, establish a passing baseline and prove the same inputs still give the same results. Use temporary fixtures for invalid data. Keep locked evidence intact.
+3. **Implement and review** (`requesting-code-review`, `receiving-code-review`). Make the smallest change that meets the plan. Review the diff against the requirements and check for unintended data changes. Get an independent review for significant changes before merging. Resolve findings against evidence and rerun affected tests. If independent review is unavailable, flag it as pending.
+
+**Before every commit** use `verification-before-completion`. Run all four commands in “How to test” on the final changes, inspect their output and stop on failure. After pushing, check GitHub Actions for the exact commit. Report what changed, what passed and anything still pending. Distinguish local results from successful publication.
+
 ## Use precise Last War terminology in code
 
 When designing or renaming functions, variables, parameters, constants, types and data fields, use the verified in-game term whenever one exists. Check the relevant screen or rules first. Use the same term for the same concept across tools.

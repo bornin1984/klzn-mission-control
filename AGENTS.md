@@ -1,6 +1,13 @@
 # KLZN repo: instructions for any agent or person editing it
 
-Read this whole file before changing anything. Then read the AGENTS.md inside the tool folder you are working in (for example `rankings/AGENTS.md`).
+## Start every session with Last War research
+
+This project serves the [KLZN] Killzone alliance in **Last War: Survival Game**. Before working on the task, read this file and the relevant tool's `AGENTS.md`, then research the game using current sources.
+
+1. Start with a brief overview of how commanders, alliances and servers relate. Then look up the specific event or screen involved. Check the terms and rules that affect the task, including who is being compared, which points count and when the scoring period resets.
+2. Prefer in-game rules, screenshots and official announcements. Cross-check community guides against those sources and check that the information applies to the relevant season, server and date. Use the original captures for historical results. Use Sean's instructions and the week's records for KLZN policies such as minimum points and IRL exceptions.
+3. Use precise names in new fields and functions. A commander's alliance role (R1–R5), their position on the Daily Rank screen with “Your Alliance” selected, and their calculated weekly standing are three different things. Make the event, scope and time period clear wherever a word like `rank` could be ambiguous.
+4. When a decision depends on a game rule, briefly cite the source in your explanation. If you cannot verify a rule or sources disagree, explain the uncertainty and ask Sean before making a change that depends on it.
 
 ## What this is
 

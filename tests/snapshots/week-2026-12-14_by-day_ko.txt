@@ -1,21 +1,22 @@
 VIEW 12월 14일~19일 주간
 SUMMARY
-현재 연맹 1위: MHJT (2일간 67.9M)
-지휘관 19명이 최소 기준 28회 미달
-지휘관 7명, 0점 11회
-Consider1234, DanteDolly, Dmaddox26, Johnny Boy 101, LilBunbun, Shan lex, Softails, Unreal Tourny: 매일 최소 기준 미달
-연맹 가입: Billy The Killl
+현재 연맹 1위: MHJT (3일간 79.8M)
+지휘관 23명이 최소 기준 44회 미달
+지휘관 7명, 0점 16회
+Consider1234, DanteDolly, Dmaddox26, LilBunbun, Shan lex, Softails, Unreal Tourny: 매일 최소 기준 미달
+연맹 가입: Billy The Killl, Gh0std0g Samura1
 연맹 탈퇴: DärkBïtchcräft, Don QuixotEasyE, General Radamanthys, NotDeceptiSean, TripleXXX69
 개인 사정(IRL)으로 불참: Clover Trini
-월요일, 화요일 동률: 각각 96명 중 82명 최소 기준 달성
+최고의 날: 월요일, 화요일, 96명 중 82명 최소 기준 달성 (각각)
+최악의 날: 수요일, 97명 중 81명 최소 기준 달성
 FIGURES
-1.94B
+2.84B
 연맹 합계
-96
+97
 랭킹 지휘관 수
-77
+73
 매일 3.6M 최소 기준 달성
-19
+23
 하루 이상 미달
 HEAD
 요일
@@ -27,7 +28,7 @@ HEAD
 ROWS
 레이더 훈련 12월 14일 (월) | 1.27B | 82/96▼2% | 14 | 6▲5 | MHJT 55.1M
 기지 건설 12월 15일 (화) | 677.5M | 82/96▼1% | 14 | 5▲4 | gggrinch 19.8M
-테크 연구 12월 16일 (수) | 아직 집계 안 됨
+테크 연구 12월 16일 (수) | 893.3M | 81/97▼5% | 16 | 5▲2 | BongoClaus69 39.2M
 영웅 육성 12월 17일 (목) | 아직 집계 안 됨
 전면 준비 12월 18일 (금) | 아직 집계 안 됨
 적군 토벌 12월 19일 (토) | 아직 집계 안 됨

@@ -288,7 +288,13 @@ class Features(unittest.TestCase):
             page.wait_for_timeout(150)
             today = page.locator('#days .dn[aria-current="date"]')
             self.assertEqual(today.all_text_contents(), ["목" if lang else "Thur"])
-            self.assertEqual(today.evaluate("e=>getComputedStyle(e).textDecorationLine"), "underline")
+            line = today.evaluate("""e => {
+                const style = getComputedStyle(e, '::after');
+                return [style.height, style.width, style.backgroundColor, getComputedStyle(e).color];
+            }""")
+            self.assertEqual(line[0], "1px")
+            self.assertGreater(float(line[1].removesuffix("px")), 0)
+            self.assertEqual(line[2], line[3])
             boxes = page.eval_on_selector_all("#days .dy", "e=>e.map(x=>{const a=x.querySelector('.dn').getBoundingClientRect(),b=x.querySelector('.ev').getBoundingClientRect();return [a.bottom<=b.top+1, x.getBoundingClientRect().right]})")
             self.assertTrue(all(b[0] for b in boxes), lang)
             self.assertTrue(all(b[1] <= 390 for b in boxes), lang)

@@ -24,7 +24,6 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-DAY_LONG = {"Mon": "Monday", "Tue": "Tuesday", "Wed": "Wednesday", "Thu": "Thursday", "Fri": "Friday", "Sat": "Saturday"}
 EVENT = {"Mon": "Drone Day", "Tue": "Building Day", "Wed": "Research Day", "Thu": "Hero Day", "Fri": "Total Mobilization", "Sat": "Buster Day"}
 EVENT_KO = {"Mon": "레이더 훈련", "Tue": "기지 건설", "Wed": "테크 연구", "Thu": "영웅 육성", "Fri": "전면 준비", "Sat": "적군 토벌"}
 START = date(2026, 11, 30)
@@ -387,7 +386,7 @@ class Features(unittest.TestCase):
             st = D.day_stats(v)
             hs = {k: o[0] for k, o in st.items()}
             hi, lo = max(hs.values()), min(hs.values())
-            names = lambda hv: [f"{EVENT[d]} ({DAY_LONG[d]})" for (w, d) in sorted(st, key=lambda k: DAYS.index(k[1])) if hs[(w, d)] == hv]  # noqa: E731
+            names = lambda hv: [f"{EVENT[d]} ({d})" for (w, d) in sorted(st, key=lambda k: DAYS.index(k[1])) if hs[(w, d)] == hv]  # noqa: E731
             lines = self.sum_lines()
             best = [x for x in lines if x.startswith("Best day")]
             worst = [x for x in lines if x.startswith("Worst day")]

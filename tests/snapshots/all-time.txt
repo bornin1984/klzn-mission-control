@@ -3,8 +3,8 @@ SUMMARY
 Dark BS leads all time with 368.3M
 47 commanders missed minimums 224 times
 45 zero days, from 18 commanders
-Best day: Hero Day (Thursday, Dec 10), 92 of 100 hit the minimum
-Worst day: Buster Day (Saturday, Dec 5), 73 of 98 hit the minimum
+Best day: Hero Day (Thu, Dec 10), 92 of 100 hit the minimum
+Worst day: Buster Day (Sat, Dec 5), 73 of 98 hit the minimum
 FIGURES
 16.51B
 alliance total

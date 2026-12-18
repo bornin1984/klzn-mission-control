@@ -297,7 +297,7 @@ function show(v){
   const hl=o=>KO()?o.n+'명 중 '+o.h+'명 최소 기준 달성':o.h+' of '+o.n+' hit the minimum';
   const summaryDayLabel=key=>{
    const [week,day]=key.split('|'),date=dateOf(week,day);
-   const weekday=date.toLocaleDateString(LOC(),{weekday:'long',timeZone:'UTC'});
+   const weekday=KO()?date.toLocaleDateString(LOC(),{weekday:'long',timeZone:'UTC'}):day;
    return allianceDuelEventName(day)+' ('+weekday+(all?', '+mdn(date):'')+')';
   };
   const zd=L.reduce((a,p)=>a+p.zeros,0),zc=L.filter(p=>p.zeros).length,md2=L.reduce((a,p)=>a+p.missed,0),mc=L.filter(p=>p.missed).length;

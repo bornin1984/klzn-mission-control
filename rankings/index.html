@@ -343,7 +343,7 @@ function show(v){
     if(gone.length)out.push(KO()?'연맹 탈퇴: '+gone.join(', '):jn(gone)+' left the alliance');
     return out})(),
    ...(()=>{const ir=L.filter(p=>p.irl).map(p=>p.name).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(esc);if(!ir.length)return [];
-    return [KO()?'개인 사정(IRL)으로 불참: '+ir.join(', '):(ir.length===1?ir[0]:ir.slice(0,-1).join(', ')+' and '+ir[ir.length-1])+(midwk?(ir.length===1?' is':' are'):(ir.length===1?' was':' were'))+' off for IRL']})(),
+    return [KO()?'개인 사정(IRL)으로 불참: '+ir.join(', '):(ir.length===1?ir[0]:ir.slice(0,-1).join(', ')+' and '+ir[ir.length-1])+(ir.length===1?' was off':' were off')]})(),
    ...(()=>{const hi=ds[0][1].h,lo=ds[ds.length-1][1].h,ord=k=>{const [w,d]=k.split('|');return dayNum(w,d)};
     const pick=h=>ds.filter(x=>x[1].h===h).sort((a,b)=>ord(a[0])-ord(b[0]));
     const names=g=>{const n=g.map(x=>summaryDayLabel(x[0]));return KO()?n.join(', '):n.length===1?n[0]:n.slice(0,-1).join(', ')+' and '+n[n.length-1]};

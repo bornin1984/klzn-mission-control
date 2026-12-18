@@ -453,7 +453,7 @@ class Features(unittest.TestCase):
             eligible = [p for p in L if (p["days"] == count if D.has_gap(v) else not p["part"])]
             want = [[short(sum(p["total"] for p in L)), "alliance total"],
                     [str(len(L)), "commanders ranked"],
-                    [str(sum(1 for p in eligible if p["missed"] == 0)), f"hit the {mlab}minimum {every}"],
+                    [str(sum(1 for p in eligible if p["missed"] == 0)), f"hit {mlab or 'the '}minimum {every}"],
                     [str(sum(1 for p in L if p["missed"] > 0)), "missed at least one day"]]
             self.assertEqual(figs, want, v)
 

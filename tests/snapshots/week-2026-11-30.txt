@@ -12,7 +12,7 @@ alliance total
 99
 commanders ranked
 66
-hit the 3.6M minimum every day
+hit 3.6M minimum every day
 32
 missed at least one day
 HEAD

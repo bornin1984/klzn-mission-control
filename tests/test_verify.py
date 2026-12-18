@@ -203,5 +203,122 @@ class VerifyCatchesTampering(unittest.TestCase):
         self.expect_fail("not in data/players.json")
 
 
+class AllianceTrainTampering(unittest.TestCase):
+    """trains/data/alliance-trains.csv only ever grows: past trains can't change, and new ones are checked."""
+
+    TRAINS = "trains/data/alliance-trains.csv"
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.repo = self.tmp / "repo"
+        shutil.copytree(ROOT, self.repo, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__"))
+        self.path = self.repo / self.TRAINS
+        self.lines = self.path.read_text(encoding="utf-8").splitlines(keepends=True)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def commit_base(self):
+        for args in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "base"]):
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=self.repo, check=True)
+
+    def write(self, lines):
+        self.path.write_text("".join(lines), encoding="utf-8")
+
+    def expect_fail(self, contains, *args):
+        r = run_verify(self.repo, *args)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn(contains, r.stdout)
+
+    def test_clean_copy_passes_with_trains(self):
+        self.assertTrue(self.path.exists())
+        r = run_verify(self.repo)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_bad_header(self):
+        self.write(["Date,Conductor\n"] + self.lines[1:])
+        self.expect_fail("alliance-trains.csv: header must be")
+
+    def test_changed_past_train_is_caught_against_history(self):
+        self.commit_base()
+        self.lines[1] = self.lines[1].replace(self.lines[1].split(",")[1], "Someone Else", 1)
+        self.write(self.lines)
+        self.expect_fail("alliance-trains.csv: past trains changed since HEAD", "--base", "HEAD")
+
+    def test_removed_past_train_is_caught_against_history(self):
+        self.commit_base()
+        self.write(self.lines[:1] + self.lines[2:])
+        self.expect_fail("alliance-trains.csv: past trains changed since HEAD", "--base", "HEAD")
+
+    def test_deleted_train_file_is_caught_against_history(self):
+        self.commit_base()
+        for shot in (self.repo / "screenshots/klzn-trains").rglob("*.jpg"):
+            shot.unlink()
+        lk = self.repo / "locks.json"
+        d = json.loads(lk.read_text())
+        d["files"] = {k: v for k, v in d["files"].items() if not k.startswith("screenshots/klzn-trains/")}
+        lk.write_text(json.dumps(d))
+        self.path.unlink()
+        self.expect_fail("alliance-trains.csv was removed since HEAD", "--base", "HEAD")
+
+    def test_unknown_base_ref_fails_instead_of_skipping(self):
+        self.commit_base()
+        self.expect_fail("base nosuchref not found", "--base", "nosuchref")
+
+    def test_lock_tool_refuses_a_stray_train_screenshot(self):
+        shot = self.repo / "screenshots/klzn-trains/2026-12/2026-12-18_050000_train-departed.jpg"
+        shot.write_bytes(b"jpg")
+        r = subprocess.run([sys.executable, str(self.repo / "tools" / "lock.py")], capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn(str(shot.relative_to(self.repo)), json.loads((self.repo / "locks.json").read_text())["files"])
+
+    def test_appending_a_new_train_passes_against_history(self):
+        self.commit_base()
+        self.write(self.lines + ["2099-01-01 03:00:00,Nova,P013,\n"])
+        shot = self.repo / "screenshots/klzn-trains/2099-01/2099-01-01_030000_train-departed.jpg"
+        shot.parent.mkdir(parents=True)
+        shot.write_bytes(b"jpg")
+        lk = self.repo / "locks.json"
+        d = json.loads(lk.read_text())
+        d["files"][str(shot.relative_to(self.repo))] = hashlib.sha256(b"jpg").hexdigest()
+        lk.write_text(json.dumps(d))
+        r = run_verify(self.repo, "--base", "HEAD")
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_trains_out_of_order(self):
+        self.write(self.lines[:1] + [self.lines[2], self.lines[1]] + self.lines[3:])
+        self.expect_fail("alliance-trains.csv: trains must be oldest first")
+
+    def test_bad_arrival_time(self):
+        self.lines[1] = "17/11/2026" + self.lines[1][19:]
+        self.write(self.lines)
+        self.expect_fail("arrival must look like 2026-12-18 03:03:58")
+
+    def test_unknown_player_id(self):
+        self.lines[1] = self.lines[1].replace(",P013,", ",P999,")
+        self.write(self.lines)
+        self.expect_fail("player ID P999 is not in data/players.json")
+
+    def test_blank_player_id_needs_a_note(self):
+        self.lines[1] = self.lines[1].replace(",P013,", ",,")
+        self.write(self.lines)
+        self.expect_fail("blank player ID needs a note")
+
+    def test_new_train_without_screenshot(self):
+        (self.repo / "screenshots/klzn-trains/2026-12/2026-12-18_030358_train-departed.jpg").unlink()
+        self.expect_fail("no screenshot for the train arriving 2026-12-18 03:03:58")
+
+    def test_screenshot_without_a_train(self):
+        shot = self.repo / "screenshots/klzn-trains/2026-12/2026-12-18_040000_train-departed.jpg"
+        shot.write_bytes(b"jpg")
+        self.expect_fail("matches no train in")
+
+    def test_train_screenshot_is_locked(self):
+        shot = self.repo / "screenshots/klzn-trains/2026-12/2026-12-18_030358_train-departed.jpg"
+        with shot.open("ab") as f:
+            f.write(b"x")
+        self.expect_fail("locked file was changed")
+
+
 if __name__ == "__main__":
     unittest.main()

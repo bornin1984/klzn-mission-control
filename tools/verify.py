@@ -181,20 +181,35 @@ def check_rankings():
 
 
 SHOT_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})_(mon|tue|wed|thu|fri|sat)_daily-rank_\d{2,}\.jpg$")
+ALLIANCE_TRAIN_SHOT_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})(\d{2})_train-departed\.jpg$")
 
 
 def check_screenshots():
-    """Screenshots live in screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg."""
+    """Check screenshot names and places. Returns the arrival times ("YYYY-MM-DD HH:MM:SS") that have a train screenshot.
+
+    Daily Rank: screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg
+    Alliance Train mail: screenshots/klzn-trains/<YYYY-MM>/<YYYY-MM-DD>_<HHMMSS>_train-departed.jpg (the arrival time in the mail)
+    """
+    alliance_train_shot_times = set()
     base = ROOT / "screenshots"
     if not base.exists():
-        return
+        return alliance_train_shot_times
     for p in sorted(base.rglob("*")):
         if p.is_dir():
             continue
         rel = p.relative_to(ROOT)
         parts = rel.parts
+        if len(parts) == 4 and parts[1] == "klzn-trains":
+            m = ALLIANCE_TRAIN_SHOT_RE.match(parts[3])
+            if not m:
+                fail(f"{rel}: name must look like 2026-12-18_030358_train-departed.jpg")
+            elif parts[2] != f"{m.group(1)}-{m.group(2)}":
+                fail(f"{rel}: goes in screenshots/klzn-trains/{m.group(1)}-{m.group(2)}/")
+            else:
+                alliance_train_shot_times.add(f"{m.group(1)}-{m.group(2)}-{m.group(3)} {m.group(4)}:{m.group(5)}:{m.group(6)}")
+            continue
         if len(parts) != 4 or parts[1] != "klzn-rankings" or not WEEK_RE.match(parts[2]):
-            fail(f"{rel}: screenshots go in screenshots/klzn-rankings/<Monday>/")
+            fail(f"{rel}: screenshots go in screenshots/klzn-rankings/<Monday>/ or screenshots/klzn-trains/<YYYY-MM>/")
             continue
         m = SHOT_RE.match(parts[3])
         if not m:
@@ -205,6 +220,81 @@ def check_screenshots():
         monday = datetime.date.fromisoformat(parts[2])
         if (day - monday).days != DAYS.index(m.group(2).capitalize()) or day.weekday() != DAYS.index(m.group(2).capitalize()):
             fail(f"{rel}: date, day and week folder do not agree")
+    return alliance_train_shot_times
+
+
+ALLIANCE_TRAIN_FILE = "trains/data/alliance-trains.csv"
+ALLIANCE_TRAIN_HEADER = ["Arrival", "Conductor", "Player ID", "Note"]
+ALLIANCE_TRAIN_ARRIVAL_RE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$")
+# Trains arriving on or after this day must have the screenshot of their "train has departed" mail.
+ALLIANCE_TRAIN_SCREENSHOTS_REQUIRED_FROM = "2026-12-18"
+
+
+def check_alliance_trains(base_ref, alliance_train_shot_times):
+    """trains/data/alliance-trains.csv: one row per Alliance Train, oldest first, read from the "train has departed" mail.
+
+    Arrival is the arrival time shown in the mail. Past rows never change: the file only grows at the end.
+    """
+    import datetime
+    path = ROOT / ALLIANCE_TRAIN_FILE
+    label = ALLIANCE_TRAIN_FILE.split("/")[-1]
+    base_bytes = None
+    if base_ref:
+        resolves = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{base_ref}^{{commit}}"], cwd=ROOT, capture_output=True).returncode == 0
+        if not resolves:
+            fail(f"base {base_ref} not found: cannot check that past trains are unchanged (fetch it first)")
+        else:
+            shown = subprocess.run(["git", "show", f"{base_ref}:{ALLIANCE_TRAIN_FILE}"], cwd=ROOT, capture_output=True)
+            if shown.returncode == 0:
+                base_bytes = shown.stdout
+    if not path.exists():
+        if base_bytes is not None:
+            fail(f"{label} was removed since {base_ref}")
+        if alliance_train_shot_times:
+            fail(f"train screenshots exist but {ALLIANCE_TRAIN_FILE} is missing")
+        return
+    raw = path.read_bytes()
+    with path.open(encoding="utf-8", newline="") as f:
+        rows = list(csv.reader(f))
+    if not rows or rows[0] != ALLIANCE_TRAIN_HEADER:
+        fail(f"{label}: header must be {','.join(ALLIANCE_TRAIN_HEADER)}")
+        return
+    players = json.loads((ROOT / "data" / "players.json").read_text(encoding="utf-8"))
+    known_ids = set(players.get("players", {})) | set(players.get("merged", {}))
+    arrivals = []
+    for i, r in enumerate(rows[1:], start=2):
+        if len(r) != 4:
+            fail(f"{label} line {i}: expected 4 columns")
+            continue
+        arrival, conductor, pid, note = r
+        if not ALLIANCE_TRAIN_ARRIVAL_RE.match(arrival):
+            fail(f"{label} line {i}: arrival must look like 2026-12-18 03:03:58")
+            continue
+        try:
+            datetime.datetime.strptime(arrival, "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            fail(f"{label} line {i}: arrival must look like 2026-12-18 03:03:58")
+            continue
+        if not conductor or conductor != conductor.strip():
+            fail(f"{label} line {i}: blank conductor or extra spaces")
+        if pid:
+            if not ID_RE.match(pid) or pid not in known_ids:
+                fail(f"{label} line {i}: player ID {pid} is not in data/players.json")
+        elif not note.strip():
+            fail(f"{label} line {i}: blank player ID needs a note saying why")
+        arrivals.append(arrival)
+    if arrivals != sorted(arrivals) or len(set(arrivals)) != len(arrivals):
+        fail(f"{label}: trains must be oldest first, with no repeated arrival time")
+    have = set(arrivals)
+    for t in sorted(alliance_train_shot_times - have):
+        fail(f"train screenshot for {t} matches no train in {label}")
+    for t in arrivals:
+        if t[:10] >= ALLIANCE_TRAIN_SCREENSHOTS_REQUIRED_FROM and t not in alliance_train_shot_times:
+            fail(f"{label}: no screenshot for the train arriving {t}")
+    if base_bytes is not None:
+        old_lines = base_bytes.splitlines(keepends=True)
+        if raw.splitlines(keepends=True)[: len(old_lines)] != old_lines:
+            fail(f"{label}: past trains changed since {base_ref} (only new trains may be added at the end)")
 
 
 def must_lock(final_weeks):
@@ -250,7 +340,8 @@ def main():
     ap.add_argument("--base", help="git commit to compare locks.json against")
     args = ap.parse_args()
     final_weeks = check_rankings()
-    check_screenshots()
+    alliance_train_shot_times = check_screenshots()
+    check_alliance_trains(args.base, alliance_train_shot_times)
     check_locks(final_weeks, args.base)
     if errors:
         print(f"FAILED: {len(errors)} problem(s)")

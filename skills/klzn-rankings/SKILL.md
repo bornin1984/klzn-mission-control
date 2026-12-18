@@ -74,6 +74,13 @@ For each day:
 5. If Sean says someone is off for IRL this week, record their ID in that week's `irl` list in `rankings/data/index.json`.
 6. If Sean later says an already published new player was really a rename, follow "Late rename" in `rankings/AGENTS.md` (add to `merged`; never edit a week file).
 
+## Step 5B: Check the Alliance Train mail
+
+Every capture also updates the Alliance Train list. Do it while the phone is still connected, after the Daily Rank capture. Follow "How to reach the train mail" and "Adding new trains" in `trains/AGENTS.md`:
+1. From Daily Rank: back arrow (bottom left), back arrow again, Mail (right side, near the bottom), Event, then search `train has departed` typed one key at a time. Aim every tap at the center of the button.
+2. Open each mail newer than the last train in `trains/data/alliance-trains.csv`, one at a time, and read the conductor and arrival time from the opened mail. Keep the header zoom of each as its screenshot.
+3. Match each conductor to a player ID; ask Sean about any name not seen before, together with the Daily Rank questions.
+
 ## Step 6: Write the data into the repo
 
 Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
@@ -81,6 +88,7 @@ Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
    Copy every screenshot from the list, unchanged, to `screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg` (for example `2026-12-16_wed_daily-rank_01.jpg`), numbered 01, 02, … in the order taken. Keep them as JPG; never convert or re-compress.
 2. Add that day's rows to `rankings/data/weeks/<Monday>.json` with IDs, Mon..Sat order, one row per line. New week: create the file and add `{"week":"<Monday>","min":<minimum>}` to `rankings/data/index.json` (minimum carries over from the last week unless Sean set a new one).
 3. Set current names in `data/players.json`.
+   Add any new trains to the end of `trains/data/alliance-trains.csv` (oldest first) and copy their screenshots to `screenshots/klzn-trains/<YYYY-MM>/<YYYY-MM-DD>_<HHMMSS>_train-departed.jpg`.
 4. `python3 tools/lock.py`
 5. `python3 tools/verify.py --base origin/main` and `python3 -m unittest tests/test_verify.py` must pass.
 6. `python3 tests/test_pages.py --update`, then `git diff --stat tests/snapshots`: only the current week's and All time snapshots may change. If a finished week's snapshot changed, stop and tell Sean.
@@ -93,6 +101,7 @@ Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 Keep it short:
 - Which days you captured, how many commanders each.
 - New players and renames as Sean confirmed them, and missing names.
+- New Alliance Trains: conductor and day for each, or that there were none.
 - That the page is updated, with the link https://bornin1984.github.io/klzn-mission-control/rankings/ , or that the publish failed and why.
 - Anything you could not read or had to skip.
 

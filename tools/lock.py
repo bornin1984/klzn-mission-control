@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import verify  # noqa: E402
 
 final_weeks = verify.check_rankings()
-verify.check_screenshots()
+verify.check_alliance_trains(None, verify.check_screenshots())
 if verify.errors:
     print("Data has problems, nothing locked. Run python3 tools/verify.py to see them.")
     sys.exit(1)

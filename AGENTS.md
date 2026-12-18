@@ -48,7 +48,7 @@ Outside that module, keep the event visible at the call site, for example `allia
 
 ## What this is
 
-The Alliance Rankings tool for the [KLZN] Killzone alliance in the game Last War. The owner is Sean (GitHub `bornin1984`). The repo is named for KLZN Mission Control, a future collection of alliance tools. That is a roadmap item: do not build a home page or other tools unless Sean asks.
+The Alliance Rankings tool and the Alliance Train list for the [KLZN] Killzone alliance in the game Last War. The owner is Sean (GitHub `bornin1984`). The repo is named for KLZN Mission Control, a future collection of alliance tools. That is a roadmap item: do not build a home page or other tools unless Sean asks.
 
 - This repo is the only master copy of every tool's code and data. Never edit a copy somewhere else and expect it to show up here.
 - The live page is published from this repo by GitHub Pages: https://bornin1984.github.io/klzn-mission-control/rankings/
@@ -61,7 +61,9 @@ The Alliance Rankings tool for the [KLZN] Killzone alliance in the game Last War
 | `index.html` | Sends visitors of the site root straight to `rankings/`. Not a page of its own |
 | `data/players.json` | Shared player list for every tool: `{"merged":{}, "players":{"P001":"Current name"}}` |
 | `rankings/` | Alliance Rankings tool (Daily Rank points). See `rankings/AGENTS.md` |
+| `trains/` | Alliance Train list (who conducted each train, and when). Data only, no page yet. See `trains/AGENTS.md` |
 | `screenshots/klzn-rankings/<Monday>/` | The phone screenshots each capture was read from, one subfolder per week. Name: `<game day>_<day>_daily-rank_NN.jpg`, for example `2026-12-16_wed_daily-rank_01.jpg`, numbered in the order taken. Locked. Not published on the site |
+| `screenshots/klzn-trains/<YYYY-MM>/` | The opened "train has departed" mail for each train, named by its arrival time, for example `2026-12-18_030358_train-departed.jpg`. Locked. Not published on the site |
 | `locks.json` | SHA-256 fingerprints of data files that may never change |
 | `tools/verify.py` | Data check. Must pass before any commit |
 | `tools/lock.py` | Adds fingerprints for newly finished data. Only adds, never changes |
@@ -72,7 +74,7 @@ The Alliance Rankings tool for the [KLZN] Killzone alliance in the game Last War
 | `skills/` | Copies of the Claude skills that run the weekly capture |
 | `docs/` | Proof records (for example the migration proof) |
 
-This repo and its site are public: everything here can be read by anyone. Only tools meant to be public go here. Right now that is only `rankings/`. A tool that must stay private (for example train history and schedule, if Sean wants it private) must not be added here; it needs its own private home. Ask Sean before adding any tool.
+This repo and its site are public: everything here can be read by anyone. Only tools meant to be public go here. Right now that is `rankings/` and `trains/` (Sean approved the train list as public on 2026-12-18). A tool that must stay private (for example train history and schedule, if Sean wants it private) must not be added here; it needs its own private home. Ask Sean before adding any tool.
 
 ## Rules that protect the data (never break these)
 
@@ -114,6 +116,7 @@ Rules:
 
 - Run `python3 tools/verify.py`. It uses only the Python standard library.
 - Or compare a capture with its screenshots: `rankings/captures/<Monday>/<day>.csv` against `screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_*.jpg`.
+- Or compare the train list with its mail screenshots: each row of `trains/data/alliance-trains.csv` from 2026-12-18 on has `screenshots/klzn-trains/<YYYY-MM>/<YYYY-MM-DD>_<HHMMSS>_train-departed.jpg`.
 - Or check the fingerprints by hand: `sha256sum <file>` must equal its entry in `locks.json`.
 - Or read the history: `git log -p -- rankings/captures rankings/data locks.json` shows every change ever made to the data, by whom and when.
 - Every PR and merge shows its check results on GitHub under Actions.

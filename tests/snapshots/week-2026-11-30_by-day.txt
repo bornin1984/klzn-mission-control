@@ -14,7 +14,7 @@ commanders ranked
 66
 hit 3.6M minimum every day
 32
-missed at least one day
+missed mins at least once
 HEAD
 Day
 Alliance total

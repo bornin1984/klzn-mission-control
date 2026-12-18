@@ -31,8 +31,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Helvetica Neue"
 .unit{font-family:"Saira Stencil One",Impact,sans-serif;font-size:clamp(18px,2.4vw,24px);letter-spacing:.02em;margin:0;opacity:.85}
 .headrow{display:flex;flex-wrap:nowrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .bar{position:sticky;top:0;z-index:5;background:var(--olive);color:var(--oliveInk);padding:14px max(5vw,16px,env(safe-area-inset-right,0px)) 10px max(5vw,16px,env(safe-area-inset-left,0px))}
-.hero.band{padding-top:2px}
-.daysrow{display:flex;justify-content:flex-end;margin-bottom:18px}
+.hero.band{padding-block:2px 18px}
+.daysrow{display:flex;justify-content:flex-end;margin-bottom:12px}
 .pick{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 36px 8px 12px;border:1px solid rgba(243,239,223,.5);border-radius:4px;background:rgba(0,0,0,.18);color:var(--oliveInk);appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat;cursor:pointer}
 .pickrow{display:flex;gap:8px;align-items:center;min-width:0}
 .lang{font:600 14px Barlow,sans-serif;min-height:44px;padding:0 12px;border:1px solid rgba(243,239,223,.5);border-radius:4px;background:transparent;color:var(--oliveInk);cursor:pointer;white-space:nowrap}
@@ -42,18 +42,18 @@ html[lang=ko] body{word-break:keep-all}
 .pick:focus-visible{outline:2px solid var(--oliveInk);outline-offset:2px}
 .hero h1{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:20ch}
 .sub{margin:12px 0 0;font-size:16px;opacity:.85;max-width:62ch}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;margin-top:28px;background:rgba(243,239,223,.25);border:1px solid rgba(243,239,223,.25)}
-.fg{background:var(--olive);padding:14px 16px}
-.fg b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;margin-top:16px;background:rgba(243,239,223,.25);border:1px solid rgba(243,239,223,.25)}
+.fg{background:var(--olive);padding:9px 14px}
+.fg b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:clamp(26px,3vw,34px);font-weight:700;line-height:1.1}
 .fg span{font-size:14px;opacity:.85}
-.sum{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.sum li{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;font-size:clamp(20px,2.4vw,26px);line-height:1.2;padding-left:22px;position:relative}
-.sum li::before{content:"";position:absolute;left:2px;top:.45em;width:9px;height:9px;background:var(--oliveInk);opacity:.7}
-.sum li:first-child{font-size:clamp(28px,3.6vw,40px);font-weight:700;line-height:1.1;margin-bottom:4px}
-.sum li:first-child::before{top:.4em;width:11px;height:11px;opacity:1}
+.sum{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.sum li{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;font-size:clamp(18px,1.65vw,22px);line-height:1.18;padding-left:18px;position:relative}
+.sum li::before{content:"";position:absolute;left:2px;top:.45em;width:7px;height:7px;background:var(--oliveInk);opacity:.7}
+.sum li:first-child{font-size:clamp(23px,2.4vw,32px);font-weight:700;line-height:1.1;margin-bottom:4px}
+.sum li:first-child::before{top:.4em;width:9px;height:9px;opacity:1}
 .sum b{font-weight:700}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.top{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:end}
 @media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
 .lead{font-size:14px;opacity:.85;margin:0 0 12px}
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
@@ -61,7 +61,7 @@ html[lang=ko] body{word-break:keep-all}
 .pd .nm{font-weight:700;font-size:16px;overflow-wrap:anywhere;line-height:1.2}
 .pd .pts{font-size:22px;font-weight:700;color:var(--bar)}
 .pd .blk{margin:10px -14px 0;background:var(--ink);color:var(--bg);font-family:"Saira Stencil One",Impact,sans-serif;font-size:28px;display:grid;place-items:center}
-.pd:nth-child(1) .blk{height:64px}.pd:nth-child(2) .blk{height:96px}.pd:nth-child(3) .blk{height:44px}
+.pd:nth-child(1) .blk{height:50px}.pd:nth-child(2) .blk{height:74px}.pd:nth-child(3) .blk{height:36px}
 </style>
 <div class="bar" id="bar">
  <div class="wrap headrow">
@@ -89,7 +89,7 @@ html[lang=ko] body{word-break:keep-all}
 </header>
 
 <style>
-.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:flex-start;margin-bottom:12px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:flex-start;margin-bottom:6px}
 .tools input{font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;width:min(320px,100%);border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:4px}
 .tools input:focus-visible,th button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .count{font-size:14px;color:var(--mute)}
@@ -105,7 +105,7 @@ html[lang=ko] body{word-break:keep-all}
 .dy[aria-current="date"]:not(.on)>*{opacity:.55}
 .dy .lab{display:inline-flex;align-items:baseline}
 @media(max-width:600px){.days .lbl{flex-basis:100%}.dy .lab{flex-direction:column;align-items:flex-start;line-height:1.15}.dy .sl{display:none}.dy .ev{font-size:11px}}
-@media(max-width:600px){.headrow{gap:8px 10px}.daysrow{justify-content:flex-start;margin-bottom:14px}.bar{padding-top:12px;padding-bottom:8px}.unit{font-size:16px;white-space:nowrap}.pick{font-size:14px;min-height:40px;padding:6px 30px 6px 10px;background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%}.days{gap:4px 7px;font-size:12px}.dy{gap:4px}.days .lbl{margin-right:0}}
+@media(max-width:600px){.headrow{gap:8px 10px}.daysrow{justify-content:flex-start;margin-bottom:10px}.bar{padding-top:12px;padding-bottom:8px}.unit{font-size:16px;white-space:nowrap}.pick{font-size:14px;min-height:40px;padding:6px 30px 6px 10px;background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%}.days{gap:4px 7px;font-size:12px}.dy{gap:4px}.days .lbl{margin-right:0}}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--card)}
 .seg[hidden]{display:none}
 .seg button{all:unset;cursor:pointer;padding:0 16px;min-height:42px;display:inline-flex;align-items:center;font-weight:600;font-size:14px;color:var(--mute)}
@@ -145,8 +145,32 @@ td.rk{color:var(--mute);width:3.5em}
 @media(max-width:600px){#roster.dayv thead th:nth-child(1) button{margin-left:0}th button{width:auto}#roster.dayv thead th:nth-child(6) button{max-width:6.5em}#roster.dayv thead th:nth-child(2) button{margin-left:auto}}
 @media(max-width:600px){.lang{min-height:40px;padding:0 8px;font-size:13px}.pickrow{gap:6px}}
 @media(max-width:380px){.unit{font-size:14px}.pick{font-size:13px;padding:6px 26px 6px 8px}.headrow{gap:8px 6px}}
+@media(max-width:760px){
+ .hero.band{padding-bottom:10px}
+ .top{gap:12px}
+ .sum{gap:3px}
+ .sum li{font-size:clamp(16px,4.1vw,18px);padding-left:14px;line-height:1.16}
+ .sum li:first-child{font-size:clamp(21px,5.5vw,24px);margin-bottom:1px}
+ .sum li::before{left:0;width:6px;height:6px}
+ .sum li:first-child::before{width:8px;height:8px}
+ .pod{gap:6px}
+ .pd{padding:5px 4px 0}
+ .pd .nm{font-size:13px}
+ .pd .pts{font-size:17px;line-height:1.15}
+ .pd .blk{margin:4px -4px 0;font-size:16px;line-height:1}
+ .pd:nth-child(1) .blk{height:26px}
+ .pd:nth-child(2) .blk{height:34px}
+ .pd:nth-child(3) .blk{height:20px}
+ .figs{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px}
+ .fg{text-align:center;padding:6px 3px}
+ .fg b{font-size:22px}
+ .fg span{display:block;font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+ .tools{gap:6px}
+ .tools input{flex:1 1 0;width:0;padding-inline:8px}
+ .seg button{padding-inline:10px}
+}
 </style>
-<main class="band" style="padding-top:20px">
+<main class="band" style="padding-top:12px">
  <div class="wrap">
   <div class="tools">
    <input id="q" type="search" placeholder="Find a commander" aria-label="Find a commander">
@@ -338,7 +362,7 @@ function show(v){
  const tot=L.reduce((a,p)=>a+p.total,0);
  const clean=L.filter(p=>(gaps?p.days===cur.dayCount:!p.part)&&p.missed===0).length,miss=L.filter(p=>p.missed>0).length;
  const mins=[...new Set((all?WEEKS:[v]).map(minFor))],mlab=mins.length===1?short(mins[0]):'';
- const figs=KO()?[[short(tot),'연맹 합계'],[L.length,'랭킹 지휘관 수'],[clean,(gaps?'기록된 모든 날 ':'매일 ')+(mlab?mlab+' ':'')+'최소 기준 달성'],[miss,'하루 이상 미달']]:[[short(tot),'alliance total'],[L.length,'commanders ranked'],[clean,'hit the '+(mlab?mlab+' ':'')+(gaps?'minimum every recorded day':'minimum every day')],[miss,'missed at least one day']];
+ const figs=KO()?[[short(tot),'연맹 합계'],[L.length,'랭킹 지휘관 수'],[clean,(gaps?'기록된 모든 날 ':'매일 ')+(mlab?mlab+' ':'')+'최소 기준 달성'],[miss,'하루 이상 미달']]:[[short(tot),'alliance total'],[L.length,'commanders ranked'],[clean,'hit '+(mlab?mlab+' ':'the ')+(gaps?'minimum every recorded day':'minimum every day')],[miss,'missed at least one day']];
  $('figs').innerHTML=figs.map(f=>'<div class="fg"><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('');
  const dEl=$('days');dEl.hidden=all;
  if(!all){

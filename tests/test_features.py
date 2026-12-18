@@ -387,7 +387,7 @@ class Features(unittest.TestCase):
             st = D.day_stats(v)
             hs = {k: o[0] for k, o in st.items()}
             hi, lo = max(hs.values()), min(hs.values())
-            names = lambda hv: [DAY_LONG[d] for (w, d) in sorted(st, key=lambda k: DAYS.index(k[1])) if hs[(w, d)] == hv]  # noqa: E731
+            names = lambda hv: [f"{EVENT[d]} ({DAY_LONG[d]})" for (w, d) in sorted(st, key=lambda k: DAYS.index(k[1])) if hs[(w, d)] == hv]  # noqa: E731
             lines = self.sum_lines()
             best = [x for x in lines if x.startswith("Best day")]
             worst = [x for x in lines if x.startswith("Worst day")]
@@ -395,6 +395,7 @@ class Features(unittest.TestCase):
             if len(st) == 1:
                 self.assertEqual(len(best), 1)
                 self.assertEqual(worst, [])
+                self.assertIn(names(hi)[0], best[0])
             elif hi == lo:
                 self.assertEqual(len(tied), 1, v)
                 for n in names(hi):

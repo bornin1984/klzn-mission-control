@@ -188,6 +188,7 @@ const DAY_KO={Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'};
 const DAY_LABEL_SHORT_EN={Mon:'Mon',Tue:'Tues',Wed:'Wed',Thu:'Thur',Fri:'Fri',Sat:'Sat'};
 const ALLIANCE_DUEL_EVENT_SHORT_EN={Mon:'Drone',Tue:'Bldg',Wed:'Rsrch',Thu:'Hero',Fri:'Mob',Sat:'Buster'};
 const ALLIANCE_DUEL_EVENT_SHORT_KO={Mon:'레이더',Tue:'건설',Wed:'연구',Thu:'영웅',Fri:'준비',Sat:'토벌'};
+const allianceDuelEventName=d=>KO()?THEME_KO[d]:THEME[d];
 const dayLab=d=>'<span class="lab"><span class="dn">'+(KO()?DAY_KO[d]:DAY_LABEL_SHORT_EN[d])+'</span><span class="sl" aria-hidden="true">/</span><span class="ev">'+(KO()?ALLIANCE_DUEL_EVENT_SHORT_KO[d]:ALLIANCE_DUEL_EVENT_SHORT_EN[d])+'</span></span>';
 const SRC_EN='Source: Last War, Ranking, Daily Rank, alliance view. Monday to Friday are captured after each day ends, so they are final. Saturday is captured just before the 9 PM ET reset, the last point the game shows it; the game shows no data on Sunday. A minimum missed counts any day under the minimum, including zero.';
 const SRC_KO='출처: 라스트 워 랭킹 > 일일 랭킹, 연맹 보기. 월요일~금요일은 하루가 끝난 뒤 기록하므로 확정값입니다. 토요일은 게임에서 마지막으로 볼 수 있는 미국 동부 시간 오후 9시 초기화 직전에 기록합니다. 일요일에는 게임에 데이터가 없습니다. 최소 기준 미달은 0점을 포함해 최소 기준보다 낮은 모든 날을 셉니다.';
@@ -294,7 +295,11 @@ function show(v){
   for(const r of rows){const k=r.w+'|'+r.d;const o=dt.get(k)||{h:0,n:0,t:0};o.n++;o.t+=r.p;if(r.p>=r.min)o.h++;dt.set(k,o)}
   const ds=[...dt.entries()].sort((a,b)=>b[1].h-a[1].h||b[1].t-a[1].t);
   const hl=o=>KO()?o.n+'명 중 '+o.h+'명 최소 기준 달성':o.h+' of '+o.n+' hit the minimum';
-  const dl=k=>{const [w,d]=k.split('|'),x=dateOf(w,d);return all?md(x):x.toLocaleDateString(LOC(),{weekday:'long',timeZone:'UTC'})};
+  const summaryDayLabel=key=>{
+   const [week,day]=key.split('|'),date=dateOf(week,day);
+   const weekday=date.toLocaleDateString(LOC(),{weekday:'long',timeZone:'UTC'});
+   return allianceDuelEventName(day)+' ('+weekday+(all?', '+mdn(date):'')+')';
+  };
   const zd=L.reduce((a,p)=>a+p.zeros,0),zc=L.filter(p=>p.zeros).length,md2=L.reduce((a,p)=>a+p.missed,0),mc=L.filter(p=>p.missed).length;
   const pl=(n,w)=>n+' '+w+(n===1?'':'s');
   const midwk=cur.status==='progress',nd0=dt.size;
@@ -317,7 +322,7 @@ function show(v){
     return [KO()?'개인 사정(IRL)으로 불참: '+ir.join(', '):(ir.length===1?ir[0]:ir.slice(0,-1).join(', ')+' and '+ir[ir.length-1])+(midwk?(ir.length===1?' is':' are'):(ir.length===1?' was':' were'))+' off for IRL']})(),
    ...(()=>{const hi=ds[0][1].h,lo=ds[ds.length-1][1].h,ord=k=>{const [w,d]=k.split('|');return dayNum(w,d)};
     const pick=h=>ds.filter(x=>x[1].h===h).sort((a,b)=>ord(a[0])-ord(b[0]));
-    const names=g=>{const n=g.map(x=>dl(x[0]));return KO()?n.join(', '):n.length===1?n[0]:n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
+    const names=g=>{const n=g.map(x=>summaryDayLabel(x[0]));return KO()?n.join(', '):n.length===1?n[0]:n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
     const B=pick(hi),W=pick(lo);
     if(ds.length===1)return [tx('Best day: ','최고의 날: ')+names(B)+', '+hl(B[0][1])];
     if(hi===lo)return [KO()?names(B)+' 동률: 각각 '+hl(B[0][1]):names(B)+' tied, '+hl(B[0][1])+' each day'];
@@ -381,7 +386,7 @@ function render(){
    if(!a.on||!b.on)return Number(b.on)-Number(a.on)||a.i-b.i;
    return (val(a,sortK)-val(b,sortK))*dir||a.i-b.i;
   });
-  const lab=r=>'<b>'+(KO()?THEME_KO[r.d]:THEME[r.d])+'</b><span class="mute dd">'+(KO()?md(dateOf(view,r.d)):r.d+' '+mdn(dateOf(view,r.d)))+'</span>';
+  const lab=r=>'<b>'+allianceDuelEventName(r.d)+'</b><span class="mute dd">'+(KO()?md(dateOf(view,r.d)):r.d+' '+mdn(dateOf(view,r.d)))+'</span>';
   tbody.innerHTML=dr.map(r=>r.on?'<tr><td class="cm">'+lab(r)+'</td><td class="num" style="font-weight:700">'+short(r.total)+'</td><td class="num">'+(KO()?r.hit+'/'+r.n:r.hit+' of '+r.n)+dH(r)+'</td><td class="num'+(r.missed?' bad':'')+'">'+r.missed+'</td><td class="num"><span'+(r.zeros?' class="bad"':'')+'>'+r.zeros+'</span>'+dZ(r)+'</td><td class="topc">'+(r.top?esc(r.top.name)+' <span class="num mute">'+short(r.topP)+'</span>':'–')+'</td></tr>'
    :'<tr><td class="cm">'+lab(r)+'</td><td colspan="5" class="empty" style="text-align:left;padding:8px">'+(missingCapture(r.d)?tx('Missing','기록 누락'):tx('Not counted yet','아직 집계 안 됨'))+'</td></tr>').join('');
   return;

@@ -1,22 +1,22 @@
 VIEW Week of Dec 14–19
 SUMMARY
-MHJT leads the alliance with 79.8M over 3 days
-23 commanders missed minimums 44 times
-16 zero days, from 7 commanders
-Consider1234, DanteDolly, Dmaddox26, LilBunbun, Shan lex, Softails and Unreal Tourny missed minimums every day
-Billy The Killl and Gh0std0g Samura1 joined the alliance
+Sus Shi leads the alliance with 128.8M over 4 days
+24 commanders missed minimums 52 times
+20 zero days, from 9 commanders
+Consider1234, Dmaddox26, LilBunbun and Unreal Tourny missed minimums every day
+Gh0std0g Samura1, GSXRRyder and RAMSÉS II joined the alliance
 DärkBïtchcräft, Don QuixotEasyE, General Radamanthys, NotDeceptiSean and TripleXXX69 left the alliance
 Canadian Rock Star and Clover Trini are off for IRL
-Best days: Monday and Tuesday, 82 of 96 hit the minimum each
+Best day: Thursday, 90 of 98 hit the minimum
 Worst day: Wednesday, 81 of 97 hit the minimum
 FIGURES
-2.84B
+4.72B
 alliance total
-97
+98
 commanders ranked
 73
 hit the 3.6M minimum every day
-23
+24
 missed at least one day
 HEAD
 Day
@@ -29,7 +29,7 @@ ROWS
 Drone Day Mon Dec 14 | 1.27B | 82 of 96▼2% | 14 | 6▲5 | MHJT 55.1M
 Building Day Tue Dec 15 | 677.5M | 82 of 96▼1% | 14 | 5▲4 | gggrinch 19.8M
 Research Day Wed Dec 16 | 893.3M | 81 of 97▼5% | 16 | 5▲2 | BongoClaus69 39.2M
-Hero Day Thu Dec 17 | Not counted yet
+Hero Day Thu Dec 17 | 1.88B | 90 of 98– | 8 | 4▲1 | Hayléé 96.3M
 Total Mobilization Fri Dec 18 | Not counted yet
 Buster Day Sat Dec 19 | Not counted yet
 NOTES

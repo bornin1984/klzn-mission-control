@@ -29,7 +29,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 ## Key figures and podium
 
-17. **F17** Four figures: alliance total, commanders ranked, hit the minimum every day, missed at least one day.
+17. **F17** Four figures: alliance total, commanders ranked, hit the minimum every day, commanders who missed the minimum at least once.
 18. **F18** The podium shows the top three by total.
 
 ## Totals table

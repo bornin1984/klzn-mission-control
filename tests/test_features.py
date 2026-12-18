@@ -454,7 +454,7 @@ class Features(unittest.TestCase):
             want = [[short(sum(p["total"] for p in L)), "alliance total"],
                     [str(len(L)), "commanders ranked"],
                     [str(sum(1 for p in eligible if p["missed"] == 0)), f"hit {mlab or 'the '}minimum {every}"],
-                    [str(sum(1 for p in L if p["missed"] > 0)), "missed at least one day"]]
+                    [str(sum(1 for p in L if p["missed"] > 0)), "missed mins at least once"]]
             self.assertEqual(figs, want, v)
 
     def test_F18_podium(self):

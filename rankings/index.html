@@ -362,7 +362,7 @@ function show(v){
  const tot=L.reduce((a,p)=>a+p.total,0);
  const clean=L.filter(p=>(gaps?p.days===cur.dayCount:!p.part)&&p.missed===0).length,miss=L.filter(p=>p.missed>0).length;
  const mins=[...new Set((all?WEEKS:[v]).map(minFor))],mlab=mins.length===1?short(mins[0]):'';
- const figs=KO()?[[short(tot),'연맹 합계'],[L.length,'랭킹 지휘관 수'],[clean,(gaps?'기록된 모든 날 ':'매일 ')+(mlab?mlab+' ':'')+'최소 기준 달성'],[miss,'하루 이상 미달']]:[[short(tot),'alliance total'],[L.length,'commanders ranked'],[clean,'hit '+(mlab?mlab+' ':'the ')+(gaps?'minimum every recorded day':'minimum every day')],[miss,'missed at least one day']];
+ const figs=KO()?[[short(tot),'연맹 합계'],[L.length,'랭킹 지휘관 수'],[clean,(gaps?'기록된 모든 날 ':'매일 ')+(mlab?mlab+' ':'')+'최소 기준 달성'],[miss,'하루 이상 미달']]:[[short(tot),'alliance total'],[L.length,'commanders ranked'],[clean,'hit '+(mlab?mlab+' ':'the ')+(gaps?'minimum every recorded day':'minimum every day')],[miss,'missed mins at least once']];
  $('figs').innerHTML=figs.map(f=>'<div class="fg"><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('');
  const dEl=$('days');dEl.hidden=all;
  if(!all){

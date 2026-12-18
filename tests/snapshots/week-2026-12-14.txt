@@ -17,7 +17,7 @@ commanders ranked
 73
 hit 3.6M minimum every day
 24
-missed at least one day
+missed mins at least once
 HEAD
 Rank
 Name

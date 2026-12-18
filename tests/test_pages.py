@@ -94,6 +94,9 @@ def main():
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         page = br.new_page(viewport={"width": 1280, "height": 900})
+        # Compare the same data at the same point in the latest week on every run.
+        latest = max(key[5:] for key in exp if key.startswith("week-"))
+        page.clock.set_fixed_time(latest + "T16:00:00Z")
         errs = []
         page.on("pageerror", lambda e: errs.append(str(e)))
         page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)

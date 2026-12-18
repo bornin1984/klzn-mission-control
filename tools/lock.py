@@ -4,7 +4,7 @@
 Run from the repo root after adding a capture:
     python3 tools/lock.py
 
-It locks every raw capture file, every screenshot, and the week file of every finished week (a week with Saturday).
+It locks every raw capture file, every screenshot, and the week file of every finished week (all six days captured).
 It only ADDS entries. It never changes or removes an existing one. Run tools/verify.py first:
 this refuses to lock anything while the data has problems.
 """

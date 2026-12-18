@@ -250,6 +250,28 @@ class AllianceTrainTampering(unittest.TestCase):
         self.write(self.lines[:1] + self.lines[2:])
         self.expect_fail("alliance-trains.csv: past trains changed since HEAD", "--base", "HEAD")
 
+    def test_deleted_train_file_is_caught_against_history(self):
+        self.commit_base()
+        for shot in (self.repo / "screenshots/klzn-trains").rglob("*.jpg"):
+            shot.unlink()
+        lk = self.repo / "locks.json"
+        d = json.loads(lk.read_text())
+        d["files"] = {k: v for k, v in d["files"].items() if not k.startswith("screenshots/klzn-trains/")}
+        lk.write_text(json.dumps(d))
+        self.path.unlink()
+        self.expect_fail("alliance-trains.csv was removed since HEAD", "--base", "HEAD")
+
+    def test_unknown_base_ref_fails_instead_of_skipping(self):
+        self.commit_base()
+        self.expect_fail("base nosuchref not found", "--base", "nosuchref")
+
+    def test_lock_tool_refuses_a_stray_train_screenshot(self):
+        shot = self.repo / "screenshots/klzn-trains/2026-12/2026-12-18_050000_train-departed.jpg"
+        shot.write_bytes(b"jpg")
+        r = subprocess.run([sys.executable, str(self.repo / "tools" / "lock.py")], capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn(str(shot.relative_to(self.repo)), json.loads((self.repo / "locks.json").read_text())["files"])
+
     def test_appending_a_new_train_passes_against_history(self):
         self.commit_base()
         self.write(self.lines + ["2099-01-01 03:00:00,Nova,P013,\n"])

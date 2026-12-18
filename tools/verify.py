@@ -237,11 +237,22 @@ def check_alliance_trains(base_ref, alliance_train_shot_times):
     """
     import datetime
     path = ROOT / ALLIANCE_TRAIN_FILE
+    label = ALLIANCE_TRAIN_FILE.split("/")[-1]
+    base_bytes = None
+    if base_ref:
+        resolves = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{base_ref}^{{commit}}"], cwd=ROOT, capture_output=True).returncode == 0
+        if not resolves:
+            fail(f"base {base_ref} not found: cannot check that past trains are unchanged (fetch it first)")
+        else:
+            shown = subprocess.run(["git", "show", f"{base_ref}:{ALLIANCE_TRAIN_FILE}"], cwd=ROOT, capture_output=True)
+            if shown.returncode == 0:
+                base_bytes = shown.stdout
     if not path.exists():
+        if base_bytes is not None:
+            fail(f"{label} was removed since {base_ref}")
         if alliance_train_shot_times:
             fail(f"train screenshots exist but {ALLIANCE_TRAIN_FILE} is missing")
         return
-    label = ALLIANCE_TRAIN_FILE.split("/")[-1]
     raw = path.read_bytes()
     with path.open(encoding="utf-8", newline="") as f:
         rows = list(csv.reader(f))
@@ -280,12 +291,8 @@ def check_alliance_trains(base_ref, alliance_train_shot_times):
     for t in arrivals:
         if t[:10] >= ALLIANCE_TRAIN_SCREENSHOTS_REQUIRED_FROM and t not in alliance_train_shot_times:
             fail(f"{label}: no screenshot for the train arriving {t}")
-    if base_ref:
-        try:
-            old = subprocess.run(["git", "show", f"{base_ref}:{ALLIANCE_TRAIN_FILE}"], cwd=ROOT, capture_output=True, check=True).stdout
-        except subprocess.CalledProcessError:
-            return
-        old_lines = old.splitlines(keepends=True)
+    if base_bytes is not None:
+        old_lines = base_bytes.splitlines(keepends=True)
         if raw.splitlines(keepends=True)[: len(old_lines)] != old_lines:
             fail(f"{label}: past trains changed since {base_ref} (only new trains may be added at the end)")
 

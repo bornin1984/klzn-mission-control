@@ -81,7 +81,13 @@ class Data:
         return self.H if v == "all" else [r for r in self.H if r["w"] == v]
 
     def finished(self, v):
-        return v != "all" and any(r["d"] == "Sat" for r in self.rows(v))
+        return v != "all" and (v != self.weeks[0] or any(r["d"] == "Sat" for r in self.rows(v)))
+
+    def has_gap(self, v):
+        if v == "all":
+            return any(self.has_gap(w) for w in self.weeks)
+        days = {r["d"] for r in self.rows(v)}
+        return len(days) < (6 if self.finished(v) else max(DAYS.index(d) for d in days) + 1)
 
     def players(self, v):
         rows = self.rows(v)
@@ -103,14 +109,13 @@ class Data:
         for r in self.H:
             if r["dn"] <= last_day and r["p"] >= r["min"]:
                 hits[r["id"]].add(r["dn"])
+        recorded = sorted({r["dn"] for r in self.H if r["dn"] <= last_day})
         for p in by.values():
             best = run = 0
-            prev = None
-            for x in sorted(hits[p["id"]]):
-                run = run + 1 if prev is not None and x == prev + 1 else 1
-                best, prev = max(best, run), x
-            p["best"] = best
-            p["cur"] = run if hits[p["id"]] and max(hits[p["id"]]) == last_day else 0
+            for day in recorded:
+                run = run + 1 if day in hits[p["id"]] else 0
+                best = max(best, run)
+            p["best"], p["cur"] = best, run
         lst = sorted(by.values(), key=lambda p: -p["total"])
         cnt = Counter(p["days"] for p in lst)
         full = sorted(cnt, key=lambda k: (-cnt[k], -k))[0]
@@ -135,7 +140,7 @@ class Data:
 
     def joined_left(self, v):
         prev = self.prev_week(v)
-        if not prev:
+        if not prev or self.has_gap(prev) or self.has_gap(v):
             return [], []
         now = {p["id"] for p in self.players(v)}
         was = {}
@@ -181,6 +186,8 @@ class Features(unittest.TestCase):
     def setUp(self):
         self.ctx = self.browser.new_context(viewport={"width": 1280, "height": 900})
         self.page = self.ctx.new_page()
+        # Keep historical fixtures stable. F38 exercises the actual reset boundary.
+        self.page.clock.set_fixed_time(D.weeks[0] + "T16:00:00Z")
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
 
     def tearDown(self):
@@ -339,11 +346,12 @@ class Features(unittest.TestCase):
             self.open(h(v))
             nd = len(D.day_stats(v))
             ev = {p["name"] for p in D.players(v) if p["days"] == nd and p["missed"] == nd and not p["irl"]}
-            line = next((x for x in self.sum_lines() if x.endswith(" missed minimums every day")), None)
+            suffix = " missed minimums every recorded day" if D.has_gap(v) else " missed minimums every day"
+            line = next((x for x in self.sum_lines() if x.endswith(suffix)), None)
             if not ev:
                 self.assertIsNone(line, v)
                 continue
-            got = set(re.split(r", | and ", line[: -len(" missed minimums every day")]))
+            got = set(re.split(r", | and ", line[: -len(suffix)]))
             self.assertEqual(got, ev, v)
             irl_names = {p["name"] for p in D.players(v) if p["irl"]}
             self.assertFalse(got & irl_names, v)
@@ -407,7 +415,7 @@ class Features(unittest.TestCase):
         def kind(x):
             if " led the alliance" in x or " leads " in x:
                 return 0
-            if x.endswith(" missed minimums every day"):
+            if x.endswith((" missed minimums every day", " missed minimums every recorded day")):
                 return 3
             if " missed minimums " in x:
                 return 1
@@ -440,9 +448,12 @@ class Features(unittest.TestCase):
             figs = self.page.eval_on_selector_all("#figs .fg", "e=>e.map(x=>[x.querySelector('b').innerText.trim(),x.querySelector('span').innerText.trim()])")
             mins = {D.min_for(w) for w in (D.weeks if v == "all" else [v])}
             mlab = short(next(iter(mins))) + " " if len(mins) == 1 else ""
+            every = "every recorded day" if D.has_gap(v) else "every day"
+            count = len(D.day_stats(v))
+            eligible = [p for p in L if (p["days"] == count if D.has_gap(v) else not p["part"])]
             want = [[short(sum(p["total"] for p in L)), "alliance total"],
                     [str(len(L)), "commanders ranked"],
-                    [str(sum(1 for p in L if not p["part"] and p["missed"] == 0)), f"hit the {mlab}minimum every day"],
+                    [str(sum(1 for p in eligible if p["missed"] == 0)), f"hit the {mlab}minimum {every}"],
                     [str(sum(1 for p in L if p["missed"] > 0)), "missed at least one day"]]
             self.assertEqual(figs, want, v)
 
@@ -546,7 +557,11 @@ class Features(unittest.TestCase):
             labels = {r[0].split("\n")[0].strip(): r for r in t}
             for d in DAYS:
                 row = labels[EVENT[d]]
-                self.assertEqual(row[1] == "Not counted yet", d not in got, (v, d))
+                if d in got:
+                    self.assertEqual(len(row), 6)
+                else:
+                    missing = D.finished(v) or any(DAYS.index(k) > DAYS.index(d) for k in got)
+                    self.assertEqual(row[1], "Missing" if missing else "Not counted yet", (v, d))
 
     def test_F29_by_day_numbers(self):
         for v in D.weeks:
@@ -678,6 +693,54 @@ class Features(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout)
         r = subprocess.run([sys.executable, "-m", "unittest", "tests/test_verify.py"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
+
+    def gap_page(self, weeks, instant):
+        self.page.clock.set_fixed_time(instant)
+        self.page.route("**/rankings/data/index.json", lambda route: route.fulfill(
+            json={"weeks": [{"week": w, "min": 10} for w in weeks]}))
+        self.page.route("**/data/players.json", lambda route: route.fulfill(
+            json={"players": {"P001": "Nova", "P002": "Moon"}}))
+        def week_data(route):
+            w = Path(route.request.url).stem
+            rows = []
+            for day in weeks[w]:
+                rows.append([day, 1, "Nova", 20, "P001"])
+                rows.append([day, 2, "Moon", 0 if day == "Thu" else 10, "P002"])
+            route.fulfill(json={"week": w, "rows": rows})
+        self.page.route("**/weeks/*.json", week_data)
+
+    def test_F38_partial_week_keeps_daily_results(self):
+        week, following = "2026-12-07", "2026-12-14"
+        self.gap_page({week: ["Mon", "Tue", "Thu", "Fri", "Sat"], following: ["Mon"]},
+                      "2026-12-14T20:00:00Z")
+        self.open(h(week))
+        self.assertEqual(self.table()[0][2:], ["100", "0", "0", "5", "5"])
+        self.assertEqual(self.table()[1][2:], ["40", "1", "1", "2", "2"])
+        self.assertIn("Incomplete week", self.page.inner_text("#weekStatus"))
+        self.assertIn("5 of 6", self.page.inner_text("#weekStatus"))
+        self.assertIn("recorded day", self.page.inner_text("#figs"))
+        self.go(h(week) + "/by-day")
+        self.assertIn("Missing", self.page.inner_text("#rows"))
+        self.assertEqual(self.table()[2][1], "Missing")
+        self.assertIn("missing", self.page.locator("#days .dy").nth(2).get_attribute("title"))
+        self.assertIn("missing", self.page.locator("#days .dy .sr").nth(2).text_content())
+        self.go(h(week) + "/ko")
+        self.assertIn("기록 누락", self.page.inner_text("#weekStatus"))
+        self.go(h(following))
+        self.assertTrue(self.page.is_hidden("#weekStatus"))
+        self.assertEqual(self.table()[0][-2:], ["6", "6"])
+        self.go("#all-time")
+        self.assertEqual(self.table()[0][2:], ["120", "0", "0", "6", "6"])
+
+    def test_F38_missing_saturday_at_reset(self):
+        week = "2026-12-07"
+        self.gap_page({week: DAYS[:-1]}, "2026-12-13T01:59:00Z")
+        self.open(h(week) + "/by-day")
+        self.assertIn("Not counted yet", self.page.inner_text("#rows"))
+        self.page.clock.set_fixed_time("2026-12-13T02:00:00Z")
+        self.page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        self.assertIn("Incomplete week", self.page.inner_text("#weekStatus"))
+        self.assertIn("Missing", self.page.inner_text("#rows"))
 
     def test_every_feature_has_a_test(self):
         listed = set(re.findall(r"\*\*(F\d\d)\*\*", (ROOT / "rankings/FEATURES.md").read_text(encoding="utf-8")))

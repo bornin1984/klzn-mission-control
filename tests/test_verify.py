@@ -56,6 +56,32 @@ class CommanderIdentityTests(unittest.TestCase):
         self.assertIn(message, result.stdout)
         return result.stdout
 
+    def test_only_complete_weeks_lock_but_each_capture_locks_immediately(self):
+        monday = "2026-12-07"
+        self.add_week(monday, [("Nova", "P001")])
+        (self.repo / "data/players.json").write_text(json.dumps(self.players))
+        (self.repo / "rankings/data/index.json").write_text(json.dumps({"weeks": self.weeks}))
+        week_file = f"rankings/data/weeks/{monday}.json"
+        capture_dir = f"rankings/captures/{monday}"
+        days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        for captured in (days[:2] + days[3:], days):
+            for day in captured:
+                (self.repo / capture_dir / f"{day.lower()}.csv").write_text("Rank,Commander,Points\n1,Nova,99\n")
+            rows = [[day, 1, "Nova", 99, "P001"] for day in captured]
+            (self.repo / week_file).write_text(json.dumps({"week": monday, "rows": rows}))
+            result = subprocess.run([sys.executable, str(self.repo / "tools/lock.py")], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            locks = json.loads((self.repo / "locks.json").read_text())["files"]
+            self.assertEqual(week_file in locks, len(captured) == 6)
+            if len(captured) < 6:
+                premature = dict(locks)
+                premature[week_file] = hashlib.sha256((self.repo / week_file).read_bytes()).hexdigest()
+                (self.repo / "locks.json").write_text(json.dumps({"files": premature}))
+                self.assertIn("incomplete week cannot be locked", run_verify(self.repo).stdout)
+                (self.repo / "locks.json").write_text(json.dumps({"files": locks}))
+            for day in captured:
+                self.assertIn(f"{capture_dir}/{day.lower()}.csv", locks)
+
     def test_swapped_ids_for_historical_names(self):
         self.add_week("2026-11-30", [("Star", "P003"), ("Luna", "P002")])
         self.add_week("2026-12-07", [("Star", "P002"), ("Luna", "P001")])

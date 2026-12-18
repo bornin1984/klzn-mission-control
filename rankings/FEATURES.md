@@ -18,7 +18,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 ## Summary
 
-9. **F09** First line names the leader: "X leads the alliance with N over D days" mid-week (no Saturday yet), "X led the alliance with N" for a finished week, "X leads all time with N" on All time.
+9. **F09** First line names the leader: "X leads the alliance with N over D days" while the week is in progress, "X led the alliance with N" for a finished week, "X leads all time with N" on All time.
 10. **F10** "N commanders missed minimums M times".
 11. **F11** "N zero days, from M commanders".
 12. **F12** "A, B and C missed minimums every day": only commanders ranked every counted day who missed every day, never anyone off for IRL.
@@ -36,7 +36,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 19. **F19** Columns: Rank, Name, Total, Zero days, Missed minimums, Current streak, Best streak.
 20. **F20** Each commander's total, zero days and missed minimums equal the data.
-21. **F21** Current and best streaks equal the data: consecutive days at or above the minimum, from Nov 30, 2026, Sundays skipped.
+21. **F21** Current and best streaks equal the data: consecutive days at or above the minimum, from Nov 30, 2026, Sundays and uncaptured dates skipped.
 22. **F22** Rows start sorted by total, highest first, with ranks 1 to N.
 23. **F23** Clicking a column heading sorts by it; clicking again reverses.
 24. **F24** Search filters by name, ignoring case. No match shows "No commander matches that name."
@@ -46,7 +46,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 ## By day table
 
-28. **F28** One row per day, Monday to Saturday. Days not captured yet say "Not counted yet".
+28. **F28** One row per day, Monday to Saturday. Missing captures say "Missing". Pending days say "Not counted yet".
 29. **F29** Each day shows its event name and date, Alliance total, Hit minimum ("X of Y"), Missed, Zeros and Top commander, all equal to the data.
 30. **F30** Hit minimum shows ▲/▼ with the change in share (percentage points) versus the same day last week, Zeros shows ▲/▼ with the change in count. Better is green, worse is red, no change is "–". Hovering shows last week's value. No markers on the first week.
 31. **F31** The Totals / By day switch updates the link (`/by-day`), hides search in By day, and is hidden on All time.
@@ -65,3 +65,5 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 35. **F35** No script errors on any view.
 36. **F36** Every view, in English and Korean, matches its saved text snapshot (`tests/test_pages.py`).
 37. **F37** Data integrity: locks, captures and page data all check out (`tools/verify.py`, `tests/test_verify.py`).
+
+38. **F38** An incomplete week displays its recorded day count in English and Korean. Only six captured days qualify for full-week comparisons and a week lock. Keep daily results and partial sums, skip roster comparisons across gaps, and count streaks across recorded days only. A Saturday capture, Saturday reset (9 PM Eastern) or a later week closes the week.

@@ -175,7 +175,7 @@ def check_rankings():
             if raw != pub:
                 bad = next((i for i, (a, b) in enumerate(zip(raw, pub)) if a != b), min(len(raw), len(pub)))
                 fail(f"{label} {d}: does not match rankings/captures/{wk}/{DAY_FILE[d]} (first difference at row {bad + 1})")
-        if "Sat" in by_day:
+        if json_days == DAYS:
             final_weeks.add(wk)
     return final_weeks
 
@@ -222,6 +222,8 @@ def check_locks(final_weeks, base_ref):
         return
     files = locks.get("files", {})
     for rel, h in sorted(files.items()):
+        if rel.startswith("rankings/data/weeks/") and Path(rel).stem not in final_weeks:
+            fail(f"incomplete week cannot be locked: {rel}")
         p = ROOT / rel
         if not p.exists():
             fail(f"locked file is missing: {rel}")

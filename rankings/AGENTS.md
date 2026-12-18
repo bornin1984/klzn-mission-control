@@ -17,10 +17,16 @@ Live page: https://bornin1984.github.io/klzn-mission-control/rankings/
 | Path | Format | Rules |
 |---|---|---|
 | `captures/<Monday>/<day>.csv` | `Rank,Commander,Points`, one row per commander, names exactly as shown in game | Locked as soon as it is added. Day file names: `mon.csv` .. `sat.csv` |
-| `data/weeks/<Monday>.json` | `{"week":"<Monday>","rows":[["Mon",1,"Name",52921495,"P001"], ...]}`, Mon..Sat order, rank order | Must equal the captures exactly (day, rank, name, points). Locked once Saturday is in |
+| `data/weeks/<Monday>.json` | `{"week":"<Monday>","rows":[["Mon",1,"Name",52921495,"P001"], ...]}`, Mon..Sat order, rank order | Must equal the captures exactly (day, rank, name, points). Locked once all six days are in |
 | `data/index.json` | `{"weeks":[{"week":"<Monday>","min":3600000,"irl":["P009"]}, ...]}`, oldest first | `irl` (optional) lists player IDs off for real-life reasons that week |
 | `../data/players.json` | `{"merged":{"P120":"P045"},"players":{"P001":"Current name"}}` | Every ID in any week file must be here. `merged` maps a duplicate ID to the real one, so locked week files never need editing |
 | `index.html` | The page | Do not change unless Sean asks |
+
+## Missing captures
+
+Keep every available day, even after Saturday. A missing capture is unknown for the whole alliance. Never fill it with zeros. Only weeks with all six distinct days qualify for full-week totals, averages, records or comparisons. Keep partial sums visible as recorded data. Daily and all-time calculations use every recorded day. Skip missing dates for streaks. A real missed minimum or missing commander on a captured date still breaks a streak.
+
+After Saturday's 9 PM Eastern reset or a later week, a partial week is incomplete. A Saturday capture also closes the week. If evidence turns up later, insert the missing day in order and run the usual lock and verification steps. Review any resulting snapshot differences for that week, later streaks and comparisons, and All time. Never edit existing locked records.
 
 ## Adding a captured day
 
@@ -29,7 +35,7 @@ Live page: https://bornin1984.github.io/klzn-mission-control/rankings/
 3. Add that day's rows to `data/weeks/<Monday>.json` (create it for a new week), with the IDs.
 4. New week: add `{"week":"<Monday>","min":<minimum>}` to the end of `data/index.json`. Keep `irl` entries as Sean gives them.
 5. Set each ID's current name in `../data/players.json` to the name shown on the latest captured day.
-6. Run `python3 ../tools/lock.py` from this folder, or `python3 tools/lock.py` from the repo root. It locks the new capture and screenshots, and the week file if Saturday is in.
+6. Run `python3 ../tools/lock.py` from this folder, or `python3 tools/lock.py` from the repo root. It locks the new capture and screenshots, and the week file only if all six days are in.
 7. Run all checks (root `AGENTS.md`). The All time and current-week snapshots will change because there is new data: run `python3 tests/test_pages.py --update`, then confirm in the diff that only those snapshots changed and that no finished week's snapshot changed.
 8. Commit with a message like `Week of 2026-12-14: Wed` on your task branch. Follow the [Git workflow](../docs/git-workflow.md) through PR, merge and verified publication.
 

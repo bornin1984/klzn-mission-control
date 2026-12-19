@@ -1,6 +1,6 @@
 # Alliance Trains: instructions
 
-Read the root `AGENTS.md` first. This file covers only the Alliance Train list. There is no page for it yet; that is a roadmap item.
+Read the root `AGENTS.md` first. This file covers only the Alliance Train list. The public history page is intentionally linked only by the rankings footer emoji. Keep it out of menus and search indexes. Derive train totals and latest arrival dates from the CSV by canonical player ID. Preserve the name on each mail in the arrival log.
 
 ## What it records
 

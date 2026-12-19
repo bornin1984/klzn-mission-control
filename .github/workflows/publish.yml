@@ -78,6 +78,9 @@ jobs:
           mkdir _site
           cp index.html _site/
           cp -r data rankings _site/
+          mkdir -p _site/trains/data
+          cp trains/index.html _site/trains/
+          cp trains/data/alliance-trains.csv _site/trains/data/
 
       - uses: actions/configure-pages@v5
 

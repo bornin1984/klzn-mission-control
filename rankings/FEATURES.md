@@ -58,7 +58,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 ## Footer
 
-34. **F34** The footer has the streak definition, then the source note, then "Made in Palm Coast 🌴" in italics.
+34. **F34** The footer has the streak definition, then the source note, then "Made in Palm Coast 🌴" in italics. The 🚂 beside the credit is the only link to Alliance Train history.
 
 ## Quality
 

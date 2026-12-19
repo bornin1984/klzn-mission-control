@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Alliance Train History · KLZN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#efe9d6,#11150d);--ink:light-dark(#1b2112,#ebe6d4);--mute:light-dark(#565c43,#b5bba8);--rule:light-dark(#cdc6ac,#37402e);--card:light-dark(#f7f3e6,#1a2114);--olive:light-dark(#46552a,#34431f);--cream:#f3efdf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.35 Barlow,system-ui,sans-serif}
+header{background:var(--olive);color:var(--cream)}
+.wrap{width:min(94%,900px);margin:auto;padding-inline:12px}
+nav,.tools,.switch{display:flex;align-items:center}
+nav{justify-content:space-between;padding-block:14px}
+a,button,input{font:inherit;color:inherit}
+button,a{cursor:pointer;font-weight:600}
+button{background:none;border:0;padding:0}
+a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;gap:8px}
+a:hover{text-decoration:underline}
+#lang{padding:8px 14px;border:1px solid #f3efdf80;border-radius:4px;min-height:42px}
+.hero{position:relative;isolation:isolate;padding:20px 0 32px}
+.brand{font:19px 'Saira Stencil One',sans-serif;letter-spacing:.02em}
+h1{font:700 clamp(38px,6vw,62px)/1.06 'Barlow Condensed',sans-serif;margin:6px 0 12px}
+#since{margin:0;font-size:17px}
+.scene{width:36%;position:absolute;bottom:0;right:0;z-index:-1}
+.tools{gap:14px;justify-content:space-between;padding:22px 0 14px}
+.switch,input{border:1px solid var(--rule);background:var(--card);border-radius:5px}
+.switch button{padding:0 18px;min-height:44px;border-radius:4px}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+input{width:min(45%,320px);padding:10px 12px;min-height:46px}
+input::placeholder{color:var(--mute)}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--paper);border-bottom:2px solid var(--ink);padding:0 10px}
+th button{min-height:44px;font-size:16px}
+th button:hover{text-decoration:underline}
+th[aria-sort=ascending] button::after{content:' ↑'}
+th[aria-sort=descending] button::after{content:' ↓'}
+td{padding:12px 10px;border-bottom:1px solid var(--rule)}
+tbody tr:hover{background:var(--card)}
+.name{font-weight:600;overflow-wrap:anywhere}
+time{white-space:nowrap}
+@media(max-width:420px){td time{font-size:14px}}
+td time{color:var(--mute)}
+#historyTable td:first-child{width:38%}
+#conductorTable :is(td,th):not(:first-child){text-align:right;width:22%}
+.count{font-weight:700}
+#status{text-align:center;color:var(--mute)}
+main{padding-bottom:40px}
+@media(max-width:730px){
+ .hero{padding:10px 0 20px}
+ .scene{width:115px;bottom:auto;top:-9px}
+ h1{font-size:clamp(29px,7.8vw,40px);margin-bottom:14px}
+ .brand{font-size:16px}
+ #since{font-size:15px}
+ .tools{flex-direction:column;gap:10px;padding:14px 0 4px}
+ .switch,input{width:100%}
+ .switch button{flex:1;padding:0 5px}
+ td,th{padding-inline:5px;font-size:16px}
+ th button{font-size:15px}
+ #conductorTable :is(td,th):last-child{width:31%}
+}
+@media(max-width:420px){.scene{width:25%;top:0}}
+@media(max-width:355px){.scene{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav><a id="back" href="../rankings/"><span aria-hidden="true">←</span><span id="backText">Rankings</span></a><button id="lang">한국어</button></nav>
+<div class="hero">
+<div class="brand">[KLZN] Killzone</div>
+<h1>Alliance Train History</h1>
+<p id="since"></p>
+<svg aria-hidden="true" class="scene" viewBox="0 0 320 155" fill="#f3efdf">
+ <circle cx="235" cy="70" r="57" fill="#e6bd70"/>
+ <path fill="#78854f" d="M0 128l49-37 23 11 50-44 50 46 20-13 31 16 42-45 55 43v50H0z"/>
+ <path fill="#5f703b" d="M0 127l63-17 34 10 42-25 53 25 32-16 33 10 41-20 22 11v50H0z"/>
+ <path fill="#f3efdf" opacity=".7" d="M224 72c-9-18-31-7-41-16-18 6-37-4-53-9-13-2-24-9-27-20 17 9 34-5 51 9 18-3 21 8 30 8 12-2 13 7 23 7s19 10 17 21z"/>
+ <g fill="#212b16">
+ <path d="M0 138h320v4H0zm0 9h320v8H0zM32 97h84v30H32zm-4-5h92v7H28zm97 16h35v19h-35zm41-28h39v47h-39zm-5-6h49v7h-49zm40 22h45q11 0 11 11v17h-56zm15-23h18l-4 10v15h-10V83zm38 41h11l14 20h-22z"/>
+ <circle cx="49" cy="129" r="9"/><circle cx="99" cy="129" r="9"/><circle cx="136" cy="130" r="8"/><circle cx="152" cy="130" r="8"/>
+ <circle cx="181" cy="124" r="14"/><circle cx="211" cy="124" r="14"/><circle cx="242" cy="129" r="9"/>
+ </g>
+ <path d="M40 103h12v11H40zm19 0h12v11H59zm19 0h12v11H78zm19 0h12v11H97zm77-17h22v17h-22z"/>
+ <g stroke="#e6bd70" stroke-width="3" fill="none"><circle cx="181" cy="124" r="8"/><circle cx="211" cy="124" r="8"/><path d="M181 124h30l20-8"/></g>
+</svg>
+</div></div></header>
+<main class="wrap">
+<div class="tools">
+ <div class="switch"><button id="history" aria-pressed="true">By date</button><button id="conductors" aria-pressed="false">Conductors</button></div>
+ <input type="search" id="search" placeholder="Find a conductor" aria-label="Find a conductor">
+</div>
+<table id="historyTable"><thead><tr></tr></thead><tbody></tbody></table>
+<p id="status" role="status">Loading…</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let korean=location.hash==='#ko', byConductor=false, sortKey='date', descending=true;
+const label=(en,ko)=>korean?ko:en;
+
+// The mail uses Eastern wall time. Keep its date even when viewed overseas.
+function arrivalDate(arrival,full=false){
+ const time=document.createElement('time');
+ time.dateTime=arrival.slice(0,10);
+ const options={timeZone:'UTC',month:full?'long':'short',day:'numeric',year:'numeric'};
+ if(korean&&!full)options.month='numeric';
+ time.textContent=new Intl.DateTimeFormat(label('en-US','ko-KR'),options).format(new Date(time.dateTime+'T00:00:00Z'));
+ return time;
+}
+
+// CSV fields can contain quoted commas, line breaks and doubled quotes.
+function readTrainMail(csv){
+ const rows=[], field=/("(?:[^"]|"")*"|[^",\r\n]*)(,|\r?\n|$)/y;
+ let row=[];
+ while(field.lastIndex<csv.length){
+  const match=field.exec(csv);
+  if(!match)throw Error('Invalid train record');
+  const [,value,separator]=match;
+  row.push(value.startsWith('"')?value.slice(1,-1).replaceAll('""','"'):value);
+  if(separator!==','){
+   if(row.length!==4)throw Error('Invalid train columns');
+   rows.push(row);
+   row=[];
+  }
+ }
+ if(rows.shift()?.join(',')!=='Arrival,Conductor,Player ID,Note'||!rows.length)throw Error('Missing train records');
+ return rows;
+}
+
+function summarizeTrains(rows,{players,merged={}}){
+ const conductors=new Map(),history=[];
+ for(const [date,name,playerId] of rows){
+  const id=merged[playerId]||playerId;
+  const key=id||'unmatched:'+name;
+  if(!conductors.has(key))conductors.set(key,{name:players[id]||name,count:0,date,aliases:new Set([players[id]||name])});
+  const conductor=conductors.get(key);
+  conductor.count++;
+  conductor.aliases.add(name);
+  if(date>conductor.date)conductor.date=date;
+  history.push({date,name,aliases:conductor.aliases});
+ }
+ return {history,conductors:[...conductors.values()]};
+}
+
+let trains;
+function render(){
+ document.documentElement.lang=label('en','ko');
+ const heading=label('Alliance Train History','연맹 열차 기록');
+ document.querySelector('h1').textContent=heading;
+ document.title=heading+' · KLZN';
+ $('lang').textContent=label('한국어','English');
+ $('backText').textContent=label('Rankings','랭킹');
+ $('back').href=label('../rankings/','../rankings/#/ko');
+ $('history').textContent=label('By date','날짜별');
+ $('conductors').textContent=label('Conductors','차장별');
+ $('history').setAttribute('aria-pressed',!byConductor);
+ $('conductors').setAttribute('aria-pressed',byConductor);
+ $('search').placeholder=label('Find a conductor','차장 검색');
+ $('search').setAttribute('aria-label',$('search').placeholder);
+ if(!trains)return;
+ $('since').replaceChildren(label('Since ',''),arrivalDate(trains.history[0].date,true),
+  label(' · Arrivals in ET','부터 기록 · 미국 동부 시간'));
+ const columns=byConductor?['name','count','date']:['date','name'];
+ const labels={date:byConductor?label('Last train','최근 운행'):label('Arrival','도착일'),name:label('Conductor','차장'),count:label('Trains','횟수')};
+ document.querySelector('table').id=byConductor?'conductorTable':'historyTable';
+ const head=document.querySelector('thead tr');
+ head.replaceChildren();
+ for(const key of columns){
+  const th=document.createElement('th'),button=document.createElement('button');
+  th.scope='col';
+  if(key===sortKey)th.setAttribute('aria-sort',descending?'descending':'ascending');
+  button.textContent=labels[key];
+  button.onclick=()=>{
+   descending=key===sortKey?!descending:key!=='name';
+   sortKey=key;
+   render();
+   head.querySelector('[aria-sort] button').focus({preventScroll:true});
+  };
+  th.append(button);
+  head.append(th);
+ }
+ renderRows();
+}
+
+function renderRows(){
+ if(!trains)return;
+ const query=$('search').value.trim().toLowerCase();
+ const rows=(byConductor?trains.conductors:trains.history).filter(r=>!query||[...r.aliases].some(n=>n.toLowerCase().includes(query)));
+ rows.sort((a,b)=>{
+  const order=sortKey==='count'?a.count-b.count:a[sortKey].localeCompare(b[sortKey]);
+  return (descending?-order:order)||b.date.localeCompare(a.date);
+ });
+ const body=document.querySelector('tbody');
+ body.replaceChildren();
+ for(const item of rows){
+  const row=body.insertRow();
+  if(!byConductor)row.insertCell().append(arrivalDate(item.date));
+  const name=row.insertCell();
+  name.className='name';
+  name.textContent=item.name;
+  if(byConductor){
+   const count=row.insertCell();
+   count.className='count';
+   count.textContent=item.count;
+   row.insertCell().append(arrivalDate(item.date));
+  }
+ }
+ $('status').textContent=rows.length?'':label('No matching conductors','검색 결과가 없습니다');
+}
+
+function switchView(grouped){
+ byConductor=grouped;
+ sortKey=grouped?'count':'date';
+ descending=true;
+ render();
+}
+$('history').onclick=()=>switchView(false);
+$('conductors').onclick=()=>switchView(true);
+$('search').oninput=renderRows;
+$('lang').onclick=()=>{
+ korean=!korean;
+ history.replaceState(null,'',korean?'#ko':location.pathname);
+ render();
+};
+render();
+async function loadTrains(){
+ try{
+  const [mail,players]=await Promise.all([fetch('data/alliance-trains.csv'),fetch('../data/players.json')]);
+  if(!mail.ok||!players.ok)throw Error('Train data unavailable');
+  trains=summarizeTrains(readTrainMail(await mail.text()),await players.json());
+  render();
+ }catch(error){
+  $('status').textContent=label('Could not load train history. Please reload.','열차 기록을 불러오지 못했습니다. 새로고침해 주세요.');
+  console.error(error);
+ }
+}
+loadTrains();
+</script>
+</body>
+</html>

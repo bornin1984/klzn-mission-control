@@ -6,6 +6,7 @@ any page code, so a bug in the page cannot hide itself.
 Needs: pip install playwright && python3 -m playwright install chromium
 Run from the repo root:  python3 -m unittest tests/test_features.py -v
 """
+import csv
 import functools
 import http.server
 import json
@@ -689,6 +690,55 @@ class Features(unittest.TestCase):
         self.assertEqual(order[4], "Streaks:")
 
     # ---------------------------------------------------------------- quality
+
+    def test_train_history(self):
+        self.page.set_viewport_size({"width": 375, "height": 760})
+        self.open()
+        link = self.page.locator("footer a#trainHistory")
+        self.assertEqual(link.all_text_contents(), ["🚂"])
+        link.click()
+        self.page.wait_for_selector("tbody tr")
+        self.assertIn("noindex", self.page.locator('meta[name=robots]').get_attribute("content"))
+        with (ROOT / "trains/data/alliance-trains.csv").open(encoding="utf-8", newline="") as f:
+            history = list(csv.DictReader(f))
+        self.assertEqual(self.page.locator("#since time").get_attribute("datetime"), history[0]["Arrival"][:10])
+        def rows():
+            return self.page.locator("tbody tr").evaluate_all("""rows => rows.map(r =>
+                [r.querySelector('time').dateTime, r.querySelector('.name').textContent, r.querySelector('.count')?.textContent])""")
+        self.assertEqual(rows(), [[r["Arrival"][:10], r["Conductor"], None] for r in reversed(history)])
+        self.page.click("#conductors")
+        expected = defaultdict(list)
+        for r in history:
+            key = D.canon(r["Player ID"]) if r["Player ID"] else r["Conductor"]
+            expected[key].append(r["Arrival"][:10])
+        self.assertCountEqual(rows(), [[max(days), D.current.get(key, key), str(len(days))] for key, days in expected.items()])
+        self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        self.page.fill("input", "dash potatoes")
+        self.assertIn(D.current[D.canon("P030")], self.page.inner_text("tbody"))
+        self.page.click("#history")
+        self.assertIn("Dash Potatoes", self.page.inner_text("tbody"))
+        self.page.click("#lang")
+        self.page.wait_for_selector("html[lang=ko] tbody tr")
+        self.assertIn("연맹", self.page.inner_text("h1"))
+        self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+
+    def test_train_history_aliases_and_sort(self):
+        self.page.route("**/data/players.json", lambda r: r.fulfill(
+            json={"players": {"P001": "Nova"}, "merged": {"P002": "P001"}}))
+        self.page.route("**/alliance-trains.csv", lambda r: r.fulfill(body=(
+            'Arrival,Conductor,Player ID,Note\r\n'
+            '2026-12-17 22:00:00,"Nova, Jr.",P002,"old, name"\r\n'
+            '2026-12-18 01:00:00,Nova,P001,\r\n'
+            '2026-12-18 02:00:00,Guest,,No ID')))
+        self.page.goto(self.base + "../trains/")
+        self.page.wait_for_selector("tbody tr")
+        self.page.click("#conductors")
+        self.assertEqual(self.page.locator(".name").all_text_contents(), ["Nova", "Guest"])
+        self.assertEqual(self.page.locator(".count").all_text_contents(), ["2", "1"])
+        self.page.get_by_role("button", name="Trains", exact=False).click()
+        self.assertEqual(self.page.locator(".count").all_text_contents(), ["1", "2"])
+        self.page.fill("input", "Nova, Jr.")
+        self.assertEqual(self.page.locator(".count").all_text_contents(), ["2"])
 
     def test_F35_no_script_errors(self):
         for v in VIEWS:

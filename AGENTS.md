@@ -61,7 +61,7 @@ The Alliance Rankings tool and the Alliance Train list for the [KLZN] Killzone a
 | `index.html` | Sends visitors of the site root straight to `rankings/`. Not a page of its own |
 | `data/players.json` | Shared player list for every tool: `{"merged":{}, "players":{"P001":"Current name"}}` |
 | `rankings/` | Alliance Rankings tool (Daily Rank points). See `rankings/AGENTS.md` |
-| `trains/` | Alliance Train list (who conducted each train, and when). Data only, no page yet. See `trains/AGENTS.md` |
+| `trains/` | Alliance Train list (who conducted each train, and when). History page linked only through the rankings footer emoji. See `trains/AGENTS.md` |
 | `screenshots/klzn-rankings/<Monday>/` | The phone screenshots each capture was read from, one subfolder per week. Name: `<game day>_<day>_daily-rank_NN.jpg`, for example `2026-12-16_wed_daily-rank_01.jpg`, numbered in the order taken. Locked. Not published on the site |
 | `screenshots/klzn-trains/<YYYY-MM>/` | The opened "train has departed" mail for each train, named by its arrival time, for example `2026-12-18_030358_train-departed.jpg`. Locked. Not published on the site |
 | `locks.json` | SHA-256 fingerprints of data files that may never change |

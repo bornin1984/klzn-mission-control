@@ -191,12 +191,15 @@ td.rk{color:var(--mute);width:3.5em}
 <style>
 footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 footer p{margin:0 0 6px}
+.credit{display:flex;align-items:center}
+.credit p{margin:0}
+#trainHistory{display:grid;place-items:center;width:44px;height:44px;text-decoration:none;font-size:16px}
 </style>
 <footer class="band">
  <div class="wrap">
   <p id="note2"></p>
   <p id="src">Source: Last War, Ranking, Daily Rank, alliance view. Monday to Friday are captured after each day ends, so they are final. Saturday is captured just before the 9 PM ET reset, the last point the game shows it; the game shows no data on Sunday. A minimum missed counts any day under the minimum, including zero.</p>
-  <p><em>Made in Palm Coast</em> 🌴</p>
+  <div class="credit"><p><em>Made in Palm Coast</em> 🌴</p><a id="trainHistory" href="../trains/" aria-label="Alliance Train history">🚂</a></div>
  </div>
 </footer>
 
@@ -222,6 +225,8 @@ function applyStatic(){
  $('segT').textContent=tx('Totals','합계');$('segD').textContent=tx('By day','요일별');
  $('q').placeholder=tx('Find a commander','지휘관 찾기');$('q').setAttribute('aria-label',$('q').placeholder);
  $('src').textContent=tx(SRC_EN,SRC_KO);
+ $('trainHistory').href=tx('../trains/','../trains/#ko');
+ $('trainHistory').setAttribute('aria-label',tx('Alliance Train history','연맹 열차 기록'));
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toLocaleString('en-US');

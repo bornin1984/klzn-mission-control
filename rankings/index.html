@@ -257,6 +257,28 @@ function hasCaptureGap(week){
  return weekStatus(week,days)==='incomplete'||DAYS.slice(0,days.size).some(day=>!days.has(day));
 }
 
+function allianceRosterChangesForWeek(week){
+ // Scheduled Duel days keep gaps intact and put Saturday immediately before Monday.
+ const monday=dayNum(week,'Mon'),rosters=new Map(),names=new Map();
+ for(const r of H){
+  const day=dayNum(r.w,r.d);
+  if(day<monday-1||day>=monday+DAYS.length)continue;
+  if(!rosters.has(day))rosters.set(day,new Map());
+  rosters.get(day).set(r.id,r.c);
+ }
+ const joined=new Set(),left=new Set();
+ for(let day=monday-1;day<monday+DAYS.length;day++){
+  const current=rosters.get(day),previous=rosters.get(day-1);
+  if(!current)continue;
+  for(const [id,name] of current)names.set(id,name);
+  if(!previous)continue;
+  for(const id of current.keys())if(!previous.has(id))joined.add(id);
+  for(const id of previous.keys())if(!current.has(id))left.add(id);
+ }
+ const labels=ids=>[...ids].map(id=>names.get(id)).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+ return {joined:labels(joined),left:labels(left)};
+}
+
 function build(v){
  const rows=v==='all'?H:H.filter(r=>r.w===v);
  const lastDay=Math.max(...rows.map(r=>r.dn));
@@ -334,10 +356,9 @@ function show(v){
    pl(zd,'zero day')+', from '+pl(zc,'commander')];
   items.push(
    ...(()=>{const nd=dt.size,ev=L.filter(p=>p.days===nd&&p.missed===nd&&!p.irl).sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'})).map(p=>esc(p.name));if(!ev.length)return [];if(KO())return [ev.join(', ')+(gaps?': 기록된 모든 날 최소 기준 미달':': 매일 최소 기준 미달')];const j=ev.length===1?ev[0]:ev.slice(0,-1).join(', ')+' and '+ev[ev.length-1];return [j+(gaps?' missed minimums every recorded day':' missed minimums every day')]})(),
-   ...(()=>{if(all)return [];const prev=WEEKS[WEEKS.indexOf(v)+1];if(!prev||gaps||capturedDays.get(prev).size!==DAYS.length)return [];
-    const pr=H.filter(r=>r.w===prev),now=new Set(L.map(p=>p.id)),was=new Map();for(const r of pr){const o=was.get(r.id);if(!o||r.dn>=o.dn)was.set(r.id,{n:r.c,dn:r.dn})}
-    const cmp=(a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'});
-    const gone=[...was].filter(([id])=>!now.has(id)).map(([,o])=>o.n).sort(cmp).map(esc),came=L.filter(p=>!was.has(p.id)).map(p=>p.name).sort(cmp).map(esc);
+   ...(()=>{if(all)return [];
+    const changes=allianceRosterChangesForWeek(v);
+    const came=changes.joined.map(esc),gone=changes.left.map(esc);
     const jn=a=>a.length===1?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];const out=[];
     if(came.length)out.push(KO()?'연맹 가입: '+came.join(', '):jn(came)+' joined the alliance');
     if(gone.length)out.push(KO()?'연맹 탈퇴: '+gone.join(', '):jn(gone)+' left the alliance');

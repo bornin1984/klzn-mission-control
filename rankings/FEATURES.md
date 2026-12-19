@@ -22,7 +22,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 10. **F10** "N commanders missed minimums M times".
 11. **F11** "N zero days, from M commanders".
 12. **F12** "A, B and C missed minimums every day": only commanders ranked every counted day who missed every day, never anyone off for IRL.
-13. **F13** "X joined the alliance" and "Y left the alliance", compared with the previous week. Not shown on the first week or on All time.
+13. **F13** "X joined the alliance" and "Y left the alliance", from consecutive Alliance Duel daily rosters, including Saturday to Monday. Compare player IDs, skip missing pairs and report changes in the later day’s week. Show each commander once per list under their latest observed name through that week. A commander can appear on both lists. Hidden on All time.
 14. **F14** English summary uses "was off for IRL" for one commander and "were off for IRL" for multiple commanders in any week.
 15. **F15** Best and worst day by how many hit the minimum. Use the By day event name followed by the weekday in parentheses (three letters in English), including the date on All time. Ties name every tied day. If every day ties: "Drone Day (Mon) and Building Day (Tue) tied, …". With one day counted, only the best day shows.
 16. **F16** Summary order: leader, missed minimums, zero days, missed every day, joined, left, off for IRL, best day, worst day. Lines with nothing to report are left out.

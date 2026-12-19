@@ -19,6 +19,7 @@ The game deletes mail after 30 days, so trains older than that can't be recovere
 
 - `Arrival`: exactly as in the mail, `YYYY-MM-DD HH:MM:SS`.
 - `Conductor`: the name exactly as the mail shows it that day, even if the player has renamed since.
+- A mail is frozen when it is sent, so it shows the conductor's name at that time. An older name in a mail is not a new player and not a new rename: match it to that player's ID from history. Never use a name from a mail to set a player's current name in `../data/players.json`. The current name comes from the latest Daily Rank list.
 - `Player ID`: the same IDs as the rankings (`../data/players.json`). Match names the same way as rankings: a name used before takes that ID; for any new or changed name, ask Sean and wait for his answer.
 - `Note`: required when Player ID is blank (for example a player who left before tracking began). Also used to record Sean's confirmation of a match that isn't in the rankings history.
 

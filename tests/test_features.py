@@ -372,13 +372,13 @@ class Features(unittest.TestCase):
         for v in VIEWS:
             self.open(h(v))
             irl = {p["name"] for p in D.players(v) if p["irl"]}
-            line = next((x for x in self.sum_lines() if x.endswith(" off")), None)
+            line = next((x for x in self.sum_lines() if x.endswith(" off for IRL")), None)
             if not irl:
                 self.assertIsNone(line, v)
                 continue
             verb = "was" if len(irl) == 1 else "were"
-            self.assertTrue(line.endswith(f" {verb} off"), line)
-            self.assertEqual(set(re.split(r", | and ", line[: -len(f" {verb} off")])), irl)
+            self.assertTrue(line.endswith(f" {verb} off for IRL"), line)
+            self.assertEqual(set(re.split(r", | and ", line[: -len(f" {verb} off for IRL")])), irl)
 
     def test_F15_best_worst_day(self):
         for v in D.weeks:
@@ -410,7 +410,7 @@ class Features(unittest.TestCase):
                 self.assertIn(f"{lo} of ", worst[0])
 
     def test_F16_summary_order(self):
-        order = ["lead", "missed minimums ", "zero day", "every day", "joined", "left the", "off", "Best day", "Worst day"]
+        order = ["lead", "missed minimums ", "zero day", "every day", "joined", "left the", "off for IRL", "Best day", "Worst day"]
 
         def kind(x):
             if " led the alliance" in x or " leads " in x:
@@ -425,7 +425,7 @@ class Features(unittest.TestCase):
                 return 4
             if x.endswith("left the alliance"):
                 return 5
-            if x.endswith((" was off", " were off")):
+            if x.endswith(" off for IRL"):
                 return 6
             if x.startswith("Best day") or " tied, " in x:
                 return 7

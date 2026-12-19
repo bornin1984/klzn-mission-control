@@ -138,17 +138,20 @@ class Data:
         return self.weeks[i + 1] if i + 1 < len(self.weeks) else None
 
     def joined_left(self, v):
-        prev = self.prev_week(v)
-        if not prev or self.has_gap(prev) or self.has_gap(v):
-            return [], []
-        now = {p["id"] for p in self.players(v)}
-        was = {}
-        for r in self.rows(prev):
-            if r["id"] not in was or r["dn"] >= was[r["id"]][1]:
-                was[r["id"]] = (r["name"], r["dn"])
-        came = [p["name"] for p in self.players(v) if p["id"] not in was]
-        gone = [n for i, (n, _) in was.items() if i not in now]
-        return sorted(came), sorted(gone)
+        rosters = defaultdict(set)
+        names = {}
+        for row in sorted(self.H, key=lambda r: r["dn"]):
+            if row["w"] <= v:
+                rosters[wdate(row["w"], row["d"])].add(row["id"])
+                names[row["id"]] = row["name"]
+        came, gone = set(), set()
+        for day in DAYS:
+            today = wdate(v, day)
+            prior = today - timedelta(days=2 if day == "Mon" else 1)
+            if today in rosters and prior in rosters:
+                came.update(rosters[today] - rosters[prior])
+                gone.update(rosters[prior] - rosters[today])
+        return [names[i] for i in came], [names[i] for i in gone]
 
 
 D = Data()
@@ -367,6 +370,17 @@ class Features(unittest.TestCase):
                     self.assertIsNone(line, v)
                 else:
                     self.assertEqual(set(re.split(r", | and ", line[: -len(tail)])), set(want), v)
+
+    def test_F13_leave_return_and_missing_capture(self):
+        week = "2026-12-14"
+        self.gap_page({week: ["Mon", "Tue", "Wed", "Fri"]}, "2026-12-18T23:00:00Z")
+        rows = [[day, 1, "Nova", 20, "P001"] for day in ("Mon", "Tue", "Wed", "Fri")]
+        rows += [["Mon", 2, "Moon", 0, "P002"], ["Wed", 2, "Moon", 10, "P002"],
+                 ["Fri", 2, "Star", 10, "P003"]]
+        self.page.route("**/weeks/*.json", lambda route: route.fulfill(json={"week": week, "rows": rows}))
+        self.open(h(week))
+        changes = [line for line in self.sum_lines() if line.endswith((" joined the alliance", " left the alliance"))]
+        self.assertEqual(changes, ["Moon joined the alliance", "Moon left the alliance"])
 
     def test_F14_irl_line(self):
         for v in VIEWS:

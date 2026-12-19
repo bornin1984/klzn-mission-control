@@ -1,22 +1,22 @@
 VIEW Week of Dec 14–19
 SUMMARY
-Sus Shi leads the alliance with 128.8M over 4 days
-24 commanders missed minimums 52 times
-20 zero days, from 9 commanders
+Whitepau leads the alliance with 142.5M over 5 days
+28 commanders missed minimums 69 times
+23 zero days, from 11 commanders
 Consider1234, Dmaddox26, LilBunbun and Unreal Tourny missed minimums every day
 Gh0std0g Samura1, GSXRRyder and RAMSÉS II joined the alliance
 DärkBïtchcräft, Don QuixotEasyE, General Radamanthys, NotDeceptiSean and TripleXXX69 left the alliance
 Canadian Rock Star and Clover Trini were off
 Best day: Hero Day (Thu), 90 of 98 hit the minimum
-Worst day: Research Day (Wed), 81 of 97 hit the minimum
+Worst day: Total Mobilization (Fri), 80 of 97 hit the minimum
 FIGURES
-4.72B
+5.44B
 alliance total
 98
 commanders ranked
-73
+69
 hit 3.6M minimum every day
-24
+28
 missed mins at least once
 HEAD
 Day
@@ -28,9 +28,9 @@ Top commander
 ROWS
 Drone Day Mon Dec 14 | 1.27B | 82 of 96▼2% | 14 | 6▲5 | MHJT 55.1M
 Building Day Tue Dec 15 | 677.5M | 82 of 96▼1% | 14 | 5▲4 | gggrinch 19.8M
-Research Day Wed Dec 16 | 893.3M | 81 of 97▼5% | 16 | 5▲2 | BongoClaus69 39.2M
+Research Day Wed Dec 16 | 893.3M | 81 of 97▼5% | 16 | 5▲2 | BongoMan69 39.2M
 Hero Day Thu Dec 17 | 1.88B | 90 of 98– | 8 | 4▲1 | Hayléé 96.3M
-Total Mobilization Fri Dec 18 | Not counted yet
+Total Mobilization Fri Dec 18 | 723.4M | 80 of 97▼1% | 17 | 3▲1 | Whitepau 34.6M
 Buster Day Sat Dec 19 | Not counted yet
 NOTES
 ▲▼ Change from the same day last week. Green is better, red is worse. Hit minimum compares the share of commanders.

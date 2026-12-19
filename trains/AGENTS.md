@@ -1,6 +1,6 @@
 # Alliance Trains: instructions
 
-Read the root `AGENTS.md` first. This file covers only the Alliance Train list. The public history page is intentionally linked only by the rankings footer emoji. Keep it out of menus and search indexes. Derive train totals and latest arrival dates from the CSV by canonical player ID. Preserve the name on each mail in the arrival log.
+Read the root `AGENTS.md` first. This file covers only the Alliance Train list. The public history page is intentionally linked only by the rankings footer emoji. Keep it out of menus and search indexes. Derive train totals and latest arrival dates from the CSV by canonical player ID. Show one row per conductor, latest arrival first. Expand names to show individual train dates and historical aliases from the mail.
 
 ## What it records
 

@@ -13,7 +13,7 @@
 body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.35 Barlow,system-ui,sans-serif}
 header{background:var(--olive);color:var(--cream)}
 .wrap{width:min(94%,900px);margin:auto;padding-inline:12px}
-nav,.tools,.switch{display:flex;align-items:center}
+nav{display:flex;align-items:center}
 nav{justify-content:space-between;padding-block:14px}
 a,button,input{font:inherit;color:inherit}
 button,a{cursor:pointer;font-weight:600}
@@ -26,10 +26,8 @@ a:hover{text-decoration:underline}
 h1{font:700 clamp(38px,6vw,62px)/1.06 'Barlow Condensed',sans-serif;margin:6px 0 12px}
 #since{margin:0;font-size:17px}
 .scene{width:36%;position:absolute;bottom:0;right:0;z-index:-1}
-.tools{gap:14px;justify-content:space-between;padding:22px 0 14px}
-.switch,input{border:1px solid var(--rule);background:var(--card);border-radius:5px}
-.switch button{padding:0 18px;min-height:44px;border-radius:4px}
-button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.tools{padding:18px 0 8px}
+input{border:1px solid var(--rule);background:var(--card);border-radius:5px}
 input{width:min(45%,320px);padding:10px 12px;min-height:46px}
 input::placeholder{color:var(--mute)}
 table{border-collapse:separate;border-spacing:0;width:100%;text-align:left;font-variant-numeric:tabular-nums}
@@ -40,12 +38,19 @@ th[aria-sort=ascending] button::after{content:' ↑'}
 th[aria-sort=descending] button::after{content:' ↓'}
 td{padding:12px 10px;border-bottom:1px solid var(--rule)}
 tbody tr:hover{background:var(--card)}
-.name{font-weight:600;overflow-wrap:anywhere}
+.name{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;text-align:left;overflow-wrap:anywhere}
+.name::before{content:'';flex:none;width:6px;height:6px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.name[aria-expanded=true]::before{transform:rotate(45deg)}
+td:first-child{padding-block:0}
+.trips td{background:var(--card);padding:10px 16px 10px 27px}
+.trips ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}
+.trips li{overflow-wrap:anywhere}
 time{white-space:nowrap}
 @media(max-width:420px){td time{font-size:14px}}
 td time{color:var(--mute)}
-#historyTable td:first-child{width:38%}
-#conductorTable :is(td,th):not(:first-child){text-align:right;width:22%}
+th:not(:first-child),td:not(:first-child){text-align:right;white-space:nowrap}
+th:nth-child(2){width:15%}
+th:last-child{width:26%}
 .count{font-weight:700}
 #status{text-align:center;color:var(--mute)}
 main{padding-bottom:40px}
@@ -55,12 +60,12 @@ main{padding-bottom:40px}
  h1{font-size:clamp(29px,7.8vw,40px);margin-bottom:14px}
  .brand{font-size:16px}
  #since{font-size:15px}
- .tools{flex-direction:column;gap:10px;padding:14px 0 4px}
- .switch,input{width:100%}
- .switch button{flex:1;padding:0 5px}
+ .tools{padding:14px 0 4px}
+ input{width:100%}
  td,th{padding-inline:5px;font-size:16px}
  th button{font-size:15px}
- #conductorTable :is(td,th):last-child{width:31%}
+ th:last-child button{text-align:right;white-space:normal;line-height:1.1;max-width:8em}
+ th:last-child{width:34%}
 }
 @media(max-width:420px){.scene{width:25%;top:0}}
 @media(max-width:355px){.scene{display:none}}
@@ -89,16 +94,15 @@ main{padding-bottom:40px}
 </div></div></header>
 <main class="wrap">
 <div class="tools">
- <div class="switch"><button id="history" aria-pressed="true">By date</button><button id="conductors" aria-pressed="false">Conductors</button></div>
  <input type="search" id="search" placeholder="Find a conductor" aria-label="Find a conductor">
 </div>
-<table id="historyTable"><thead><tr></tr></thead><tbody></tbody></table>
+<table id="conductorTable"><thead><tr></tr></thead><tbody></tbody></table>
 <p id="status" role="status">Loading…</p>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-let korean=location.hash==='#ko', byConductor=false, sortKey='date', descending=true;
+let korean=location.hash==='#ko', sortKey='date', descending=true;
 const label=(en,ko)=>korean?ko:en;
 
 // The mail uses Eastern wall time. Keep its date even when viewed overseas.
@@ -131,18 +135,19 @@ function readTrainMail(csv){
 }
 
 function summarizeTrains(rows,{players,merged={}}){
- const conductors=new Map(),history=[];
- for(const [date,name,playerId] of rows){
+ const conductors=new Map();
+ // The verified CSV is oldest first. Group newest first to keep the latest train at index zero.
+ for(const [date,name,playerId] of [...rows].reverse()){
   const id=merged[playerId]||playerId;
   const key=id||'unmatched:'+name;
-  if(!conductors.has(key))conductors.set(key,{name:players[id]||name,count:0,date,aliases:new Set([players[id]||name])});
-  const conductor=conductors.get(key);
-  conductor.count++;
-  conductor.aliases.add(name);
-  if(date>conductor.date)conductor.date=date;
-  history.push({date,name,aliases:conductor.aliases});
+  if(!conductors.has(key))conductors.set(key,{
+   name:players[id]||name,trips:[],
+   get count(){return this.trips.length},
+   get date(){return this.trips[0].date}
+  });
+  conductors.get(key).trips.push({date,name});
  }
- return {history,conductors:[...conductors.values()]};
+ return {since:rows[0][0],conductors:[...conductors.values()]};
 }
 
 let trains;
@@ -154,18 +159,13 @@ function render(){
  $('lang').textContent=label('한국어','English');
  $('backText').textContent=label('Rankings','랭킹');
  $('back').href=label('../rankings/','../rankings/#/ko');
- $('history').textContent=label('By date','날짜별');
- $('conductors').textContent=label('Conductors','차장별');
- $('history').setAttribute('aria-pressed',!byConductor);
- $('conductors').setAttribute('aria-pressed',byConductor);
  $('search').placeholder=label('Find a conductor','차장 검색');
  $('search').setAttribute('aria-label',$('search').placeholder);
  if(!trains)return;
- $('since').replaceChildren(label('Since ',''),arrivalDate(trains.history[0].date,true),
+ $('since').replaceChildren(label('Since ',''),arrivalDate(trains.since,true),
   label(' · Arrivals in ET','부터 기록 · 미국 동부 시간'));
- const columns=byConductor?['name','count','date']:['date','name'];
- const labels={date:byConductor?label('Last train','최근 운행'):label('Arrival','도착일'),name:label('Conductor','차장'),count:label('Trains','횟수')};
- document.querySelector('table').id=byConductor?'conductorTable':'historyTable';
+ const columns=['name','count','date'];
+ const labels={date:label('Last conducted','최근 운행'),name:label('Conductor','차장'),count:label('Total','총 횟수')};
  const head=document.querySelector('thead tr');
  head.replaceChildren();
  for(const key of columns){
@@ -188,7 +188,8 @@ function render(){
 function renderRows(){
  if(!trains)return;
  const query=$('search').value.trim().toLowerCase();
- const rows=(byConductor?trains.conductors:trains.history).filter(r=>!query||[...r.aliases].some(n=>n.toLowerCase().includes(query)));
+ const matches=name=>name.toLowerCase().includes(query);
+ const rows=trains.conductors.filter(r=>matches(r.name)||r.trips.some(t=>matches(t.name)));
  rows.sort((a,b)=>{
   const order=sortKey==='count'?a.count-b.count:a[sortKey].localeCompare(b[sortKey]);
   return (descending?-order:order)||b.date.localeCompare(a.date);
@@ -197,28 +198,41 @@ function renderRows(){
  body.replaceChildren();
  for(const item of rows){
   const row=body.insertRow();
-  if(!byConductor)row.insertCell().append(arrivalDate(item.date));
-  const name=row.insertCell();
+  const name=document.createElement('button');
   name.className='name';
   name.textContent=item.name;
-  if(byConductor){
-   const count=row.insertCell();
-   count.className='count';
-   count.textContent=item.count;
-   row.insertCell().append(arrivalDate(item.date));
-  }
+  name.setAttribute('aria-expanded','false');
+  name.onclick=()=>toggleTrainDates(row,name,item);
+  row.insertCell().append(name);
+  const count=row.insertCell();
+  count.className='count';
+  count.textContent=item.count;
+  row.insertCell().append(arrivalDate(item.date));
  }
  $('status').textContent=rows.length?'':label('No matching conductors','검색 결과가 없습니다');
 }
 
-function switchView(grouped){
- byConductor=grouped;
- sortKey=grouped?'count':'date';
- descending=true;
- render();
+function toggleTrainDates(row,button,conductor){
+ const open=button.getAttribute('aria-expanded')==='true';
+ button.setAttribute('aria-expanded',String(!open));
+ if(open){
+  row.nextElementSibling.remove();
+  return;
+ }
+ const detail=document.createElement('tr');
+ detail.className='trips';
+ const cell=detail.insertCell();
+ cell.colSpan=3;
+ const list=document.createElement('ul');
+ for(const trip of conductor.trips){
+  const li=document.createElement('li');
+  li.append(arrivalDate(trip.date));
+  if(trip.name!==conductor.name)li.append(' · '+trip.name);
+  list.append(li);
+ }
+ cell.append(list);
+ row.after(detail);
 }
-$('history').onclick=()=>switchView(false);
-$('conductors').onclick=()=>switchView(true);
 $('search').oninput=renderRows;
 $('lang').onclick=()=>{
  korean=!korean;

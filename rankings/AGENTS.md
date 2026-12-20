@@ -30,7 +30,7 @@ After Saturday's 9 PM Eastern reset or a later week, a partial week is incomplet
 
 ## Adding a captured day
 
-1. Write the capture CSV to `captures/<Monday>/<day>.csv` exactly as read from the game. Save every screenshot you read it from to `../screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg` (01, 02, … in the order taken, JPG as taken). Days captured before Dec 16, 2026 have no screenshots.
+1. Write the capture CSV to `captures/<Monday>/<day>.csv` exactly as read from the game. Save every screenshot you read it from to `../screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg` (01, 02, … in the order taken). Keep the format as taken: `.jpg` for phone-mirroring captures, `.png` for Sean's own screenshots. Never convert. Days captured before Dec 16, 2026 have no screenshots.
 2. Match every name to a player ID. Same name as before means same ID. For every new name, ask Sean whether it is a rename of a missing player or a new player, and wait for his answer. A new player gets the next number (highest `P` number plus 1, three digits).
 3. Add that day's rows to `data/weeks/<Monday>.json` (create it for a new week), with the IDs.
 4. New week: add `{"week":"<Monday>","min":<minimum>}` to the end of `data/index.json`. Keep `irl` entries as Sean gives them.

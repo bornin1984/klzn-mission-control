@@ -87,6 +87,9 @@ def check_rankings():
     players = load_json(ROOT / "data" / "players.json")
     if index is None or players is None:
         return set()
+    for k in players:
+        if k not in ("players", "merged"):
+            fail(f"data/players.json: unexpected top-level entry {k} (names go inside \"players\")")
     pl = players.get("players", {})
     merged = players.get("merged", {})
     for k, v in merged.items():
@@ -180,14 +183,14 @@ def check_rankings():
     return final_weeks
 
 
-SHOT_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})_(mon|tue|wed|thu|fri|sat)_daily-rank_\d{2,}\.jpg$")
+SHOT_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})_(mon|tue|wed|thu|fri|sat)_daily-rank_\d{2,}\.(?:jpg|png)$")
 ALLIANCE_TRAIN_SHOT_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})(\d{2})_train-departed\.jpg$")
 
 
 def check_screenshots():
     """Check screenshot names and places. Returns the arrival times ("YYYY-MM-DD HH:MM:SS") that have a train screenshot.
 
-    Daily Rank: screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg
+    Daily Rank: screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg (or .png, kept in the format taken)
     Alliance Train mail: screenshots/klzn-trains/<YYYY-MM>/<YYYY-MM-DD>_<HHMMSS>_train-departed.jpg (the arrival time in the mail)
     """
     alliance_train_shot_times = set()
@@ -300,7 +303,8 @@ def check_alliance_trains(base_ref, alliance_train_shot_times):
 def must_lock(final_weeks):
     """Files that must be locked: every raw capture, every screenshot, and the week file of every finished week."""
     out = {str(p.relative_to(ROOT)) for p in (ROOT / "rankings" / "captures").glob("*/*.csv")}
-    out |= {str(p.relative_to(ROOT)) for p in (ROOT / "screenshots").rglob("*.jpg")}
+    for ext in ("*.jpg", "*.png"):
+        out |= {str(p.relative_to(ROOT)) for p in (ROOT / "screenshots").rglob(ext)}
     out |= {f"rankings/data/weeks/{w}.json" for w in final_weeks}
     return out
 

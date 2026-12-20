@@ -193,6 +193,43 @@ class VerifyCatchesTampering(unittest.TestCase):
         shots[0].rename(shots[0].with_name("photo.jpg"))
         self.expect_fail("name must look like")
 
+    def _png_shot(self, name="2026-12-19_sat_daily-rank_99.png", lock=True):
+        shot = self.repo / "screenshots/klzn-rankings/2026-12-14" / name
+        shot.parent.mkdir(parents=True, exist_ok=True)
+        shot.write_bytes(b"\x89PNG original")
+        if lock:
+            lk = self.repo / "locks.json"
+            d = json.loads(lk.read_text())
+            d["files"][str(shot.relative_to(self.repo))] = hashlib.sha256(shot.read_bytes()).hexdigest()
+            lk.write_text(json.dumps(d))
+        return shot
+
+    def test_locked_png_screenshot_passes(self):
+        self._png_shot()
+        r = run_verify(self.repo)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_unlocked_png_screenshot_fails(self):
+        self._png_shot(lock=False)
+        self.expect_fail("not locked yet")
+
+    def test_changed_png_screenshot_fails(self):
+        shot = self._png_shot()
+        with shot.open("ab") as f:
+            f.write(b"x")
+        self.expect_fail("locked file was changed")
+
+    def test_stray_entry_in_players_file_fails(self):
+        p = self.repo / "data/players.json"
+        d = json.loads(p.read_text(encoding="utf-8"))
+        d["P001"] = "Somebody"
+        p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        self.expect_fail("data/players.json: unexpected top-level entry P001")
+
+    def test_other_image_format_fails(self):
+        self._png_shot(name="2026-12-19_sat_daily-rank_99.jpeg", lock=False)
+        self.expect_fail("name must look like")
+
     def test_unknown_player_id(self):
         weeks = json.loads((self.repo / "rankings/data/index.json").read_text())["weeks"]
         wk = weeks[-1]["week"]

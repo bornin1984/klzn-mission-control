@@ -85,7 +85,7 @@ Every capture also updates the Alliance Train list. Do it while the phone is sti
 
 Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 1. Write `rankings/captures/<Monday>/<day>.csv` (`Rank,Commander,Points`, UTF-8, exactly as read).
-   Copy every screenshot from the list, unchanged, to `screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg` (for example `2026-12-16_wed_daily-rank_01.jpg`), numbered 01, 02, … in the order taken. Keep them as JPG; never convert or re-compress.
+   Copy every screenshot from the list, unchanged, to `screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg` (for example `2026-12-16_wed_daily-rank_01.jpg`), numbered 01, 02, … in the order taken. Keep each file in the format it was taken in (`.jpg` from phone mirroring, `.png` from Sean's own screenshots); never convert or re-compress.
 2. Add that day's rows to `rankings/data/weeks/<Monday>.json` with IDs, Mon..Sat order, one row per line. New week: create the file and add `{"week":"<Monday>","min":<minimum>}` to `rankings/data/index.json` (minimum carries over from the last week unless Sean set a new one).
 3. Set current names in `data/players.json`.
    Add any new trains to the end of `trains/data/alliance-trains.csv` (oldest first) and copy their screenshots to `screenshots/klzn-trains/<YYYY-MM>/<YYYY-MM-DD>_<HHMMSS>_train-departed.jpg`.

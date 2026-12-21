@@ -85,6 +85,7 @@ Outside that module, keep the event visible at the call site, for example `allia
 | `rankings/` | Alliance Rankings tool (Daily Rank points). See `rankings/AGENTS.md` |
 | `rankings/commander/` | Unlisted commander profiles, calculated from existing records |
 | `kills/` | Weekly kill count from Alliance > Strength Ranking > Kills. No page yet. See `kills/AGENTS.md` |
+| `shared/alliance-trains.js` | One mail parser and history lookup for train totals and commander profiles. Keep the Eastern arrival date as recorded. |
 | `trains/` | Alliance Train list (who conducted each train, and when). History page linked only through the rankings footer emoji. See `trains/AGENTS.md` |
 | `screenshots/klzn-rankings/<Monday>/` | The phone screenshots each capture was read from, one subfolder per week. Name: `<game day>_<day>_daily-rank_NN.jpg` (or `.png` when taken as PNG), for example `2026-12-16_wed_daily-rank_01.jpg`, numbered in the order taken. Locked. Not published on the site |
 | `screenshots/klzn-kills/<Monday>/` | The phone screenshots each weekly kill count was read from. Name: `kills_NN.jpg`, numbered in the order taken. Locked. Not published on the site |

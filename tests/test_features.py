@@ -754,6 +754,46 @@ class Features(unittest.TestCase):
         self.page.fill("input", "Nova, Jr.")
         self.assertEqual(self.page.locator(".count").all_text_contents(), ["2"])
 
+    def test_commander_profile(self):
+        self.page.set_viewport_size({"width": 375, "height": 800})
+        url = self.base + "commander/?id=P033"
+        self.assertTrue(self.page.goto(url).ok)
+        self.page.wait_for_selector("#dayRecord")
+        self.assertIn("noindex", self.page.locator("meta[name=robots]").get_attribute("content"))
+        for player in D.players("all"):
+            pid = player["id"]
+            self.page.select_option("select", pid)
+            self.assertEqual(self.page.inner_text("h1"), D.current[pid])
+            for field, key in (("current", "cur"), ("best", "best"), ("missed", "missed"), ("zeros", "zeros")):
+                self.assertEqual(self.page.text_content("#" + field), str(player[key]), pid)
+            daily = [r for r in D.H if r["id"] == pid]
+            weekly = defaultdict(list)
+            for r in daily:
+                weekly[r["w"]].append(r["p"])
+            self.assertEqual(self.page.locator("#dayRecord").get_attribute("data-score"), str(max(r["p"] for r in daily)))
+            top = max((sum(points) for points in weekly.values() if len(points) == 6), default=None)
+            self.assertEqual(self.page.locator("#weekRecord").get_attribute("data-score"), str(top) if top is not None else None)
+        self.page.select_option("select", "P033")
+        self.page.click("#trains summary")
+        self.assertIn("BongoClaus69", self.page.inner_text("#trains"))
+        self.page.click("#scores summary")
+        self.assertEqual(self.page.locator("#scores tbody tr").count(), sum(r["id"] == "P033" for r in D.H))
+        self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        self.page.click("#lang")
+        self.assertEqual(self.page.locator("html").get_attribute("lang"), "ko")
+        self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+
+    def test_commander_profile_missing_days(self):
+        self.gap_page({"2026-12-07": ["Mon", "Tue", "Thu", "Fri", "Sat"]}, "2026-12-14T20:00:00Z")
+        self.assertTrue(self.page.goto(self.base + "commander/?id=P001").ok)
+        self.page.wait_for_selector("#dayRecord")
+        self.assertEqual(self.page.inner_text("#current"), "5")
+        self.assertIsNone(self.page.locator("#weekRecord").get_attribute("data-score"))
+        self.page.select_option("select", "P002")
+        self.assertEqual(self.page.inner_text("#current"), "2")
+        self.assertEqual(self.page.inner_text("#zeros"), "1")
+        self.assertEqual(self.page.inner_text("#missed"), "1")
+
     def test_F35_no_script_errors(self):
         for v in VIEWS:
             for suffix in ["", "/by-day", "/ko", "/by-day/ko"]:

@@ -1,5 +1,7 @@
 // CSV fields can contain quoted commas, line breaks and doubled quotes.
 export function readTrainMail(csv){
+ // A trailing comma starts an empty Note. Let the field parser finish that row.
+ if(csv.endsWith(','))csv+='\n';
  const rows=[], field=/("(?:[^"]|"")*"|[^",\r\n]*)(,|\r?\n|$)/y;
  let row=[];
  while(field.lastIndex<csv.length){

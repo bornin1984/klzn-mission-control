@@ -243,7 +243,6 @@ let tab='totals',H=[],WEEKS=[],MINS=[],directory,view='',sortK='total',dir=-1,q=
 const $=id=>document.getElementById(id);
 
 function minFor(w){let m=MINS[0]?MINS[0].min:0;for(const x of MINS)if(x.week<=w)m=x.min;return m}
-function mode(arr){const c={};arr.forEach(v=>c[v]=(c[v]||0)+1);return +Object.keys(c).sort((a,b)=>c[b]-c[a]||b-a)[0]}
 
 // Convert the Eastern wall clock to the same calendar scale as dateOf.
 // Saturday closes at 21:00 Eastern, including weeks with no Saturday capture.
@@ -285,27 +284,10 @@ function allianceRosterChangesForWeek(week){
 }
 
 function build(v){
- const rows=v==='all'?H:H.filter(r=>r.week===v);
- const lastDay=Math.max(...rows.map(r=>r.sequence));
- const by=new Map();
- for(const r of rows){let p=by.get(r.id);if(!p){p={id:r.id,name:r.name,ndn:r.sequence,total:0,days:0,zeros:0,missed:0,weeks:new Set()};by.set(r.id,p)}if(r.sequence>=p.ndn){p.name=r.name;p.ndn=r.sequence}if(v!=='all'){p.day=p.day||{};p.day[r.day]=r.points}p.total+=r.points;p.days++;p.weeks.add(r.week);if(r.points===0)p.zeros++;if(r.points<r.min)p.missed++}
- if(v==='all')for(const p of by.values())p.name=directory.currentName(p.id)||p.name;
- const list=[...by.values()];
- for(const p of list){
-  const streaks=duel.minimumStreaks(p.id,lastDay);
-  p.best=streaks.best;
-  p.cur=streaks.current;
- }
- list.sort((a,b)=>b.total-a.total);
- list.forEach((p,i)=>p.rank=i+1);
- const full=mode(list.map(p=>p.days));
- list.forEach(p=>p.part=p.days<full);
- const irl=new Set(v==='all'?[]:((MINS.find(x=>x.week===v)||{}).irl||[]).map(directory.canonicalId));
- list.forEach(p=>p.irl=irl.has(p.id));
- const dset=[...new Set(rows.map(r=>r.sequence))].sort((a,b)=>a-b);
- const first=rows.find(r=>r.sequence===dset[0]),last=rows.find(r=>r.sequence===dset[dset.length-1]);
- const got=capturedDays.get(v);
- return {list,first,last,dayCount:dset.length,status:v==='all'?weekStatus(WEEKS[0],capturedDays.get(WEEKS[0])):weekStatus(v,got),weeks:new Set(rows.map(r=>r.week)).size,got,min:v==='all'?0:minFor(v)};
+ const standings=duel.duelStandings(v);
+ const week=v==='all'?WEEKS[0]:v;
+ const list=standings.list.map(p=>({...p,rank:p.duelStanding,part:p.partial,cur:p.current}));
+ return {...standings,list,dayCount:standings.days.size,got:capturedDays.get(v),status:weekStatus(week,capturedDays.get(week))};
 }
 
 const easternCalendarDate=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York'});
@@ -339,10 +321,9 @@ function show(v){
  $('weekStatus').textContent=incomplete?tx('Incomplete week · '+cur.got.size+' of 6 days recorded','주간 기록 누락 · 6일 중 '+cur.got.size+'일 집계'):'';
  const gaps=all?WEEKS.some(hasCaptureGap):hasCaptureGap(v);
  $('title').textContent=all?tx('KLZN all-time summary','KLZN 전체 기간 요약'):tx('KLZN summary, week of ','KLZN 주간 요약, ')+md(dateOf(v,'Mon'));
- {const rows=all?H:H.filter(r=>r.week===v),dt=new Map();
-  for(const r of rows){const k=r.week+'|'+r.day;const o=dt.get(k)||{h:0,n:0,t:0};o.n++;o.t+=r.points;if(r.points>=r.min)o.h++;dt.set(k,o)}
-  const ds=[...dt.entries()].sort((a,b)=>b[1].h-a[1].h||b[1].t-a[1].t);
-  const hl=o=>KO()?o.n+'명 중 '+o.h+'명 최소 기준 달성':o.h+' of '+o.n+' hit the minimum';
+ {const dt=cur.days;
+  const ds=[...dt.entries()].sort((a,b)=>b[1].hit-a[1].hit||b[1].total-a[1].total);
+  const hl=o=>KO()?o.n+'명 중 '+o.hit+'명 최소 기준 달성':o.hit+' of '+o.n+' hit the minimum';
   const summaryDayLabel=key=>{
    const [week,day]=key.split('|'),date=dateOf(week,day);
    const weekday=KO()?date.toLocaleDateString(LOC(),{weekday:'long',timeZone:'UTC'}):day;
@@ -367,8 +348,8 @@ function show(v){
     return out})(),
    ...(()=>{const ir=L.filter(p=>p.irl).map(p=>p.name).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(esc);if(!ir.length)return [];
     return [KO()?'개인 사정(IRL)으로 불참: '+ir.join(', '):(ir.length===1?ir[0]:ir.slice(0,-1).join(', ')+' and '+ir[ir.length-1])+(ir.length===1?' was':' were')+' off for IRL']})(),
-   ...(()=>{const hi=ds[0][1].h,lo=ds[ds.length-1][1].h,ord=k=>{const [w,d]=k.split('|');return dayNum(w,d)};
-    const pick=h=>ds.filter(x=>x[1].h===h).sort((a,b)=>ord(a[0])-ord(b[0]));
+   ...(()=>{const hi=ds[0][1].hit,lo=ds[ds.length-1][1].hit,ord=k=>{const [w,d]=k.split('|');return dayNum(w,d)};
+    const pick=h=>ds.filter(x=>x[1].hit===h).sort((a,b)=>ord(a[0])-ord(b[0]));
     const names=g=>{const n=g.map(x=>summaryDayLabel(x[0]));return KO()?n.join(', '):n.length===1?n[0]:n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
     const B=pick(hi),W=pick(lo);
     if(ds.length===1)return [tx('Best day: ','최고의 날: ')+names(B)+', '+hl(B[0][1])];
@@ -418,9 +399,9 @@ function render(){
  $('q').hidden=days;$('note1').hidden=days;if(days)$('note3').hidden=true;else $('note3').hidden=!cur.list.some(p=>p.irl);
  if(days){
   const dr=DAYS.map((d,i)=>{const on=cur.got.has(d),e=cur.list.filter(p=>p.day&&p.day[d]!=null);let top=null;for(const p of e)if(!top||p.day[d]>top.day[d])top=p;
-   return {d,i,on,day:i,total:e.reduce((a,p)=>a+p.day[d],0),n:e.length,hit:e.filter(p=>p.day[d]>=cur.min).length,missed:e.filter(p=>p.day[d]<cur.min).length,zeros:e.filter(p=>p.day[d]===0).length,top,topP:top?top.day[d]:-1}});
+   return {d,i,on,day:i,...duel.daily.get(view+'|'+d),top,topP:top?top.day[d]:-1}});
   const prevW=WEEKS[WEEKS.indexOf(view)+1],PV={};
-  if(prevW)for(const d of DAYS){const e=H.filter(r=>r.week===prevW&&r.day===d);if(e.length)PV[d]={n:e.length,hit:e.filter(r=>r.points>=r.min).length,zeros:e.filter(r=>r.points===0).length}}
+  if(prevW)for(const d of DAYS)PV[d]=duel.daily.get(prevW+'|'+d);
   const pct=(a,b)=>Math.round(a/b*100);
   const dH=r=>{const o=PV[r.d];if(!o)return '';const dv=r.hit/r.n*100-o.hit/o.n*100,rd=Math.round(dv),t=tx('Last week: ','지난주: ')+(KO()?o.hit+'/'+o.n:o.hit+' of '+o.n)+' ('+pct(o.hit,o.n)+'%)';
    return rd===0?'<span class="dlt eq" title="'+esc(t)+'">–</span>':'<span class="dlt '+(rd>0?'up':'dn')+'" title="'+esc(t)+'" aria-label="'+esc(t)+'">'+(rd>0?'▲':'▼')+Math.abs(rd)+'%</span>'};

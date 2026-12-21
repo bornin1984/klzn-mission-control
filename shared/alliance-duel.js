@@ -5,6 +5,16 @@ export function duelDate(week, index) {
   return new Date(Date.parse(week) + index * 86400000).toISOString().slice(0, 10);
 }
 
+function summarizeDuelScores(scores) {
+  let total = 0, missed = 0, zeros = 0;
+  for (const score of scores) {
+    total += score.points;
+    if (score.status !== 'hit') missed++;
+    if (score.status === 'zero') zeros++;
+  }
+  return {total, missed, zeros};
+}
+
 export function allianceDuelHistory(index, files, directory) {
   const weeks = index.map(meta => ({...meta, days: Array(duelDays.length).fill(null)}));
   const byWeek = new Map(weeks.map(week => [week.week, week]));
@@ -30,15 +40,21 @@ export function allianceDuelHistory(index, files, directory) {
   // A missing capture has no position in the streak timeline. An observed
   // roster without a particular commander still occupies a position.
   const recordedDays = [];
+  const daily = new Map();
   const capturedDays = new Map();
   for (const week of weeks) {
     const captured = new Set();
     week.days.forEach((roster, index) => {
       if (!roster) return;
       captured.add(duelDays[index]);
+      const summary = summarizeDuelScores(roster.values());
+      daily.set(week.week + '|' + duelDays[index], {
+        ...summary, n: roster.size, hit: roster.size - summary.missed
+      });
       for (const score of roster.values()) score.sequence = recordedDays.length;
       recordedDays.push(roster);
     });
+    week.lastRecordedIndex = recordedDays.length - 1;
     capturedDays.set(week.week, captured);
   }
   // Historical rankings stop at that week's last captured day.
@@ -52,5 +68,79 @@ export function allianceDuelHistory(index, files, directory) {
     }
     return {current, best};
   }
-  return {weeks, rows, ids, capturedDays, minimumStreaks};
+  // Totals cover the selected period. Streaks always include earlier weeks.
+  function commanderResults(id, period = 'all') {
+    const playerId = directory.canonicalId(id);
+    const selected = period === 'all' ? weeks : [byWeek.get(period)];
+    const scores = [];
+    const lastDay = selected.at(-1).lastRecordedIndex;
+    for (const week of selected) {
+      for (const roster of week.days) {
+        if (!roster) continue;
+        const score = roster.get(playerId);
+        if (score) scores.push(score);
+      }
+    }
+    return {
+      id: playerId, scores, ...summarizeDuelScores(scores),
+      ...minimumStreaks(playerId, lastDay)
+    };
+  }
+  function commanderHistory(id) {
+    const result = commanderResults(id);
+    let dayRecord = null, weekRecord = null;
+    const calendar = weeks.map(week => {
+      const results = week.days.map(roster => roster?.get(result.id) ?? null);
+      // Partial weeks still contribute daily records, but never a full-week best.
+      if (results.every(Boolean)) {
+        const points = summarizeDuelScores(results).total;
+        if (!weekRecord || points > weekRecord.points) weekRecord = {date: week.week, points};
+      }
+      return {week: week.week, results};
+    });
+    for (const score of result.scores) {
+      if (!dayRecord || score.points > dayRecord.points) dayRecord = score;
+    }
+    const recent = calendar.slice(-8);
+    const observations = recent.flatMap(week => week.results).filter(Boolean);
+    const consistency = {
+      weeks: recent, days: observations.length,
+      hits: observations.length - summarizeDuelScores(observations).missed
+    };
+    return {...result, calendar, consistency, dayRecord, weekRecord};
+  }
+
+  function duelStandings(period) {
+    const all = period === 'all';
+    const selected = all ? rows : rows.filter(score => score.week === period);
+    const participants = new Set(selected.map(score => score.id));
+    const irl = new Set(all ? [] : (byWeek.get(period).irl ?? []).map(directory.canonicalId));
+    const frequencies = new Map();
+    const list = Array.from(participants, id => {
+      const {scores, total, missed, zeros, best, current} = commanderResults(id, period);
+      const latest = scores.at(-1).name;
+      const name = all ? directory.currentName(id) || latest : latest;
+      const day = all ? undefined : Object.fromEntries(scores.map(score => [score.day, score.points]));
+      const days = scores.length;
+      frequencies.set(days, (frequencies.get(days) ?? 0) + 1);
+      return {id, name, day, days, total, missed, zeros, best, current, irl: irl.has(id)};
+    });
+    // The most common number of appearances defines full participation.
+    // Use the higher day count when two counts occur equally often.
+    const [full] = [...frequencies.keys()].sort((a, b) => frequencies.get(b) - frequencies.get(a) || b - a);
+    list.sort((a, b) => b.total - a.total);
+    list.forEach((player, i) => {
+      player.duelStanding = i + 1;
+      player.partial = player.days < full;
+    });
+    const days = all ? daily : new Map([...daily].filter(([key]) => key.startsWith(period + '|')));
+    const sequences = [...new Set(selected.map(score => score.sequence))].sort((a, b) => a - b);
+    const first = selected.find(score => score.sequence === sequences[0]);
+    const last = selected.find(score => score.sequence === sequences.at(-1));
+    return {list, first, last, days, weeks: new Set(selected.map(score => score.week)).size};
+  }
+
+  const lastWeek = weeks.at(-1);
+  const throughDate = duelDate(lastWeek.week, lastWeek.days.findLastIndex(Boolean));
+  return {weeks, rows, ids, daily, capturedDays, duelStandings, commanderHistory, throughDate};
 }

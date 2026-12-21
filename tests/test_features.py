@@ -820,6 +820,31 @@ class Features(unittest.TestCase):
         self.assertEqual(self.page.locator(".name").all_text_contents(), ["Moon", "Nova"])
         self.assertEqual(self.page.locator(".count").all_text_contents(), ["1", "2"])
 
+    def test_duel_streak_cutoff_and_changed_minimum(self):
+        first, second = "2026-12-07", "2026-12-14"
+        self.page.route("**/data/players.json", lambda r: r.fulfill(json={
+            "players": {"P001": "Nova", "P002": "Moon"}}))
+        self.page.route("**/rankings/data/index.json", lambda r: r.fulfill(json={
+            "weeks": [{"week": first, "min": 10}, {"week": second, "min": 20}]}))
+        fixtures = {
+            first: [["Fri", 1, "Nova", 10, "P001"], ["Sat", 1, "Nova", 10, "P001"]],
+            second: [["Mon", 1, "Nova", 15, "P001"], ["Wed", 1, "Nova", 21, "P001"],
+                     ["Thu", 1, "Moon", 24, "P002"], ["Fri", 1, "Nova", 20, "P001"]]}
+        def serve_week(route):
+            week = Path(route.request.url).stem
+            route.fulfill(json={"week": week, "rows": fixtures[week]})
+        self.page.route("**/weeks/*.json", serve_week)
+        self.open(h(first))
+        self.assertEqual(self.table()[0][2:], ["20", "0", "0", "2", "2"])
+        self.go(h(second))
+        self.assertEqual(self.table()[0][2:], ["56", "0", "1", "1", "2"])
+        self.go("#all-time")
+        self.assertEqual(self.table()[0][2:], ["76", "0", "1", "1", "2"])
+        self.page.goto(self.base + "commander/?id=P001")
+        self.page.wait_for_selector("#dayRecord")
+        self.assertEqual([self.page.inner_text("#" + k) for k in ("missed", "current", "best")], ["1", "1", "2"])
+        self.assertIsNone(self.page.locator("#weekRecord").get_attribute("data-score"))
+
     def test_F35_no_script_errors(self):
         for v in VIEWS:
             for suffix in ["", "/by-day", "/ko", "/by-day/ko"]:

@@ -1,7 +1,8 @@
+import {allianceDuelHistory,duelDays as days,duelDate as dayDate} from '../../shared/alliance-duel.js';
 import {readTrainMail,allianceTrainHistory} from '../../shared/alliance-trains.js';
 import {commanderDirectory} from '../../shared/commanders.js';
 const $=selector=>document.querySelector(selector);
-const days=['Mon','Tue','Wed','Thu','Fri','Sat'];
+
 const duelEvents=['Drone Day','Building Day','Research Day','Hero Day','Total Mobilization','Buster Day'];
 const koreanEvents=['레이더 훈련','기지 건설','테크 연구','영웅 육성','전면 준비','적군 토벌'];
 let korean=location.hash==='#ko';
@@ -9,7 +10,7 @@ const t=(en,ko)=>korean?ko:en;
 const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const points=n=>n.toLocaleString('en-US');
 const compact=n=>n>=1e6?(n/1e6).toFixed(1)+'M':points(n);
-const dayDate=(week,index)=>new Date(Date.parse(week)+index*86400000).toISOString().slice(0,10);
+
 const stamp=(date,year=false)=>new Date(date).toLocaleDateString(t('en-US','ko-KR'),{
  timeZone:'UTC',month:t('short','numeric'),day:'numeric',year:year?'numeric':undefined
 });
@@ -27,19 +28,19 @@ async function read(url){
  return url.endsWith('.csv')?response.text():response.json();
 }
 
-function commanderResults(id,weeks){
- let current=0,best=0,missed=0,zeros=0,dayRecord=null,weekRecord=null;
+function commanderResults(id,duel){
+ const {weeks}=duel;
+ const {current,best}=duel.minimumStreaks(id);
+ let missed=0,zeros=0,dayRecord=null,weekRecord=null;
  const scores=[],calendar=[];
  for(const week of weeks){
   const results=week.days.map(day=>{
    if(!day)return null; // No capture. Streaks resume on the next recorded day.
    const score=day.get(id);
-   if(!score){current=0;return null}
+   if(!score)return null;
    scores.push(score);
-   if(score.points>=week.min)current++;
-   else{current=0;missed++}
+   if(score.status!=='hit')missed++;
    if(!score.points)zeros++;
-   best=Math.max(current,best);
    if(!dayRecord||score.points>dayRecord.points)dayRecord=score;
    return score;
   });
@@ -101,8 +102,9 @@ function showDetails(selector,title,count,headers,rows){
 }
 
 function render(id,data){
- const {currentName,weeks,trains}=data;
- const profile=commanderResults(id,weeks);
+ const {currentName,duel,trains}=data;
+ const {weeks}=duel;
+ const profile=commanderResults(id,duel);
  const {scores,dayRecord,weekRecord,current,best,missed,zeros}=profile;
  const trips=trains?.tripsForCommander(id);
  const names=new Set([...scores.map(s=>s.name),...(trips||[]).map(r=>r.name)]);
@@ -152,17 +154,8 @@ async function start(){
  const commanders=commanderDirectory(directory);
  const {canonicalId:canonical,currentName}=commanders;
  const files=await Promise.all(weeks.map(w=>read('../data/weeks/'+w.week+'.json')));
- const ids=new Set();
- weeks.forEach((week,w)=>{
-  week.days=Array(6).fill(null);
-  for(const [day,rank,name,points,pid] of files[w].rows){
-   const index=days.indexOf(day),id=canonical(pid);
-   ids.add(id);
-   const roster=week.days[index]??=new Map();
-   roster.set(id,{name,index,rank,points,min:week.min,date:dayDate(week.week,index),
-    status:points===0?'zero':points<week.min?'miss':'hit'});
-  }
- });
+ const duel=allianceDuelHistory(weeks,files,commanders);
+ const ids=duel.ids;
  const trains=trainRows ? allianceTrainHistory(trainRows,commanders) : null;
  const picker=$('select');
  for(const id of [...ids].sort((a,b)=>currentName(a).localeCompare(currentName(b))))picker.add(new Option(currentName(id),id));
@@ -173,7 +166,7 @@ async function start(){
   url.hash=korean?'ko':'';
   history.replaceState(null,'',url);
   $('#error').textContent='';
-  render(picker.value,{currentName,weeks,trains});
+  render(picker.value,{currentName,duel,trains});
  }
  picker.onchange=update;
  $('#lang').onclick=()=>{if(picker.value){korean=!korean;update()}};

@@ -19,6 +19,7 @@ import verify  # noqa: E402
 
 final_weeks = verify.check_rankings()
 verify.check_alliance_trains(None, verify.check_screenshots())
+verify.check_strength_ranking_kills()
 if verify.errors:
     print("Data has problems, nothing locked. Run python3 tools/verify.py to see them.")
     sys.exit(1)

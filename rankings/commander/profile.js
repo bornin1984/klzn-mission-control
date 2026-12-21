@@ -1,3 +1,4 @@
+import {readTrainMail,allianceTrainHistory} from '../../shared/alliance-trains.js';
 import {commanderDirectory} from '../../shared/commanders.js';
 const $=selector=>document.querySelector(selector);
 const days=['Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -20,25 +21,6 @@ const artwork={
  trains:'M5 16V5q0-3 7-3t7 3v11q0 2-2 2H7q-2 0-2-2M5 11h14M8 18l-4 4m12-4 4 4M9 14v1m6-1v1'
 };
 const icon=key=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+artwork[key]+'"/></svg>';
-// CSV fields can contain quoted commas, line breaks and doubled quotes.
-function readTrainMail(csv){
- const rows=[], field=/("(?:[^"]|"")*"|[^",\r\n]*)(,|\r?\n|$)/y;
- let row=[];
- while(field.lastIndex<csv.length){
-  const match=field.exec(csv);
-  if(!match)throw Error('Invalid train record');
-  const [,value,separator]=match;
-  row.push(value.startsWith('"')?value.slice(1,-1).replaceAll('""','"'):value);
-  if(separator!==','){
-   if(row.length!==4)throw Error('Invalid train columns');
-   rows.push(row);
-   row=[];
-  }
- }
- if(rows.shift()?.join(',')!=='Arrival,Conductor,Player ID,Note'||!rows.length)throw Error('Missing train records');
- return rows;
-}
-
 async function read(url){
  const response=await fetch(url);
  if(!response.ok)throw Error(url);
@@ -122,7 +104,7 @@ function render(id,data){
  const {currentName,weeks,trains}=data;
  const profile=commanderResults(id,weeks);
  const {scores,dayRecord,weekRecord,current,best,missed,zeros}=profile;
- const trips=trains?.filter(r=>r.id===id);
+ const trips=trains?.tripsForCommander(id);
  const names=new Set([...scores.map(s=>s.name),...(trips||[]).map(r=>r.name)]);
  names.delete(currentName(id));
  document.documentElement.lang=t('en','ko');
@@ -152,7 +134,7 @@ function render(id,data){
   byDate.map(s=>[stamp(s.date,true),eventName(s.index),'#'+s.rank,'<i class="'+s.status+'"></i>'+points(s.points)]));
  showDetails('#trains',t('Alliance Train','연맹 열차'),trips?t(trips.length+(trips.length===1?' trip':' trips'),trips.length+'회'):t('Unavailable','불러오기 실패'),
   [t('Arrival (ET)','도착일 (미국 동부)'),t('Conductor','차장')],
-  (trips||[]).map(r=>[stamp(r.date,true),escapeText(r.name)]));
+  (trips||[]).map(r=>[stamp(r.date.slice(0,10),true),escapeText(r.name)]));
  $('footer').textContent=t('VS through '+stamp(scoresEnd(weeks),true)+'. Zero days count as missed minimums. Weekly records require six scored days.',
   stamp(scoresEnd(weeks),true)+' 기준. 0점도 미달에 포함됩니다. 주간 최고 기록은 6일 모두 기록된 주만 반영합니다.');
 }
@@ -167,7 +149,8 @@ async function start(){
   read('../data/index.json'),read('../../data/players.json'),
   read('../../trains/data/alliance-trains.csv').then(readTrainMail).catch(()=>null)
  ]);
- const {canonicalId:canonical,currentName}=commanderDirectory(directory);
+ const commanders=commanderDirectory(directory);
+ const {canonicalId:canonical,currentName}=commanders;
  const files=await Promise.all(weeks.map(w=>read('../data/weeks/'+w.week+'.json')));
  const ids=new Set();
  weeks.forEach((week,w)=>{
@@ -180,8 +163,7 @@ async function start(){
     status:points===0?'zero':points<week.min?'miss':'hit'});
   }
  });
- const trains=trainRows?.map(([date,name,pid])=>({date:date.slice(0,10),name,id:canonical(pid)})).reverse();
-
+ const trains=trainRows ? allianceTrainHistory(trainRows,commanders) : null;
  const picker=$('select');
  for(const id of [...ids].sort((a,b)=>currentName(a).localeCompare(currentName(b))))picker.add(new Option(currentName(id),id));
  const url=new URL(location.href);

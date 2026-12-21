@@ -24,9 +24,9 @@ Only add a home page or new tools when Sean asks.
 
 ## Commander notes
 
-[Commander notes](docs/commander-notes.json) hold free-form context on GitHub only. Keep this file out of the Pages build and all website views. Notes have no effect on identity matching, scores, streaks or other calculations.
+[Commander notes](docs/player-notes.csv) hold free-form context on GitHub only. Keep this file out of the Pages build and all website views. Notes have no effect on identity matching, scores, streaks or other calculations.
 
-When Sean requests a note, append one object to `notes` with `commanderIds` (an array of confirmed canonical player IDs), `eventDate` (YYYY-MM-DD or `null` if unknown) and `text` (the note). Store a shared note once with all relevant IDs. Ask Sean if the identity is uncertain.
+When Sean requests a note, append one CSV row to this file with the confirmed canonical player ID and a free-form note. Include a date in the note if known. Mention related IDs in the same text to avoid duplicating the note. Ask Sean if the identity is uncertain. The repository is public, so never include private information.
 
 ## Multi-agent Git workflow
 
@@ -82,7 +82,7 @@ Outside that module, keep the event visible at the call site, for example `allia
 | `data/players.json` | Shared player list for every tool: `{"merged":{}, "players":{"P001":"Current name"}}` |
 | `shared/commanders.js` | Canonical ID and current name lookup for all pages. Use `commanderDirectory` when joining records and `getCommanderProfile(id, {directory, duel, trains})` to assemble a profile on demand |
 | `shared/alliance-duel.js` | Daily scores keyed by canonical ID, day summaries, standings, minimum streaks and personal records. Use `duelStandings` for a period and `commanderHistory` for one player. Only six scored days qualify for a weekly record. Missing captures are skipped. A commander absent on a recorded day breaks their streak. |
-| `data/player-notes.csv` | Sean's notes about a commander: `Player ID,Note` (for example, an account that changed hands). Add a note only when Sean asks |
+| `docs/player-notes.csv` | Sean's notes about a commander: `Player ID,Note` (for example, an account that changed hands). Add a note only when Sean asks |
 | `rankings/` | Alliance Rankings tool (Daily Rank points). See `rankings/AGENTS.md` |
 | `rankings/commander/` | Unlisted commander profiles, calculated from existing records |
 | `kills/` | Weekly kill count from Alliance > Strength Ranking > Kills. No page yet. See `kills/AGENTS.md` |

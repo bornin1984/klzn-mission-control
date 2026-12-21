@@ -1,5 +1,23 @@
 # KLZN repo: instructions for any agent or person editing it
 
+## How Mission Control works
+
+Sean (`bornin1984`) maintains this public repository for [KLZN] Killzone in **Last War: Survival Game**. The repository is the source of truth for the code and records. The [live site](https://bornin1984.github.io/klzn-mission-control/rankings/) is a static GitHub Pages site. The browser reads the published files and calculates results when a page opens.
+
+- **Commander identity.** The permanent player ID in [the player directory](data/players.json) connects records across tools. Resolve retired IDs through `merged`. Names can change. Keep the name shown in each original capture and use the canonical ID to combine history.
+- **Alliance Duel.** Daily Rank captures in `rankings/captures/` supply the scores. The rankings page reads `rankings/data/weeks/` and the weekly minimums and IRL exceptions in `rankings/data/index.json`. It calculates standings, streaks and roster changes.
+- **Alliance Train.** The 🚂 in the rankings footer opens train history. The page groups [mail records](trains/data/alliance-trains.csv) by conductor ID to calculate totals and latest arrivals.
+- **Commander profiles.** The standalone page at `rankings/commander/?id=<player ID>` combines scores and trains for one commander. It has no inbound site link. Keep derived numbers out of permanent storage.
+- **Publication.** After a merge to `main`, [the workflow](.github/workflows/publish.yml) runs checks and copies selected files into `_site/`. A failed check leaves the last successful site live. Files excluded from Pages are still public on GitHub. Keep private material out of this repository.
+
+Only add a home page or new tools when Sean asks.
+
+## Commander notes
+
+[Commander notes](docs/commander-notes.json) hold free-form context on GitHub only. Keep this file out of the Pages build and all website views. Notes have no effect on identity matching, scores, streaks or other calculations.
+
+When Sean requests a note, append one object to `notes` with `commanderIds` (an array of confirmed canonical player IDs), `eventDate` (YYYY-MM-DD or `null` if unknown) and `text` (the note). Store a shared note once with all relevant IDs. Ask Sean if the identity is uncertain.
+
 ## Multi-agent Git workflow
 
 Read and follow [Git workflow](docs/git-workflow.md) before making changes. Assume concurrent agents. Use an isolated worktree and unique task branch from fresh remote main. Commit only your task. Never push to main or touch another agent's work. Integrate through sequential pull requests.
@@ -46,14 +64,6 @@ For example, inside a module dedicated to Alliance Duel (VS), these names distin
 
 Outside that module, keep the event visible at the call site, for example `allianceDuel.getCommanderDailyRankWithinAlliance()`. Preserve original capture headers and locked records.
 
-## What this is
-
-The Alliance Rankings tool and the Alliance Train list for the [KLZN] Killzone alliance in the game Last War. The owner is Sean (GitHub `bornin1984`). The repo is named for KLZN Mission Control, a future collection of alliance tools. That is a roadmap item: do not build a home page or other tools unless Sean asks.
-
-- This repo is the only master copy of every tool's code and data. Never edit a copy somewhere else and expect it to show up here.
-- The live page is published from this repo by GitHub Pages: https://bornin1984.github.io/klzn-mission-control/rankings/
-- Publishing is automatic. Every merge to `main` runs the applicable checks in `.github/workflows/publish.yml`. The site is published only if every check passes. If a check fails, the live site stays on the last good version.
-
 ## Layout
 
 | Path | What it is |
@@ -61,6 +71,7 @@ The Alliance Rankings tool and the Alliance Train list for the [KLZN] Killzone a
 | `index.html` | Sends visitors of the site root straight to `rankings/`. Not a page of its own |
 | `data/players.json` | Shared player list for every tool: `{"merged":{}, "players":{"P001":"Current name"}}` |
 | `rankings/` | Alliance Rankings tool (Daily Rank points). See `rankings/AGENTS.md` |
+| `rankings/commander/` | Unlisted commander profiles, calculated from existing records |
 | `trains/` | Alliance Train list (who conducted each train, and when). History page linked only through the rankings footer emoji. See `trains/AGENTS.md` |
 | `screenshots/klzn-rankings/<Monday>/` | The phone screenshots each capture was read from, one subfolder per week. Name: `<game day>_<day>_daily-rank_NN.jpg` (or `.png` when taken as PNG), for example `2026-12-16_wed_daily-rank_01.jpg`, numbered in the order taken. Locked. Not published on the site |
 | `screenshots/klzn-trains/<YYYY-MM>/` | The opened "train has departed" mail for each train, named by its arrival time, for example `2026-12-18_030358_train-departed.jpg`. Locked. Not published on the site |
@@ -72,9 +83,7 @@ The Alliance Rankings tool and the Alliance Train list for the [KLZN] Killzone a
 | `tests/test_features.py` | One test per feature in `rankings/FEATURES.md` |
 | `tests/snapshots/` | Saved text of every page view |
 | `skills/` | Copies of the Claude skills that run the weekly capture |
-| `docs/` | Proof records (for example the migration proof) |
-
-This repo and its site are public: everything here can be read by anyone. Only tools meant to be public go here. Right now that is `rankings/` and `trains/` (Sean approved the train list as public on 2026-12-18). A tool that must stay private (for example train history and schedule, if Sean wants it private) must not be added here; it needs its own private home. Ask Sean before adding any tool.
+| `docs/` | Git workflow, proof records and commander notes. Excluded from GitHub Pages |
 
 ## Rules that protect the data (never break these)
 

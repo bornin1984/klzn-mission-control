@@ -794,6 +794,12 @@ class Features(unittest.TestCase):
         self.assertEqual(self.page.inner_text("#zeros"), "1")
         self.assertEqual(self.page.inner_text("#missed"), "1")
 
+    def test_unavailable_train_history_is_not_zero_trips(self):
+        self.page.route("**/alliance-trains.csv", lambda r: r.abort())
+        self.page.goto(self.base + "commander/?id=P033")
+        self.page.wait_for_selector("#dayRecord")
+        self.assertIn("Unavailable", self.page.inner_text("#trains summary"))
+
     def test_commander_identity_across_views(self):
         week = "2026-12-14"
         self.page.route("**/data/players.json", lambda r: r.fulfill(json={

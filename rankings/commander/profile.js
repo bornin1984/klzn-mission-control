@@ -1,6 +1,6 @@
 import {allianceDuelHistory,duelDays as days,duelDate as dayDate} from '../../shared/alliance-duel.js';
 import {readTrainMail,allianceTrainHistory} from '../../shared/alliance-trains.js';
-import {commanderDirectory} from '../../shared/commanders.js';
+import {commanderDirectory,getCommanderProfile} from '../../shared/commanders.js';
 const $=selector=>document.querySelector(selector);
 
 const duelEvents=['Drone Day','Building Day','Research Day','Hero Day','Total Mobilization','Buster Day'];
@@ -28,37 +28,10 @@ async function read(url){
  return url.endsWith('.csv')?response.text():response.json();
 }
 
-function commanderResults(id,duel){
- const {weeks}=duel;
- const {current,best}=duel.minimumStreaks(id);
- let missed=0,zeros=0,dayRecord=null,weekRecord=null;
- const scores=[],calendar=[];
- for(const week of weeks){
-  const results=week.days.map(day=>{
-   if(!day)return null; // No capture. Streaks resume on the next recorded day.
-   const score=day.get(id);
-   if(!score)return null;
-   scores.push(score);
-   if(score.status!=='hit')missed++;
-   if(!score.points)zeros++;
-   if(!dayRecord||score.points>dayRecord.points)dayRecord=score;
-   return score;
-  });
-  if(results.every(Boolean)){
-   const total=results.reduce((sum,score)=>sum+score.points,0);
-   if(!weekRecord||total>weekRecord.points)weekRecord={date:week.week,points:total};
-  }
-  calendar.push({week:week.week,results});
- }
- return {scores,calendar,current,best,missed,zeros,dayRecord,weekRecord};
-}
-
 function showCalendar(profile){
- const recent=profile.calendar.slice(-8);
- const recorded=recent.flatMap(w=>w.results).filter(Boolean);
- const hits=recorded.filter(s=>s.status==='hit').length;
+ const {weeks:recent,days:observedDays,hits}=profile.consistency;
  $('#consistency').textContent=profile.calendar.length>8?t('Last 8 weeks','최근 8주'):t('Consistency','목표 달성');
- $('#rate').textContent=recorded.length?t(hits+' of '+recorded.length+' days met minimum',recorded.length+'일 중 '+hits+'일 달성'):'';
+ $('#rate').textContent=observedDays?t(hits+' of '+observedDays+' days met minimum',observedDays+'일 중 '+hits+'일 달성'):'';
  const labels={hit:t('Met','달성'),miss:t('Missed','미달'),zero:t('Zero','0점'),empty:t('No score recorded','기록 없음')};
  const grid=$('#calendar');
  grid.innerHTML='<small>'+t('Week','주')+'</small>'+t(days,['월','화','수','목','금','토']).map(d=>'<small>'+d+'</small>').join('');
@@ -101,17 +74,11 @@ function showDetails(selector,title,count,headers,rows){
   rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody>';
 }
 
-function render(id,data){
- const {currentName,duel,trains}=data;
- const {weeks}=duel;
- const profile=commanderResults(id,duel);
+function render({name,aliases:names,allianceDuel:profile,trips,throughDate}){
  const {scores,dayRecord,weekRecord,current,best,missed,zeros}=profile;
- const trips=trains?.tripsForCommander(id);
- const names=new Set([...scores.map(s=>s.name),...(trips||[]).map(r=>r.name)]);
- names.delete(currentName(id));
  document.documentElement.lang=t('en','ko');
- document.title=currentName(id)+' · KLZN';
- $('h1').textContent=currentName(id);
+ document.title=name+' · KLZN';
+ $('h1').textContent=name;
  $('#pick').textContent=t('Commander','지휘관');
  $('#lang').textContent=t('한국어','English');
  $('#title').textContent=t('Commander profile','지휘관 프로필');
@@ -137,13 +104,8 @@ function render(id,data){
  showDetails('#trains',t('Alliance Train','연맹 열차'),trips?t(trips.length+(trips.length===1?' trip':' trips'),trips.length+'회'):t('Unavailable','불러오기 실패'),
   [t('Arrival (ET)','도착일 (미국 동부)'),t('Conductor','차장')],
   (trips||[]).map(r=>[stamp(r.date.slice(0,10),true),escapeText(r.name)]));
- $('footer').textContent=t('VS through '+stamp(scoresEnd(weeks),true)+'. Zero days count as missed minimums. Weekly records require six scored days.',
-  stamp(scoresEnd(weeks),true)+' 기준. 0점도 미달에 포함됩니다. 주간 최고 기록은 6일 모두 기록된 주만 반영합니다.');
-}
-
-function scoresEnd(weeks){
- const last=weeks.at(-1);
- return dayDate(last.week,last.days.findLastIndex(Boolean));
+ $('footer').textContent=t('VS through '+stamp(throughDate,true)+'. Zero days count as missed minimums. Weekly records require six scored days.',
+  stamp(throughDate,true)+' 기준. 0점도 미달에 포함됩니다. 주간 최고 기록은 6일 모두 기록된 주만 반영합니다.');
 }
 
 async function start(){
@@ -166,7 +128,7 @@ async function start(){
   url.hash=korean?'ko':'';
   history.replaceState(null,'',url);
   $('#error').textContent='';
-  render(picker.value,{currentName,duel,trains});
+  render(getCommanderProfile(picker.value,{directory:commanders,duel,trains}));
  }
  picker.onchange=update;
  $('#lang').onclick=()=>{if(picker.value){korean=!korean;update()}};

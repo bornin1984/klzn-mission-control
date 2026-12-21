@@ -12,6 +12,16 @@ Sean (`bornin1984`) maintains this public repository for [KLZN] Killzone in **La
 
 Only add a home page or new tools when Sean asks.
 
+## Shared data architecture
+
+- Use canonical player IDs to join independent histories. Keep the observed names, scoring rules and dates with their original evidence. Never join by display name or guess an identity.
+- Keep one definition of each calculation in shared, presentation-independent functions. Reuse them across rankings, commander profiles and train history. Keep formatting, language, navigation and DOM updates in the pages. Keep independent test expectations separate from production code.
+- Derive results from verified inputs in memory. Avoid saving a second copy of profiles, totals or streaks. A page should only need the datasets it uses. An unavailable source is different from a real zero.
+- Before refactoring, run the ordinary checks and `python3 tests/compare_views.py save /tmp/klzn-before.json` on a clean baseline. Choose an unused path. The temporary file covers both languages, all ranking views, commander histories and expanded train records.
+- Move one calculation at a time. Run `python3 tests/compare_views.py check /tmp/klzn-before.json` after each move and run the full suite before shipping. If captures advanced, compare old and new code against identical verified inputs in isolated worktrees. Never overwrite the baseline to get a pass.
+- Stop on any difference. Trace it to evidence and the agreed rule. Correct a migration error and recheck. Bring an existing bug or ambiguous rule to Sean for a separate decision before proceeding. Never change source data to make results agree.
+- Keep each migration independently reversible. Roll back through a scoped revert PR, preserving later captures and unrelated work.
+
 ## Commander notes
 
 [Commander notes](docs/commander-notes.json) hold free-form context on GitHub only. Keep this file out of the Pages build and all website views. Notes have no effect on identity matching, scores, streaks or other calculations.

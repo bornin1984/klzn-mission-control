@@ -1,6 +1,6 @@
 ---
 name: "klzn-rankings"
-description: "Capture KLZN Killzone Daily Rank data from Last War (live game or screenshots via iPhone Mirroring) and publish it through the klzn-mission-control GitHub repo."
+description: "Capture KLZN Killzone Daily Rank data from Last War (live game or screenshots via iPhone Mirroring), the Alliance Train mail and the weekly kill count, and publish it through the klzn-mission-control GitHub repo."
 ---
 
 # KLZN rankings: capture and publish
@@ -81,6 +81,20 @@ Every capture also updates the Alliance Train list. Do it while the phone is sti
 2. Open each mail newer than the last train in `trains/data/alliance-trains.csv`, one at a time, and read the conductor and arrival time from the opened mail. Keep the header zoom of each as its screenshot.
 3. Match each conductor to a player ID; ask Sean about any name not seen before, together with the Daily Rank questions.
 
+## Step 5C: Weekly kill count
+
+The kill count is captured once per game week, after the week closes (Saturday 9 PM ET).
+
+When to run it: at the start of any KLZN request, check the current time (ET) and the newest file in `kills/captures/`. If no kill count has been captured since the most recent Saturday 9 PM ET, capture it now, in addition to whatever Sean asked for. Example: asked at 9:05 PM Saturday, or 2 PM Sunday, or Monday morning, and no capture exists since that Saturday's close: run it. Otherwise skip it. Never capture before Saturday 9 PM ET for that week.
+
+How to reach it on the phone (aim every tap at the center of the button):
+1. From the main city screen, press Alliance.
+2. Press the button that says Strength Ranking.
+3. Near the top, press the tab that says Kills.
+4. Read the list the same way as Daily Rank (Step 3A, steps 4 to 6): rank, commander exactly as shown, kill count. Keep every screenshot in order.
+
+Check it the same way as Step 4 (ranks 1..N, no gaps, no repeats, counts never go up as rank goes down, no commander twice). Match names to player IDs as in Step 5, and ask Sean about new names together with any other questions.
+
 ## Step 6: Write the data into the repo
 
 Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
@@ -89,6 +103,7 @@ Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 2. Add that day's rows to `rankings/data/weeks/<Monday>.json` with IDs, Mon..Sat order, one row per line. New week: create the file and add `{"week":"<Monday>","min":<minimum>}` to `rankings/data/index.json` (minimum carries over from the last week unless Sean set a new one).
 3. Set current names in `data/players.json`.
    Add any new trains to the end of `trains/data/alliance-trains.csv` (oldest first) and copy their screenshots to `screenshots/klzn-trains/<YYYY-MM>/<YYYY-MM-DD>_<HHMMSS>_train-departed.jpg`.
+   If a kill count was captured, write `kills/captures/<Monday>.csv` (`Rank,Commander,Kills`, UTF-8, exactly as read; Monday is the Week Of of the week that just closed) and copy its screenshots to `screenshots/klzn-kills/<Monday>/kills_NN.jpg`, numbered in the order taken. Follow `kills/AGENTS.md` if it exists.
 4. `python3 tools/lock.py`
 5. `python3 tools/verify.py --base origin/main` and `python3 -m unittest tests/test_verify.py` must pass.
 6. `python3 tests/test_pages.py --update`, then `git diff --stat tests/snapshots`: only the current week's and All time snapshots may change. If a finished week's snapshot changed, stop and tell Sean.
@@ -102,6 +117,7 @@ Keep it short:
 - Which days you captured, how many commanders each.
 - New players and renames as Sean confirmed them, and missing names.
 - New Alliance Trains: conductor and day for each, or that there were none.
+- Kill count: captured for the week of <Monday> (how many commanders), or not due yet.
 - That the page is updated, with the link https://bornin1984.github.io/klzn-mission-control/rankings/ , or that the publish failed and why.
 - Anything you could not read or had to skip.
 

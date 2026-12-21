@@ -731,6 +731,18 @@ class Features(unittest.TestCase):
         self.assertIn("연맹", self.page.inner_text("h1"))
         self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
 
+    def test_train_empty_final_note_without_newline(self):
+        self.page.route("**/alliance-trains.csv", lambda r: r.fulfill(body=(
+            "Arrival,Conductor,Player ID,Note\n"
+            "2026-12-14 10:00:00,Bongo,P033,\n"
+            "2026-12-15 11:00:00,Bongo,P033,")))
+        self.page.goto(self.base + "../trains/")
+        self.page.wait_for_selector("tbody tr")
+        self.assertEqual(self.page.locator(".count").all_text_contents(), ["2"])
+        self.page.goto(self.base + "commander/?id=P033")
+        self.page.wait_for_selector("#dayRecord")
+        self.assertEqual(self.page.locator("#trains tbody tr").count(), 2)
+
     def test_train_history_aliases_and_sort(self):
         self.page.route("**/data/players.json", lambda r: r.fulfill(
             json={"players": {"P001": "Nova"}, "merged": {"P002": "P001"}}))

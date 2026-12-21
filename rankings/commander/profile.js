@@ -1,4 +1,4 @@
-'use strict';
+import {commanderDirectory} from '../../shared/commanders.js';
 const $=selector=>document.querySelector(selector);
 const days=['Mon','Tue','Wed','Thu','Fri','Sat'];
 const duelEvents=['Drone Day','Building Day','Research Day','Hero Day','Total Mobilization','Buster Day'];
@@ -119,15 +119,15 @@ function showDetails(selector,title,count,headers,rows){
 }
 
 function render(id,data){
- const {players,weeks,trains}=data;
+ const {currentName,weeks,trains}=data;
  const profile=commanderResults(id,weeks);
  const {scores,dayRecord,weekRecord,current,best,missed,zeros}=profile;
  const trips=trains?.filter(r=>r.id===id);
  const names=new Set([...scores.map(s=>s.name),...(trips||[]).map(r=>r.name)]);
- names.delete(players[id]);
+ names.delete(currentName(id));
  document.documentElement.lang=t('en','ko');
- document.title=players[id]+' · KLZN';
- $('h1').textContent=players[id];
+ document.title=currentName(id)+' · KLZN';
+ $('h1').textContent=currentName(id);
  $('#pick').textContent=t('Commander','지휘관');
  $('#lang').textContent=t('한국어','English');
  $('#title').textContent=t('Commander profile','지휘관 프로필');
@@ -167,7 +167,7 @@ async function start(){
   read('../data/index.json'),read('../../data/players.json'),
   read('../../trains/data/alliance-trains.csv').then(readTrainMail).catch(()=>null)
  ]);
- const canonical=id=>directory.merged?.[id]||id;
+ const {canonicalId:canonical,currentName}=commanderDirectory(directory);
  const files=await Promise.all(weeks.map(w=>read('../data/weeks/'+w.week+'.json')));
  const ids=new Set();
  weeks.forEach((week,w)=>{
@@ -181,9 +181,9 @@ async function start(){
   }
  });
  const trains=trainRows?.map(([date,name,pid])=>({date:date.slice(0,10),name,id:canonical(pid)})).reverse();
- const {players}=directory;
+
  const picker=$('select');
- for(const id of [...ids].sort((a,b)=>players[a].localeCompare(players[b])))picker.add(new Option(players[id],id));
+ for(const id of [...ids].sort((a,b)=>currentName(a).localeCompare(currentName(b))))picker.add(new Option(currentName(id),id));
  const url=new URL(location.href);
  const id=canonical(url.searchParams.get('id')||'P033');
  function update(){
@@ -191,7 +191,7 @@ async function start(){
   url.hash=korean?'ko':'';
   history.replaceState(null,'',url);
   $('#error').textContent='';
-  render(picker.value,{players,weeks,trains});
+  render(picker.value,{currentName,weeks,trains});
  }
  picker.onchange=update;
  $('#lang').onclick=()=>{if(picker.value){korean=!korean;update()}};

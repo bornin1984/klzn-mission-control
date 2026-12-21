@@ -77,7 +77,9 @@ jobs:
         run: |
           mkdir _site
           cp index.html _site/
-          cp -r data rankings _site/
+          mkdir _site/data
+          cp data/players.json _site/data/
+          cp -r shared rankings _site/
           mkdir -p _site/trains/data
           cp trains/index.html _site/trains/
           cp trains/data/alliance-trains.csv _site/trains/data/

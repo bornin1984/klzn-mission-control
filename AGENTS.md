@@ -80,6 +80,7 @@ Outside that module, keep the event visible at the call site, for example `allia
 |---|---|
 | `index.html` | Sends visitors of the site root straight to `rankings/`. Not a page of its own |
 | `data/players.json` | Shared player list for every tool: `{"merged":{}, "players":{"P001":"Current name"}}` |
+| `shared/commanders.js` | Canonical ID and current name lookup for all pages. Use `commanderDirectory` when joining records |
 | `data/player-notes.csv` | Sean's notes about a commander: `Player ID,Note` (for example, an account that changed hands). Add a note only when Sean asks |
 | `rankings/` | Alliance Rankings tool (Daily Rank points). See `rankings/AGENTS.md` |
 | `rankings/commander/` | Unlisted commander profiles, calculated from existing records |

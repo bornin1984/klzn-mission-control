@@ -203,7 +203,8 @@ footer p{margin:0 0 6px}
  </div>
 </footer>
 
-<script>
+<script type="module">
+import {commanderDirectory} from '../shared/commanders.js';
 {
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat'];
 const THEMES={Mon:'Drone',Tue:'Building',Wed:'Research',Thu:'Hero',Fri:'Total Mob.',Sat:'Buster'};
@@ -238,8 +239,7 @@ const md=dt=>KO()?dt.toLocaleDateString('ko-KR',{month:'long',day:'numeric',time
 const mdn=dt=>dt.toLocaleDateString(LOC(),{month:KO()?'long':'short',day:'numeric',timeZone:'UTC'});
 const mdy=dt=>dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 
-let tab='totals',H=[],WEEKS=[],MINS=[],PL={},MERGED={},view='',sortK='total',dir=-1,q='',cur=null;
-const canon=id=>{let s=0;while(MERGED[id]&&s++<50)id=MERGED[id];return id};
+let tab='totals',H=[],WEEKS=[],MINS=[],directory,view='',sortK='total',dir=-1,q='',cur=null;
 const $=id=>document.getElementById(id);
 
 function minFor(w){let m=MINS[0]?MINS[0].min:0;for(const x of MINS)if(x.week<=w)m=x.min;return m}
@@ -289,7 +289,7 @@ function build(v){
  const lastDay=Math.max(...rows.map(r=>r.dn));
  const by=new Map();
  for(const r of rows){let p=by.get(r.id);if(!p){p={id:r.id,name:r.c,ndn:r.dn,total:0,days:0,zeros:0,missed:0,weeks:new Set()};by.set(r.id,p)}if(r.dn>=p.ndn){p.name=r.c;p.ndn=r.dn}if(v!=='all'){p.day=p.day||{};p.day[r.d]=r.p}p.total+=r.p;p.days++;p.weeks.add(r.w);if(r.p===0)p.zeros++;if(r.p<r.min)p.missed++}
- if(v==='all')for(const p of by.values())if(PL[p.id])p.name=PL[p.id];
+ if(v==='all')for(const p of by.values())p.name=directory.currentName(p.id)||p.name;
  const hits=new Map();
  for(const r of H){if(r.dn>lastDay||r.p<r.min)continue;if(!hits.has(r.id))hits.set(r.id,[]);hits.get(r.id).push(r.dn)}
  const list=[...by.values()];
@@ -303,7 +303,7 @@ function build(v){
  list.forEach((p,i)=>p.rank=i+1);
  const full=mode(list.map(p=>p.days));
  list.forEach(p=>p.part=p.days<full);
- const irl=new Set(v==='all'?[]:((MINS.find(x=>x.week===v)||{}).irl||[]).map(canon));
+ const irl=new Set(v==='all'?[]:((MINS.find(x=>x.week===v)||{}).irl||[]).map(directory.canonicalId));
  list.forEach(p=>p.irl=irl.has(p.id));
  const dset=[...new Set(rows.map(r=>r.dn))].sort((a,b)=>a-b);
  const first=rows.find(r=>r.dn===dset[0]),last=rows.find(r=>r.dn===dset[dset.length-1]);
@@ -460,11 +460,11 @@ window.addEventListener('hashchange',()=>{const l=LANG,v=fromHash();if(l!==LANG)
 $('lang').addEventListener('click',()=>{LANG=KO()?'en':'ko';applyStatic();fillPicker();show(view)});
 
 Promise.all([fetch('data/index.json').then(r=>r.json()),fetch('../data/players.json').then(r=>r.json()).catch(()=>({}))]).then(([ix,pl])=>{
- PL=pl.players||{};MERGED=pl.merged||{};
+ directory=commanderDirectory(pl);
  MINS=(ix.weeks||[]).slice().sort((a,b)=>a.week<b.week?-1:1);
  return Promise.all(MINS.map(x=>fetch('data/weeks/'+encodeURIComponent(x.week)+'.json').then(r=>r.json())));
 }).then(files=>{
- H=[];for(const f of files)for(const r of f.rows)H.push({w:f.week,d:r[0],rank:r[1],c:r[2],p:r[3],id:canon(r[4]||('name:'+r[2]))});
+ H=[];for(const f of files)for(const r of f.rows)H.push({w:f.week,d:r[0],rank:r[1],c:r[2],p:r[3],id:directory.canonicalId(r[4]||('name:'+r[2]))});
  // Consecutive recorded dates are adjacent, even across a missing capture.
  // A commander missing from an otherwise recorded day still breaks their streak.
  const recordedDates=[...new Set(H.map(r=>dayNum(r.w,r.d)))].sort((a,b)=>a-b);

@@ -99,8 +99,8 @@ main{padding-bottom:40px}
 <table id="conductorTable"><thead><tr></tr></thead><tbody></tbody></table>
 <p id="status" role="status">Loading…</p>
 </main>
-<script>
-'use strict';
+<script type="module">
+import {commanderDirectory} from '../shared/commanders.js';
 const $=id=>document.getElementById(id);
 let korean=location.hash==='#ko', sortKey='date', descending=true;
 const label=(en,ko)=>korean?ko:en;
@@ -134,14 +134,14 @@ function readTrainMail(csv){
  return rows;
 }
 
-function summarizeTrains(rows,{players,merged={}}){
+function summarizeTrains(rows,directory){
  const conductors=new Map();
  // The verified CSV is oldest first. Group newest first to keep the latest train at index zero.
  for(const [date,name,playerId] of [...rows].reverse()){
-  const id=merged[playerId]||playerId;
+  const id=directory.canonicalId(playerId);
   const key=id||'unmatched:'+name;
   if(!conductors.has(key))conductors.set(key,{
-   name:players[id]||name,trips:[],
+   name:directory.currentName(id)||name,trips:[],
    get count(){return this.trips.length},
    get date(){return this.trips[0].date}
   });
@@ -244,7 +244,7 @@ async function loadTrains(){
  try{
   const [mail,players]=await Promise.all([fetch('data/alliance-trains.csv'),fetch('../data/players.json')]);
   if(!mail.ok||!players.ok)throw Error('Train data unavailable');
-  trains=summarizeTrains(readTrainMail(await mail.text()),await players.json());
+  trains=summarizeTrains(readTrainMail(await mail.text()),commanderDirectory(await players.json()));
   render();
  }catch(error){
   $('status').textContent=label('Could not load train history. Please reload.','열차 기록을 불러오지 못했습니다. 새로고침해 주세요.');

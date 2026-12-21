@@ -794,6 +794,32 @@ class Features(unittest.TestCase):
         self.assertEqual(self.page.inner_text("#zeros"), "1")
         self.assertEqual(self.page.inner_text("#missed"), "1")
 
+    def test_commander_identity_across_views(self):
+        week = "2026-12-14"
+        self.page.route("**/data/players.json", lambda r: r.fulfill(json={
+            "players": {"P001": "Nova", "P003": "Sky"}, "merged": {"P002": "P001"}}))
+        self.page.route("**/rankings/data/index.json", lambda r: r.fulfill(json={
+            "weeks": [{"week": week, "min": 10}]}))
+        self.page.route("**/weeks/*.json", lambda r: r.fulfill(json={"week": week, "rows": [
+            ["Mon", 1, "Moon", 15, "P002"], ["Mon", 2, "Sky", 0, "P003"],
+            ["Tue", 1, "Nova", 20, "P001"], ["Tue", 2, "Sky", 11, "P003"]]}))
+        self.page.route("**/alliance-trains.csv", lambda r: r.fulfill(body=(
+            "Arrival,Conductor,Player ID,Note\n2026-12-14 10:00:00,Moon,P002,\n"
+            "2026-12-15 11:00:00,Nova,P001,\n2026-12-16 12:00:00,Moon,,Unknown ID")))
+        self.open("#all-time")
+        self.assertEqual(len(self.table()), 2)
+        self.assertEqual(self.table()[0][2:], ["35", "0", "0", "2", "2"])
+        self.page.goto(self.base + "commander/?id=P002")
+        self.page.wait_for_selector("#dayRecord")
+        self.assertEqual(self.page.inner_text("h1"), "Nova")
+        self.assertIn("Moon", self.page.inner_text("#alias"))
+        self.assertEqual(self.page.inner_text("#current"), "2")
+        self.assertEqual(self.page.locator("#trains tbody tr").count(), 2)
+        self.page.goto(self.base + "../trains/")
+        self.page.wait_for_selector("tbody tr")
+        self.assertEqual(self.page.locator(".name").all_text_contents(), ["Moon", "Nova"])
+        self.assertEqual(self.page.locator(".count").all_text_contents(), ["1", "2"])
+
     def test_F35_no_script_errors(self):
         for v in VIEWS:
             for suffix in ["", "/by-day", "/ko", "/by-day/ko"]:

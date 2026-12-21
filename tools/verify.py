@@ -363,13 +363,17 @@ def check_strength_ranking_kills():
             fail(f"screenshots/klzn-kills/{shots.name}/ has no capture in {STRENGTH_RANKING_KILLS_DIR}/")
 
 
-PLAYER_NOTES_FILE = "data/player-notes.csv"
+PLAYER_NOTES_FILE = "docs/player-notes.csv"
 
 
 def check_player_notes():
-    """data/player-notes.csv: Player ID,Note. Sean's notes about a commander (for example, an account that changed hands)."""
+    """docs/player-notes.csv: Player ID,Note. Sean's notes about a commander (for example, an account that changed hands)."""
+    for old_path in ("data/player-notes.csv", "docs/commander-notes.json"):
+        if (ROOT / old_path).exists():
+            fail(f"{old_path}: keep commander notes only in {PLAYER_NOTES_FILE}")
     path = ROOT / PLAYER_NOTES_FILE
-    if not path.exists():
+    if not path.is_file():
+        fail(f"{PLAYER_NOTES_FILE}: missing notes file")
         return
     players = (load_json(ROOT / "data" / "players.json") or {}).get("players", {})
     with path.open(encoding="utf-8", newline="") as f:

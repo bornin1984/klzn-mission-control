@@ -24,6 +24,8 @@ class CommanderIdentityTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.repo = Path(tmp.name)
         shutil.copytree(ROOT / "tools", self.repo / "tools")
+        (self.repo / "docs").mkdir()
+        (self.repo / "docs/player-notes.csv").write_text("Player ID,Note\n", encoding="utf-8")
         (self.repo / "data").mkdir()
         (self.repo / "rankings/data/weeks").mkdir(parents=True)
         self.players = {"players": {"P001": "Nova", "P002": "Moon"}, "merged": {"P003": "P001"}}
@@ -455,13 +457,13 @@ class StrengthRankingKillsTampering(unittest.TestCase):
 
 
 class PlayerNotesTampering(unittest.TestCase):
-    """data/player-notes.csv: Sean's notes about a commander, one row per note, keyed by player ID."""
+    """docs/player-notes.csv: Sean's notes about a commander, one row per note, keyed by player ID."""
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.repo = self.tmp / "repo"
         shutil.copytree(ROOT, self.repo, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__"))
-        self.path = self.repo / "data/player-notes.csv"
+        self.path = self.repo / "docs/player-notes.csv"
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -470,6 +472,18 @@ class PlayerNotesTampering(unittest.TestCase):
         r = run_verify(self.repo)
         self.assertNotEqual(r.returncode, 0, r.stdout)
         self.assertIn(contains, r.stdout)
+
+    def test_missing_notes_file_fails(self):
+        self.path.unlink()
+        self.expect_fail("docs/player-notes.csv: missing notes file")
+
+    def test_duplicate_notes_sources_fail(self):
+        for old_path in ("data/player-notes.csv", "docs/commander-notes.json"):
+            with self.subTest(path=old_path):
+                extra = self.repo / old_path
+                extra.touch()
+                self.expect_fail(f"{old_path}: keep commander notes only in docs/player-notes.csv")
+                extra.unlink()
 
     def test_valid_note_passes(self):
         self.path.write_text("Player ID,Note\nP001,Some note\n", encoding="utf-8")

@@ -184,6 +184,7 @@ def check_rankings():
 
 
 SHOT_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})_(mon|tue|wed|thu|fri|sat)_daily-rank_\d{2,}\.(?:jpg|png)$")
+STRENGTH_RANKING_KILLS_SHOT_RE = re.compile(r"^kills_\d{2,}\.(?:jpg|png)$")
 ALLIANCE_TRAIN_SHOT_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})_(\d{2})(\d{2})(\d{2})_train-departed\.jpg$")
 
 
@@ -191,6 +192,7 @@ def check_screenshots():
     """Check screenshot names and places. Returns the arrival times ("YYYY-MM-DD HH:MM:SS") that have a train screenshot.
 
     Daily Rank: screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg (or .png, kept in the format taken)
+    Strength Ranking Kills: screenshots/klzn-kills/<Monday>/kills_NN.jpg (or .png)
     Alliance Train mail: screenshots/klzn-trains/<YYYY-MM>/<YYYY-MM-DD>_<HHMMSS>_train-departed.jpg (the arrival time in the mail)
     """
     alliance_train_shot_times = set()
@@ -211,8 +213,12 @@ def check_screenshots():
             else:
                 alliance_train_shot_times.add(f"{m.group(1)}-{m.group(2)}-{m.group(3)} {m.group(4)}:{m.group(5)}:{m.group(6)}")
             continue
+        if len(parts) == 4 and parts[1] == "klzn-kills" and WEEK_RE.match(parts[2]):
+            if not STRENGTH_RANKING_KILLS_SHOT_RE.match(parts[3]):
+                fail(f"{rel}: name must look like kills_01.jpg")
+            continue
         if len(parts) != 4 or parts[1] != "klzn-rankings" or not WEEK_RE.match(parts[2]):
-            fail(f"{rel}: screenshots go in screenshots/klzn-rankings/<Monday>/ or screenshots/klzn-trains/<YYYY-MM>/")
+            fail(f"{rel}: screenshots go in screenshots/klzn-rankings/<Monday>/, screenshots/klzn-kills/<Monday>/ or screenshots/klzn-trains/<YYYY-MM>/")
             continue
         m = SHOT_RE.match(parts[3])
         if not m:
@@ -300,9 +306,91 @@ def check_alliance_trains(base_ref, alliance_train_shot_times):
             fail(f"{label}: past trains changed since {base_ref} (only new trains may be added at the end)")
 
 
+STRENGTH_RANKING_KILLS_DIR = "kills/captures"
+STRENGTH_RANKING_KILLS_HEADER = ["Rank", "Commander", "Kills"]
+
+
+def check_strength_ranking_kills():
+    """kills/captures/<Monday>.csv: Alliance > Strength Ranking > Kills, read once a week after the week closes.
+
+    <Monday> is the Week Of of the week that just closed. Rows are Rank,Commander,Kills exactly as the game showed them.
+    Each capture needs its screenshots in screenshots/klzn-kills/<Monday>/, and each screenshot folder needs a capture.
+    """
+    import datetime
+    folder = ROOT / STRENGTH_RANKING_KILLS_DIR
+    captured_weeks = set()
+    for path in sorted(folder.glob("*")) if folder.exists() else []:
+        rel = path.relative_to(ROOT)
+        week = path.stem
+        if path.suffix != ".csv" or not WEEK_RE.match(week):
+            fail(f"{rel}: name must be the Monday of the week, like 2026-12-14.csv")
+            continue
+        try:
+            is_monday = datetime.date.fromisoformat(week).weekday() == 0
+        except ValueError:
+            is_monday = False
+        if not is_monday:
+            fail(f"{rel}: name must be the Monday of the week, like 2026-12-14.csv")
+            continue
+        captured_weeks.add(week)
+        with path.open(encoding="utf-8", newline="") as f:
+            reader = csv.reader(f)
+            if next(reader, None) != STRENGTH_RANKING_KILLS_HEADER:
+                fail(f"{rel}: header must be Rank,Commander,Kills")
+                continue
+            rows = []
+            for i, r in enumerate(reader, start=2):
+                try:
+                    rows.append((int(r[0]), r[1], int(r[2])))
+                except (ValueError, IndexError):
+                    fail(f"{rel} line {i}: expected Rank,Commander,Kills with whole numbers")
+        if [r[0] for r in rows] != list(range(1, len(rows) + 1)):
+            fail(f"{rel}: ranks must run 1..N with no gaps or repeats")
+        for (rank_a, _, kills_a), (rank_b, _, kills_b) in zip(rows, rows[1:]):
+            if kills_b > kills_a:
+                fail(f"{rel}: kills go up from rank {rank_a} to rank {rank_b}")
+        seen = set()
+        for _, name, _ in rows:
+            if name in seen:
+                fail(f"{rel}: {name} appears twice")
+            seen.add(name)
+        shots = ROOT / "screenshots" / "klzn-kills" / week
+        if not (shots.exists() and any(p.is_file() for p in shots.iterdir())):
+            fail(f"{rel}: no screenshots in screenshots/klzn-kills/{week}/")
+    shots_base = ROOT / "screenshots" / "klzn-kills"
+    for shots in sorted(shots_base.iterdir()) if shots_base.exists() else []:
+        if shots.is_dir() and shots.name not in captured_weeks:
+            fail(f"screenshots/klzn-kills/{shots.name}/ has no capture in {STRENGTH_RANKING_KILLS_DIR}/")
+
+
+PLAYER_NOTES_FILE = "data/player-notes.csv"
+
+
+def check_player_notes():
+    """data/player-notes.csv: Player ID,Note. Sean's notes about a commander (for example, an account that changed hands)."""
+    path = ROOT / PLAYER_NOTES_FILE
+    if not path.exists():
+        return
+    players = (load_json(ROOT / "data" / "players.json") or {}).get("players", {})
+    with path.open(encoding="utf-8", newline="") as f:
+        reader = csv.reader(f)
+        if next(reader, None) != ["Player ID", "Note"]:
+            fail(f"{PLAYER_NOTES_FILE}: header must be Player ID,Note")
+            return
+        for i, r in enumerate(reader, start=2):
+            if len(r) != 2:
+                fail(f"{PLAYER_NOTES_FILE} line {i}: expected 2 columns")
+                continue
+            if r[0] not in players:
+                fail(f"{PLAYER_NOTES_FILE} line {i}: player ID {r[0]} is not in data/players.json")
+            if not r[1].strip():
+                fail(f"{PLAYER_NOTES_FILE} line {i}: note is blank")
+
+
 def must_lock(final_weeks):
-    """Files that must be locked: every raw capture, every screenshot, and the week file of every finished week."""
+    """Files that must be locked: every raw capture (Daily Rank and Kills), every screenshot, and the week file of every finished week."""
     out = {str(p.relative_to(ROOT)) for p in (ROOT / "rankings" / "captures").glob("*/*.csv")}
+    out |= {str(p.relative_to(ROOT)) for p in (ROOT / STRENGTH_RANKING_KILLS_DIR).glob("*.csv")}
     for ext in ("*.jpg", "*.png"):
         out |= {str(p.relative_to(ROOT)) for p in (ROOT / "screenshots").rglob(ext)}
     out |= {f"rankings/data/weeks/{w}.json" for w in final_weeks}
@@ -346,6 +434,8 @@ def main():
     final_weeks = check_rankings()
     alliance_train_shot_times = check_screenshots()
     check_alliance_trains(args.base, alliance_train_shot_times)
+    check_strength_ranking_kills()
+    check_player_notes()
     check_locks(final_weeks, args.base)
     if errors:
         print(f"FAILED: {len(errors)} problem(s)")

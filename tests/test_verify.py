@@ -357,5 +357,137 @@ class AllianceTrainTampering(unittest.TestCase):
         self.expect_fail("locked file was changed")
 
 
+class StrengthRankingKillsTampering(unittest.TestCase):
+    """kills/captures/<Monday>.csv: Alliance > Strength Ranking > Kills, captured once a week after Saturday 9 PM ET."""
+
+    MONDAY = "2099-01-05"
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.repo = self.tmp / "repo"
+        shutil.copytree(ROOT, self.repo, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__"))
+        self.capture = self.repo / "kills/captures" / f"{self.MONDAY}.csv"
+        self.capture.parent.mkdir(parents=True, exist_ok=True)
+        self.shots = self.repo / "screenshots/klzn-kills" / self.MONDAY
+        self.shots.mkdir(parents=True)
+        self.write("Rank,Commander,Kills\n1,Nova,300\n2,Moon,200\n3,Star,200\n")
+        self.add_shot("kills_01.jpg")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def lock(self, path):
+        lk = self.repo / "locks.json"
+        d = json.loads(lk.read_text())
+        d["files"][str(path.relative_to(self.repo))] = hashlib.sha256(path.read_bytes()).hexdigest()
+        lk.write_text(json.dumps(d))
+
+    def write(self, text):
+        self.capture.write_text(text, encoding="utf-8")
+
+    def add_shot(self, name):
+        shot = self.shots / name
+        shot.write_bytes(b"jpg")
+        return shot
+
+    def lock_all(self):
+        self.lock(self.capture)
+        for shot in self.shots.iterdir():
+            self.lock(shot)
+
+    def expect_fail(self, contains):
+        r = run_verify(self.repo)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn(contains, r.stdout)
+
+    def test_locked_capture_passes(self):
+        self.lock_all()
+        r = run_verify(self.repo)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_unlocked_capture_fails(self):
+        self.lock(self.shots / "kills_01.jpg")
+        self.expect_fail(f"not locked yet: kills/captures/{self.MONDAY}.csv")
+
+    def test_changed_capture_fails(self):
+        self.lock_all()
+        self.write("Rank,Commander,Kills\n1,Nova,999\n2,Moon,200\n3,Star,200\n")
+        self.expect_fail("locked file was changed")
+
+    def test_bad_header(self):
+        self.write("Rank,Commander,Points\n1,Nova,300\n")
+        self.lock_all()
+        self.expect_fail("header must be Rank,Commander,Kills")
+
+    def test_rank_gap(self):
+        self.write("Rank,Commander,Kills\n1,Nova,300\n3,Moon,200\n")
+        self.lock_all()
+        self.expect_fail("ranks must run 1..N")
+
+    def test_kills_go_up_as_rank_goes_down(self):
+        self.write("Rank,Commander,Kills\n1,Nova,300\n2,Moon,400\n")
+        self.lock_all()
+        self.expect_fail("kills go up from rank 1 to rank 2")
+
+    def test_commander_twice(self):
+        self.write("Rank,Commander,Kills\n1,Nova,300\n2,Nova,200\n")
+        self.lock_all()
+        self.expect_fail("Nova appears twice")
+
+    def test_week_must_be_a_monday(self):
+        self.capture.rename(self.capture.with_name("2099-01-06.csv"))
+        self.expect_fail("kills/captures/2099-01-06.csv: name must be the Monday")
+
+    def test_capture_without_screenshots(self):
+        (self.shots / "kills_01.jpg").unlink()
+        self.lock(self.capture)
+        self.expect_fail("no screenshots in screenshots/klzn-kills/2099-01-05/")
+
+    def test_screenshots_without_capture(self):
+        self.capture.unlink()
+        self.lock(self.shots / "kills_01.jpg")
+        self.expect_fail(f"screenshots/klzn-kills/{self.MONDAY}/ has no capture")
+
+    def test_badly_named_screenshot(self):
+        self.add_shot("kill-1.jpg")
+        self.lock_all()
+        self.expect_fail("name must look like kills_01.jpg")
+
+
+class PlayerNotesTampering(unittest.TestCase):
+    """data/player-notes.csv: Sean's notes about a commander, one row per note, keyed by player ID."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.repo = self.tmp / "repo"
+        shutil.copytree(ROOT, self.repo, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__"))
+        self.path = self.repo / "data/player-notes.csv"
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def expect_fail(self, contains):
+        r = run_verify(self.repo)
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn(contains, r.stdout)
+
+    def test_valid_note_passes(self):
+        self.path.write_text("Player ID,Note\nP001,Some note\n", encoding="utf-8")
+        r = run_verify(self.repo)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_bad_header(self):
+        self.path.write_text("ID,Note\nP001,Some note\n", encoding="utf-8")
+        self.expect_fail("player-notes.csv: header must be Player ID,Note")
+
+    def test_unknown_player_id(self):
+        self.path.write_text("Player ID,Note\nP999,Some note\n", encoding="utf-8")
+        self.expect_fail("player-notes.csv line 2: player ID P999 is not in data/players.json")
+
+    def test_blank_note(self):
+        self.path.write_text("Player ID,Note\nP001,\n", encoding="utf-8")
+        self.expect_fail("player-notes.csv line 2: note is blank")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -322,6 +322,7 @@ function show(v){
  const gaps=all?WEEKS.some(hasCaptureGap):hasCaptureGap(v);
  $('title').textContent=all?tx('KLZN all-time summary','KLZN 전체 기간 요약'):tx('KLZN summary, week of ','KLZN 주간 요약, ')+md(dateOf(v,'Mon'));
  {const dt=cur.days;
+  const showDayComparisons=dt.size>=3;
   const ds=[...dt.entries()].sort((a,b)=>b[1].hit-a[1].hit||b[1].total-a[1].total);
   const hl=o=>KO()?o.n+'명 중 '+o.hit+'명 최소 기준 달성':o.hit+' of '+o.n+' hit the minimum';
   const summaryDayLabel=key=>{
@@ -338,7 +339,8 @@ function show(v){
    pl(mc,'commander')+' missed minimums '+pl(md2,'time'),
    pl(zd,'zero day')+', from '+pl(zc,'commander')];
   items.push(
-   ...(()=>{const nd=dt.size,ev=L.filter(p=>p.days===nd&&p.missed===nd&&!p.irl).sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'})).map(p=>esc(p.name));if(!ev.length)return [];if(KO())return [ev.join(', ')+(gaps?': 기록된 모든 날 최소 기준 미달':': 매일 최소 기준 미달')];const j=ev.length===1?ev[0]:ev.slice(0,-1).join(', ')+' and '+ev[ev.length-1];return [j+(gaps?' missed minimums every recorded day':' missed minimums every day')]})(),
+   ...(()=>{if(!showDayComparisons)return [];
+    const ev=L.filter(p=>p.days===nd0&&p.missed===nd0&&!p.irl).sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'})).map(p=>esc(p.name));if(!ev.length)return [];if(KO())return [ev.join(', ')+(gaps?': 기록된 모든 날 최소 기준 미달':': 매일 최소 기준 미달')];const j=ev.length===1?ev[0]:ev.slice(0,-1).join(', ')+' and '+ev[ev.length-1];return [j+(gaps?' missed minimums every recorded day':' missed minimums every day')]})(),
    ...(()=>{if(all)return [];
     const changes=allianceRosterChangesForWeek(v);
     const came=changes.joined.map(esc),gone=changes.left.map(esc);
@@ -348,11 +350,11 @@ function show(v){
     return out})(),
    ...(()=>{const ir=L.filter(p=>p.irl).map(p=>p.name).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(esc);if(!ir.length)return [];
     return [KO()?'개인 사정(IRL)으로 불참: '+ir.join(', '):(ir.length===1?ir[0]:ir.slice(0,-1).join(', ')+' and '+ir[ir.length-1])+(ir.length===1?' was':' were')+' off for IRL']})(),
-   ...(()=>{const hi=ds[0][1].hit,lo=ds[ds.length-1][1].hit,ord=k=>{const [w,d]=k.split('|');return dayNum(w,d)};
+   ...(()=>{if(!showDayComparisons)return [];
+    const hi=ds[0][1].hit,lo=ds[ds.length-1][1].hit,ord=k=>{const [w,d]=k.split('|');return dayNum(w,d)};
     const pick=h=>ds.filter(x=>x[1].hit===h).sort((a,b)=>ord(a[0])-ord(b[0]));
     const names=g=>{const n=g.map(x=>summaryDayLabel(x[0]));return KO()?n.join(', '):n.length===1?n[0]:n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
     const B=pick(hi),W=pick(lo);
-    if(ds.length===1)return [tx('Best day: ','최고의 날: ')+names(B)+', '+hl(B[0][1])];
     if(hi===lo)return [KO()?names(B)+' 동률: 각각 '+hl(B[0][1]):names(B)+' tied, '+hl(B[0][1])+' each day'];
     return [(B.length>1?tx('Best days: ','최고의 날: '):tx('Best day: ','최고의 날: '))+names(B)+', '+hl(B[0][1])+(B.length>1?tx(' each',' (각각)'):''),
      (W.length>1?tx('Worst days: ','최악의 날: '):tx('Worst day: ','최악의 날: '))+names(W)+', '+hl(W[0][1])+(W.length>1?tx(' each',' (각각)'):'')]})());

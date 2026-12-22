@@ -351,7 +351,7 @@ class Features(unittest.TestCase):
             ev = {p["name"] for p in D.players(v) if p["days"] == nd and p["missed"] == nd and not p["irl"]}
             suffix = " missed minimums every recorded day" if D.has_gap(v) else " missed minimums every day"
             line = next((x for x in self.sum_lines() if x.endswith(suffix)), None)
-            if not ev:
+            if nd <= 2 or not ev:
                 self.assertIsNone(line, v)
                 continue
             got = set(re.split(r", | and ", line[: -len(suffix)]))
@@ -406,10 +406,8 @@ class Features(unittest.TestCase):
             best = [x for x in lines if x.startswith("Best day")]
             worst = [x for x in lines if x.startswith("Worst day")]
             tied = [x for x in lines if " tied, " in x]
-            if len(st) == 1:
-                self.assertEqual(len(best), 1)
-                self.assertEqual(worst, [])
-                self.assertIn(names(hi)[0], best[0])
+            if len(st) <= 2:
+                self.assertEqual(best + worst + tied, [], v)
             elif hi == lo:
                 self.assertEqual(len(tied), 1, v)
                 for n in names(hi):
@@ -423,6 +421,26 @@ class Features(unittest.TestCase):
                     self.assertIn(n, worst[0])
                 self.assertIn(f"{hi} of ", best[0])
                 self.assertIn(f"{lo} of ", worst[0])
+
+    def test_summary_after_three_recorded_days(self):
+        week = "2026-12-21"
+        self.page.route("**/rankings/data/index.json", lambda r: r.fulfill(json={
+            "weeks": [{"week": week, "min": 10}]}))
+        rows = []
+        self.page.route("**/weeks/*.json", lambda r: r.fulfill(json={"week": week, "rows": rows}))
+        for count, day in enumerate(("Mon", "Tue", "Wed"), 1):
+            rows.extend([[day, 1, "Nova", 15 if count == 3 else 9, "P001"],
+                         [day, 2, "Sky", 0, "P002"]])
+            self.open()
+            for language in ("en", "ko"):
+                if language == "ko":
+                    self.page.click("#lang")
+                lines = self.sum_lines()
+                self.assertEqual(len(lines), 3 if count <= 2 else 6, (count, language, lines))
+                if count == 3:
+                    self.assertIn("Sky", lines[3])
+                    self.assertIn("Best day" if language == "en" else "최고의 날", lines[4])
+                    self.assertIn("Worst days" if language == "en" else "최악의 날", lines[5])
 
     def test_F16_summary_order(self):
         order = ["lead", "missed minimums ", "zero day", "every day", "joined", "left the", "off for IRL", "Best day", "Worst day"]

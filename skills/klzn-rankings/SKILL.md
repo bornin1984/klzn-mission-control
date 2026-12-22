@@ -69,7 +69,7 @@ For each day:
 
 1. Build the name-to-ID list from `rankings/data/weeks/*.json` and `data/players.json`. A name used before takes that ID.
 2. List new names (never seen) and missing names (ranked earlier this week or on the last captured day, but not today).
-3. If there are new names, stop before writing anything. For each, look for a likely match among the missing players (similar name, same avatar, similar points). Send Sean one short message: each new name with your best match and why, or "looks new". Wait for his answer.
+3. If there are new names or missing names, stop before writing anything. For each new name, look for a likely match among the missing players (similar name, same avatar, similar points). Send Sean one short message: each new name with your best match and why, or "looks new"; and each missing name with what you think happened (renamed, left the alliance, or off for IRL). Wait for his answer, even when there are no new names.
 4. A confirmed rename takes the old ID. A new player gets the highest P number plus 1, three digits.
 5. If Sean says someone is off for IRL this week, record their ID in that week's `irl` list in `rankings/data/index.json`.
 6. If Sean later says an already published new player was really a rename, follow "Late rename" in `rankings/AGENTS.md` (add to `merged`; never edit a week file).

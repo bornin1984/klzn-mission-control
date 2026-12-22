@@ -1,5 +1,11 @@
 # KLZN repo: instructions for any agent or person editing it
 
+## Commander kills reminder — January 12, 2027
+
+On the first KLZN session on or after January 12, 2027 (Eastern time), remind Sean to review the weekly Strength Ranking kills captures and ask whether to enable kills on the commander page. Wait for his approval. After reminding him, mark this reminder delivered so it does not repeat.
+
+In [the compact commander mockup](rankings/commander/compact.html), set `data-show-commander-kills` on `main` to `true` to restore the total, weekly column and missing-reading note. The mockup is a dated snapshot. Keep collecting and verifying weekly captures regardless of this display flag.
+
 ## How Mission Control works
 
 Sean (`bornin1984`) maintains this public repository for [KLZN] Killzone in **Last War: Survival Game**. The repository is the source of truth for the code and records. The [live site](https://bornin1984.github.io/klzn-mission-control/rankings/) is a static GitHub Pages site. The browser reads the published files and calculates results when a page opens.

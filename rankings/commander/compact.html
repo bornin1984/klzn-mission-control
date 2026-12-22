@@ -6,7 +6,7 @@ body{margin:0;background:#eee9d8;color:#222b18;font:15px/1.35 Arial,sans-serif;f
 main{max-width:620px;margin:auto;background:#faf8ef;min-height:100vh}
 header{background:#414f2b;color:#faf8ef;padding:18px 5% 20px}
 section{padding:0 5% 18px}
-small,span{display:block;font-size:12px;opacity:.84}
+small,summary span,.headings span{display:block;font-size:12px;opacity:.84}
 h1,h2,b{font-family:'DejaVu Sans',Arial,sans-serif;letter-spacing:-.04em;margin:0;line-height:1.15}
 h1{font-size:28px}
 h2{font-size:18px;margin:19px 0 8px}
@@ -43,20 +43,26 @@ article{padding:4px 0 16px;border-bottom:1px solid #cdcbbd}
 article b{margin:4px 0;font-size:21px}
 footer{text-align:center;color:#60654f;font-size:11px;padding:12px}
 
-</style><main><header><h1>BongoMan69</h1><div class="grid top"><div>Total kills<b>2,738,336</b><small>Week ending Dec 19 · #4</small></div><div>Current streak<b>19 days</b><small>Best 19 · thru Dec 21</small></div></div></header>
+[data-show-commander-kills="false"] .commander-kills{display:none}
+[data-show-commander-kills="false"] .top{grid-template-columns:1fr}
+[data-show-commander-kills="false"] .top div+div{border:0;padding:0}
+[data-show-commander-kills="false"] .week{grid-template-columns:1fr 1fr .68fr}
+</style>
+<main data-show-commander-kills="false">
+<header><h1>BongoMan69</h1><div class="grid top"><div class="commander-kills">Total kills<b>2,738,336</b><small>Week ending Dec 19 · #4</small></div><div>Current streak<b>19 days</b><small>Best 19 · thru Dec 21</small></div></div></header>
 <div class="grid stats"><div><b>0</b><small>Missed mins</small></div><div><b>0</b><small>Zero days</small></div></div>
 <section>
 <h2>Personal bests</h2><article class=grid><div>Highest day<b>45.2M</b><small>Drone Day · Dec 7</small></div><div>Highest full week<b>139.6M</b><small>Week of Dec 7</small></div></article>
 <h2>Week by week</h2>
-<div class="week headings"><span>Week of</span><span>Total kills</span><span>VS points</span><span>Min hit</span></div>
+<div class="week headings"><span>Week of</span><span class="commander-kills">Total kills</span><span>VS points</span><span>Min hit</span></div>
 <details>
-<summary class="week"><span>Dec 21</span><span>—</span><span>10.7M</span><span>1/1</span></summary>
+<summary class="week"><span>Dec 21</span><span class="commander-kills">—</span><span>10.7M</span><span>1/1</span></summary>
 <table>
 <tr><th>Date</th><th>VS event</th><th>KLZN rank</th><th>Points</th></tr>
 <tr><td>Dec 21</td><td>Drone</td><td>#17</td><td>10,652,290</td></tr>
 </table></details>
 <details>
-<summary class="week"><span>Dec 14</span><span>2,738,336</span><span>136.5M</span><span>6/6</span></summary>
+<summary class="week"><span>Dec 14</span><span class="commander-kills">2,738,336</span><span>136.5M</span><span>6/6</span></summary>
 <table>
 <tr><th>Date</th><th>VS event</th><th>KLZN rank</th><th>Points</th></tr>
 <tr><td>Dec 19</td><td>Buster</td><td>#2</td><td>35,349,309</td></tr>
@@ -67,7 +73,7 @@ footer{text-align:center;color:#60654f;font-size:11px;padding:12px}
 <tr><td>Dec 14</td><td>Drone</td><td>#60</td><td>7,499,954</td></tr>
 </table></details>
 <details>
-<summary class="week"><span>Dec 7</span><span>—</span><span>139.6M</span><span>6/6</span></summary>
+<summary class="week"><span>Dec 7</span><span class="commander-kills">—</span><span>139.6M</span><span>6/6</span></summary>
 <table>
 <tr><th>Date</th><th>VS event</th><th>KLZN rank</th><th>Points</th></tr>
 <tr><td>Dec 12</td><td>Buster</td><td>#5</td><td>15,114,906</td></tr>
@@ -78,7 +84,7 @@ footer{text-align:center;color:#60654f;font-size:11px;padding:12px}
 <tr><td>Dec 7</td><td>Drone</td><td>#12</td><td>45,231,149</td></tr>
 </table></details>
 <details>
-<summary class="week"><span>Nov 30</span><span>—</span><span>64.8M</span><span>6/6</span></summary>
+<summary class="week"><span>Nov 30</span><span class="commander-kills">—</span><span>64.8M</span><span>6/6</span></summary>
 <table>
 <tr><th>Date</th><th>VS event</th><th>KLZN rank</th><th>Points</th></tr>
 <tr><td>Dec 5</td><td>Buster</td><td>#4</td><td>17,498,338</td></tr>
@@ -88,7 +94,7 @@ footer{text-align:center;color:#60654f;font-size:11px;padding:12px}
 <tr><td>Dec 1</td><td>Building</td><td>#10</td><td>9,021,750</td></tr>
 <tr><td>Nov 30</td><td>Drone</td><td>#33</td><td>10,020,152</td></tr>
 </table></details>
-<p>Dec 21 in progress · — No kills reading</p>
+<p>Dec 21 in progress<span class="commander-kills"> · — No kills reading</span></p>
 <details><summary><span>2 trips</span>Alliance Train</summary><table>
 <tr><td>Dec 18</td><td>BongoClaus69</td></tr>
 <tr><td>Dec 10</td><td>BongoMan69</td></tr></table></details>

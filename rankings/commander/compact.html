@@ -14,7 +14,8 @@ b{display:block;font-size:24px}
 .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
 .top{border-top:1px solid #ffffff40;padding-top:14px;margin-top:16px}
 .top b{font-size:clamp(26px,8vw,39px);color:#ffda83;margin:3px 0}
-.top div+div{border-left:1px solid #ffffff40;padding-left:15px}
+.streaks{grid-template-columns:1fr 1fr;gap:0}
+.streaks div+div{border-left:1px solid #ffffff40;padding-left:15px}
 .stats{grid-template-columns:repeat(2,1fr);text-align:center;background:#ebe7d4;padding:15px 2%}
 .stats b{margin-bottom:3px}
 .stats small{font-size:12px}
@@ -44,12 +45,18 @@ article b{margin:4px 0;font-size:21px}
 footer{text-align:center;color:#60654f;font-size:11px;padding:12px}
 
 [data-show-commander-kills="false"] .commander-kills{display:none}
-[data-show-commander-kills="false"] .top{grid-template-columns:1fr}
-[data-show-commander-kills="false"] .top div+div{border:0;padding:0}
+details time{display:block;padding:9px 0;border-top:1px solid #d7d3c4}
 [data-show-commander-kills="false"] .week{grid-template-columns:1fr 1fr .68fr}
 </style>
 <main data-show-commander-kills="false">
-<header><h1>BongoMan69</h1><div class="grid top"><div class="commander-kills">Total kills<b>2,738,336</b><small>Week ending Dec 19 · #4</small></div><div>Current streak<b>19 days</b><small>Best 19 · thru Dec 21</small></div></div></header>
+<header>
+<h1>BongoMan69</h1>
+<div class="commander-kills top">Total kills<b>2,738,336</b><small>Week ending Dec 19 · #4</small></div>
+<div class="grid top streaks">
+  <div>Current streak<b>19 days</b><small>Nov 30 – Dec 21, 2026</small></div>
+  <div>Best streak<b>19 days</b><small>Nov 30 – Dec 21, 2026</small></div>
+</div>
+</header>
 <div class="grid stats"><div><b>0</b><small>Missed mins</small></div><div><b>0</b><small>Zero days</small></div></div>
 <section>
 <h2>Personal bests</h2><article class=grid><div>Highest day<b>45.2M</b><small>Drone Day · Dec 7</small></div><div>Highest full week<b>139.6M</b><small>Week of Dec 7</small></div></article>
@@ -94,8 +101,10 @@ footer{text-align:center;color:#60654f;font-size:11px;padding:12px}
 <tr><td>Dec 1</td><td>Building</td><td>#10</td><td>9,021,750</td></tr>
 <tr><td>Nov 30</td><td>Drone</td><td>#33</td><td>10,020,152</td></tr>
 </table></details>
-<p>Dec 21 in progress<span class="commander-kills"> · — No kills reading</span></p>
-<details><summary><span>2 trips</span>Alliance Train</summary><table>
-<tr><td>Dec 18</td><td>BongoClaus69</td></tr>
-<tr><td>Dec 10</td><td>BongoMan69</td></tr></table></details>
+<p class="commander-kills">— No kills reading</p>
+<details>
+  <summary><span>2 trips</span>Train history</summary>
+  <time datetime="2026-12-18">December 18th, 2026</time>
+  <time datetime="2026-12-10">December 10th, 2026</time>
+</details>
 <footer>PROFILE CONCEPT · DEC 21, 2026</footer></section></main></html>

@@ -11,12 +11,11 @@ h1,h2,b{font-family:'DejaVu Sans',Arial,sans-serif;letter-spacing:-.04em;margin:
 h1{font-size:28px}
 h2{font-size:18px;margin:19px 0 8px}
 b{display:block;font-size:24px}
-label{font-size:10px;font-weight:bold;letter-spacing:1.4px;color:#ffda83;float:right;margin-top:9px}
 .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
 .top{border-top:1px solid #ffffff40;padding-top:14px;margin-top:16px}
 .top b{font-size:clamp(26px,8vw,39px);color:#ffda83;margin:3px 0}
 .top div+div{border-left:1px solid #ffffff40;padding-left:15px}
-.stats{grid-template-columns:repeat(3,1fr);text-align:center;background:#ebe7d4;padding:15px 2%}
+.stats{grid-template-columns:repeat(2,1fr);text-align:center;background:#ebe7d4;padding:15px 2%}
 .stats b{margin-bottom:3px}
 .stats small{font-size:12px}
 p{font-size:12px;color:#60654f;margin:8px 0}
@@ -26,42 +25,70 @@ th{font-size:12px;color:#60654f}
 td:first-child,th:first-child{text-align:left}
 td:last-child{font-weight:bold;color:#475c27}
 summary{cursor:pointer;font-weight:bold;padding:13px 0;border-top:1px solid #cdcbbd}
-summary span{float:right}
-article{padding:13px 0 18px}
+summary:not(.week) span{float:right}
+.week{display:grid;grid-template-columns:1fr 1fr 1fr .68fr;align-items:center;text-align:right}
+.week span{font-size:14px;opacity:1}
+.week span:first-child{text-align:left}
+.headings{padding:5px 0 8px;color:#60654f;font-weight:bold}
+.headings span{font-size:12px}
+summary.week{list-style:none;font-weight:normal;min-height:46px}
+summary.week::-webkit-details-marker{display:none}
+summary.week span:first-child::before{content:"";display:inline-block;width:6px;height:6px;border:solid #60654f;border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 8px 2px 2px}
+details[open] .week span:first-child::before{transform:rotate(45deg)}
+summary.week span:last-child{color:#475c27;font-weight:bold}
+details[open] .week{font-weight:bold}
+.week + table{background:#f0edde;font-size:13px}
+.week + table :is(th,td){padding:8px 4px}
+article{padding:4px 0 16px;border-bottom:1px solid #cdcbbd}
 article b{margin:4px 0;font-size:21px}
 footer{text-align:center;color:#60654f;font-size:11px;padding:12px}
 
-</style><main><header><label>KLZN · CONCEPT</label><h1>BongoMan69</h1><small>Also known as BongoClaus69</small><div class="grid top"><div>Total kills<b>2,738,336</b><small>Week ending Dec 19 · #4</small></div><div>Current streak<b>19 days</b><small>Best 19 · thru Dec 21</small></div></div></header>
-<div class="grid stats"><div><b>19/19</b><small>Days ranked</small></div><div><b>0</b><small>Missed mins</small></div><div><b>0</b><small>Zero days</small></div></div>
-<section><p>Since Nov 30 · Zero days count as missed minimums.</p>
-<h2>Week by week</h2><table>
-<tr><th>Week of</th><th>Total kills</th><th>VS points</th><th>Min hit</th></tr>
-<tr><td>Dec 21</td><td>—</td><td>10.7M</td><td>1/1</td></tr>
-<tr><td>Dec 14</td><td>2,738,336</td><td>136.5M</td><td>6/6</td></tr>
-<tr><td>Dec 7</td><td>—</td><td>139.6M</td><td>6/6</td></tr>
-<tr><td>Nov 30</td><td>—</td><td>64.8M</td><td>6/6</td></tr></table><p>Dec 21 in progress · — No kills reading</p>
+</style><main><header><h1>BongoMan69</h1><div class="grid top"><div>Total kills<b>2,738,336</b><small>Week ending Dec 19 · #4</small></div><div>Current streak<b>19 days</b><small>Best 19 · thru Dec 21</small></div></div></header>
+<div class="grid stats"><div><b>0</b><small>Missed mins</small></div><div><b>0</b><small>Zero days</small></div></div>
+<section>
 <h2>Personal bests</h2><article class=grid><div>Highest day<b>45.2M</b><small>Drone Day · Dec 7</small></div><div>Highest full week<b>139.6M</b><small>Week of Dec 7</small></div></article>
-<details><summary><span>19 days</span>Daily scores</summary><table>
+<h2>Week by week</h2>
+<div class="week headings"><span>Week of</span><span>Total kills</span><span>VS points</span><span>Min hit</span></div>
+<details>
+<summary class="week"><span>Dec 21</span><span>—</span><span>10.7M</span><span>1/1</span></summary>
+<table>
 <tr><th>Date</th><th>VS event</th><th>KLZN rank</th><th>Points</th></tr>
 <tr><td>Dec 21</td><td>Drone</td><td>#17</td><td>10,652,290</td></tr>
+</table></details>
+<details>
+<summary class="week"><span>Dec 14</span><span>2,738,336</span><span>136.5M</span><span>6/6</span></summary>
+<table>
+<tr><th>Date</th><th>VS event</th><th>KLZN rank</th><th>Points</th></tr>
 <tr><td>Dec 19</td><td>Buster</td><td>#2</td><td>35,349,309</td></tr>
 <tr><td>Dec 18</td><td>Mobilization</td><td>#6</td><td>18,924,480</td></tr>
 <tr><td>Dec 17</td><td>Hero</td><td>#29</td><td>25,199,495</td></tr>
 <tr><td>Dec 16</td><td>Research</td><td>#1</td><td>39,211,450</td></tr>
 <tr><td>Dec 15</td><td>Building</td><td>#19</td><td>10,338,300</td></tr>
 <tr><td>Dec 14</td><td>Drone</td><td>#60</td><td>7,499,954</td></tr>
+</table></details>
+<details>
+<summary class="week"><span>Dec 7</span><span>—</span><span>139.6M</span><span>6/6</span></summary>
+<table>
+<tr><th>Date</th><th>VS event</th><th>KLZN rank</th><th>Points</th></tr>
 <tr><td>Dec 12</td><td>Buster</td><td>#5</td><td>15,114,906</td></tr>
 <tr><td>Dec 11</td><td>Mobilization</td><td>#19</td><td>12,114,300</td></tr>
 <tr><td>Dec 10</td><td>Hero</td><td>#17</td><td>30,304,500</td></tr>
 <tr><td>Dec 9</td><td>Research</td><td>#8</td><td>22,792,850</td></tr>
 <tr><td>Dec 8</td><td>Building</td><td>#14</td><td>14,021,700</td></tr>
 <tr><td>Dec 7</td><td>Drone</td><td>#12</td><td>45,231,149</td></tr>
+</table></details>
+<details>
+<summary class="week"><span>Nov 30</span><span>—</span><span>64.8M</span><span>6/6</span></summary>
+<table>
+<tr><th>Date</th><th>VS event</th><th>KLZN rank</th><th>Points</th></tr>
 <tr><td>Dec 5</td><td>Buster</td><td>#4</td><td>17,498,338</td></tr>
 <tr><td>Dec 4</td><td>Mobilization</td><td>#15</td><td>8,964,690</td></tr>
 <tr><td>Dec 3</td><td>Hero</td><td>#57</td><td>9,818,181</td></tr>
 <tr><td>Dec 2</td><td>Research</td><td>#24</td><td>9,517,800</td></tr>
 <tr><td>Dec 1</td><td>Building</td><td>#10</td><td>9,021,750</td></tr>
-<tr><td>Nov 30</td><td>Drone</td><td>#33</td><td>10,020,152</td></tr></table></details>
+<tr><td>Nov 30</td><td>Drone</td><td>#33</td><td>10,020,152</td></tr>
+</table></details>
+<p>Dec 21 in progress · — No kills reading</p>
 <details><summary><span>2 trips</span>Alliance Train</summary><table>
 <tr><td>Dec 18</td><td>BongoClaus69</td></tr>
 <tr><td>Dec 10</td><td>BongoMan69</td></tr></table></details>

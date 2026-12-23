@@ -54,16 +54,14 @@ def capture():
                         arg=[view, str(bool(tab)).lower(), language])
                     record(route)
             page.goto(Features.base + "../trains/" + ("#ko" if suffix else ""))
-            page.wait_for_selector("tbody .name")
-            page.eval_on_selector_all("tbody .name", "nodes => nodes.forEach(n => n.click())")
+            page.wait_for_selector("tbody .expand-trips")
+            page.eval_on_selector_all("tbody .expand-trips", "nodes => nodes.forEach(n => n.click())")
             if page.locator(".trips li").count() == 0:
                 raise RuntimeError("Train history did not load")
             record("trains/" + language)
-            page.goto(Features.base + "commander/" + ("#ko" if suffix else ""))
-            page.wait_for_selector("#dayRecord")
-            ids = sorted({r["id"] for r in D.H})
-            for pid in ids:
-                page.select_option("select", pid)
+            for pid in sorted({r["id"] for r in D.H}):
+                page.goto(Features.base + "commander/?id=" + pid + ("#ko" if suffix else ""))
+                page.wait_for_selector("#dayRecord")
                 if page.inner_text("h1") != D.current[pid]:
                     raise RuntimeError(f"Wrong profile for {pid}")
                 record(f"commander/{pid}/{language}")

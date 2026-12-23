@@ -38,9 +38,13 @@ th[aria-sort=ascending] button::after{content:' ↑'}
 th[aria-sort=descending] button::after{content:' ↓'}
 td{padding:12px 10px;border-bottom:1px solid var(--rule)}
 tbody tr:hover{background:var(--card)}
-.name{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;text-align:left;overflow-wrap:anywhere}
-.name::before{content:'';flex:none;width:6px;height:6px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg)}
-.name[aria-expanded=true]::before{transform:rotate(45deg)}
+.conductor{display:flex;align-items:center}
+.name{min-width:0;overflow-wrap:anywhere;padding-block:12px}
+.profile-link{text-underline-offset:.15em;text-decoration-color:#777a6166}
+.profile-link:hover,.profile-link:focus-visible{text-decoration-color:currentColor}
+.expand-trips{display:grid;place-items:center;flex:none;width:40px;height:46px;margin-left:-8px}
+.expand-trips::before{content:'';flex:none;width:6px;height:6px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.expand-trips[aria-expanded=true]::before{transform:rotate(45deg)}
 td:first-child{padding-block:0}
 .trips td{background:var(--card);padding:10px 16px 10px 27px}
 .trips ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}
@@ -100,6 +104,7 @@ main{padding-bottom:40px}
 <p id="status" role="status">Loading…</p>
 </main>
 <script type="module">
+import {profileLink,rememberProfileSource} from '../shared/profile-links.js';
 import {readTrainMail,allianceTrainHistory} from '../shared/alliance-trains.js';
 import {commanderDirectory} from '../shared/commanders.js';
 const $=id=>document.getElementById(id);
@@ -164,12 +169,18 @@ function renderRows(){
  body.replaceChildren();
  for(const item of rows){
   const row=body.insertRow();
-  const name=document.createElement('button');
-  name.className='name';
-  name.textContent=item.name;
-  name.setAttribute('aria-expanded','false');
-  name.onclick=()=>toggleTrainDates(row,name,item);
-  row.insertCell().append(name);
+  const group=document.createElement('div');
+  group.className='conductor';
+  const toggle=document.createElement('button');
+  toggle.className='expand-trips';
+  toggle.dataset.conductor=item.id||'unmatched:'+item.name;
+  toggle.setAttribute('aria-label',label('Train dates for '+item.name,item.name+' 열차 운행 날짜'));
+  toggle.setAttribute('aria-expanded','false');
+  toggle.onclick=()=>toggleTrainDates(row,toggle,item);
+  const name=profileLink(item,korean);
+  name.classList.add('name');
+  group.append(toggle,name);
+  row.insertCell().append(group);
   const count=row.insertCell();
   count.className='count';
   count.textContent=item.count;
@@ -193,7 +204,7 @@ function toggleTrainDates(row,button,conductor){
  for(const trip of conductor.trips){
   const li=document.createElement('li');
   li.append(arrivalDate(trip.date));
-  if(trip.name!==conductor.name)li.append(' · '+trip.name);
+  if(trip.name!==conductor.name)li.append(' · ',profileLink({id:conductor.id,name:trip.name},korean));
   list.append(li);
  }
  cell.append(list);
@@ -211,7 +222,20 @@ async function loadTrains(){
   const [mail,players]=await Promise.all([fetch('data/alliance-trains.csv'),fetch('../data/players.json')]);
   if(!mail.ok||!players.ok)throw Error('Train data unavailable');
   trains=allianceTrainHistory(readTrainMail(await mail.text()),commanderDirectory(await players.json()));
+  const saved=rememberProfileSource(()=>({
+   sortKey,descending,search:$('search').value,
+   expanded:[...document.querySelectorAll('.expand-trips[aria-expanded=true]')].map(b=>b.dataset.conductor)
+  }));
+  if(saved){
+   sortKey=saved.sortKey;
+   descending=saved.descending;
+   $('search').value=saved.search;
+  }
   render();
+  if(saved){
+   document.querySelectorAll('.expand-trips').forEach(b=>{if(saved.expanded.includes(b.dataset.conductor))b.click()});
+   requestAnimationFrame(()=>scrollTo(0,saved.y));
+  }
  }catch(error){
   $('status').textContent=label('Could not load train history. Please reload.','열차 기록을 불러오지 못했습니다. 새로고침해 주세요.');
   console.error(error);

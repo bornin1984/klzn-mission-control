@@ -15,12 +15,12 @@ header{color:var(--cream);background:#414f2b}
 nav,.row,summary,.headline{display:flex;align-items:center;justify-content:space-between;gap:10px}
 nav{border-bottom:1px solid #ffffff35;padding:13px 0}
 .brand{font:20px 'Saira Stencil One',sans-serif}
-button,select{font:inherit;cursor:pointer;color:inherit}
+button{font:inherit;cursor:pointer;color:inherit}
 button{border:none;background:none;padding:0}
-#lang,.picker{border:1px solid #ffffff60;border-radius:5px;font-size:14px;padding:9px 12px}
-.picker{position:relative;margin-left:auto}
-.picker select{position:absolute;inset:0;width:100%;opacity:0;color:#202816;background:#f1ecdb}
-.picker:focus-within{outline:2px solid white}
+#lang{border:1px solid #ffffff60;border-radius:5px;font-size:14px;padding:9px 12px}
+#back{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px;color:inherit}
+#back::before{content:"";width:11px;height:11px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+#lang{margin-left:auto}
 .scene{position:relative;isolation:isolate;overflow:hidden}
 #mountain{position:absolute;bottom:0;width:min(52%,445px);right:0;z-index:-1}
 .identity{padding:30px 0}
@@ -89,7 +89,7 @@ footer{color:var(--muted);font-size:13px;margin-top:18px}
  .calendar{grid-template-columns:54px repeat(6,1fr);gap:5px}
  .legend{gap:7px 10px;font-size:12px}
  .brand{font-size:16px}
- .picker,#lang{padding:9px;font-size:13px}
+ #lang{padding:9px;font-size:13px}
  h2{font-size:24px}
  main{padding-top:21px}
  article{padding:12px}
@@ -114,7 +114,7 @@ footer{color:var(--muted);font-size:13px;margin-top:18px}
 <header>
 <div class="scene">
 <div class="wrap">
-<nav><span class="brand">[KLZN] Killzone</span><label class="picker"><span id="pick">Commander</span> ⌄<select></select></label><button id="lang">한국어</button></nav>
+<nav><a id="back" href="../" aria-label="Back"></a><span class="brand">[KLZN] Killzone</span><button id="lang">한국어</button></nav>
 <div class="identity"><div id="title" class="eyebrow">Commander profile</div>
 <h1>…</h1><div class="subtitle" id="alias"></div>
 <div class="streak"><strong id="current">–</strong><div><b id="streakLabel"></b><small id="streakNote"></small></div></div></div>

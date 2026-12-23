@@ -1,18 +1,18 @@
 VIEW Week of Dec 21–26
 SUMMARY
-붕어빵123 leads the alliance with 45.8M over 1 day
-14 commanders missed minimums 14 times
-5 zero days, from 5 commanders
+붕어빵123 leads the alliance with 53.6M over 2 days
+20 commanders missed minimums 30 times
+9 zero days, from 6 commanders
 Schrödingers cat and Twiigy the snowman joined the alliance
 Canadian Rock Star and Twiigied Egg left the alliance
 FIGURES
-715.7M
+1.27B
 alliance total
 97
 commanders ranked
-83
+77
 hit 3.6M minimum every day
-14
+20
 missed mins at least once
 HEAD
 Day
@@ -23,7 +23,7 @@ Zeros
 Top commander
 ROWS
 Drone Day Mon Dec 21 | 715.7M | 83 of 97– | 14 | 5▼1 | 붕어빵123 45.8M
-Building Day Tue Dec 22 | Not counted yet
+Building Day Tue Dec 22 | 557.7M | 81 of 97▼2% | 16 | 4▼1 | Twiigy the snowman 21.7M
 Research Day Wed Dec 23 | Not counted yet
 Hero Day Thu Dec 24 | Not counted yet
 Total Mobilization Fri Dec 25 | Not counted yet

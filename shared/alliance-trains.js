@@ -26,7 +26,7 @@ export function allianceTrainHistory(rows,directory){
   const id=directory.canonicalId(playerId);
   const key=id||'unmatched:'+name;
   if(!conductors.has(key))conductors.set(key,{
-   name:directory.currentName(id)||name,trips:[],
+   id, name:directory.currentName(id)||name,trips:[],
    get count(){return this.trips.length},
    get date(){return this.trips[0].date}
   });

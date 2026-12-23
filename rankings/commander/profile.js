@@ -79,7 +79,8 @@ function render({name,aliases:names,allianceDuel:profile,trips,throughDate}){
  document.documentElement.lang=t('en','ko');
  document.title=name+' · KLZN';
  $('h1').textContent=name;
- $('#pick').textContent=t('Commander','지휘관');
+ $('#back').setAttribute('aria-label',t('Back','뒤로'));
+ $('#back').href=t('../','../#/ko');
  $('#lang').textContent=t('한국어','English');
  $('#title').textContent=t('Commander profile','지휘관 프로필');
  $('#alias').textContent=names.size?t('Also known as ','이전 이름 ')+[...names].join(', '):'';
@@ -108,32 +109,39 @@ function render({name,aliases:names,allianceDuel:profile,trips,throughDate}){
   stamp(throughDate,true)+' 기준. 0점도 미달에 포함됩니다. 주간 최고 기록은 6일 모두 기록된 주만 반영합니다.');
 }
 
+// Use the previous entry only for a return to our rankings or trains page.
+const source=document.referrer && new URL(document.referrer);
+if(history.length>1 && source && ['../','../../trains/'].some(path=>{
+ const page=new URL(path,location.href);
+ return source.origin===page.origin && [page.pathname,page.pathname+'index.html'].includes(source.pathname);
+})){
+ $('#back').onclick=event=>{
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  history.back();
+ };
+}
+
 async function start(){
  const [{weeks},directory,trainRows]=await Promise.all([
   read('../data/index.json'),read('../../data/players.json'),
   read('../../trains/data/alliance-trains.csv').then(readTrainMail).catch(()=>null)
  ]);
  const commanders=commanderDirectory(directory);
- const {canonicalId:canonical,currentName}=commanders;
  const files=await Promise.all(weeks.map(w=>read('../data/weeks/'+w.week+'.json')));
  const duel=allianceDuelHistory(weeks,files,commanders);
- const ids=duel.ids;
  const trains=trainRows ? allianceTrainHistory(trainRows,commanders) : null;
- const picker=$('select');
- for(const id of [...ids].sort((a,b)=>currentName(a).localeCompare(currentName(b))))picker.add(new Option(currentName(id),id));
  const url=new URL(location.href);
- const id=canonical(url.searchParams.get('id')||'P033');
+ const id=commanders.canonicalId(url.searchParams.get('id')||'P033');
+ if(!duel.ids.has(id))throw Error('Unknown commander');
+ const profile=getCommanderProfile(id,{directory:commanders,duel,trains});
  function update(){
-  url.searchParams.set('id',picker.value);
+  url.searchParams.set('id',id);
   url.hash=korean?'ko':'';
   history.replaceState(null,'',url);
-  $('#error').textContent='';
-  render(getCommanderProfile(picker.value,{directory:commanders,duel,trains}));
+  render(profile);
  }
- picker.onchange=update;
- $('#lang').onclick=()=>{if(picker.value){korean=!korean;update()}};
- if(!ids.has(id)){picker.selectedIndex=-1;throw Error('Unknown commander')}
- picker.value=id;
+ $('#lang').onclick=()=>{korean=!korean;update()};
  update();
 }
 start().catch(error=>{

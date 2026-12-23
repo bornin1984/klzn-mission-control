@@ -67,3 +67,5 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 37. **F37** Data integrity: locks, captures and page data all check out (`tools/verify.py`, `tests/test_verify.py`).
 
 38. **F38** An incomplete week displays its recorded day count in English and Korean. Only six captured days qualify for full-week comparisons and a week lock. Keep daily results and partial sums, skip roster comparisons across gaps, and count streaks across recorded days only. A Saturday capture, Saturday reset (9 PM Eastern) or a later week closes the week.
+
+39. **F39** Commander names in the summary, podium, Totals, By day and train history open the matching live profile by canonical player ID in the selected language. Keep unmatched conductors as text. Use the train chevron for dates. The back arrow returns to the previous view with filters, sort and scroll preserved, or to rankings for a direct visit.

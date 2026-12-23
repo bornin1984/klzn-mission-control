@@ -13,7 +13,7 @@ Sean (`bornin1984`) maintains this public repository for [KLZN] Killzone in **La
 - **Commander identity.** The permanent player ID in [the player directory](data/players.json) connects records across tools. Resolve retired IDs through `merged`. Names can change. Keep the name shown in each original capture and use the canonical ID to combine history.
 - **Alliance Duel.** Daily Rank captures in `rankings/captures/` supply the scores. The rankings page reads `rankings/data/weeks/` and the weekly minimums and IRL exceptions in `rankings/data/index.json`. It calculates standings, streaks and roster changes.
 - **Alliance Train.** The 🚂 in the rankings footer opens train history. The page groups [mail records](trains/data/alliance-trains.csv) by conductor ID to calculate totals and latest arrivals.
-- **Commander profiles.** The standalone page at `rankings/commander/?id=<player ID>` combines scores and trains for one commander. It has no inbound site link. Keep derived numbers out of permanent storage.
+- **Commander profiles.** The standalone page at `rankings/commander/?id=<player ID>` combines scores and trains for one commander. Link names from rankings and train history by canonical ID using `shared/profile-links.js`. Keep unconfirmed names as text. Keep derived numbers out of permanent storage.
 - **Publication.** After a merge to `main`, [the workflow](.github/workflows/publish.yml) runs checks and copies selected files into `_site/`. A failed check leaves the last successful site live. Files excluded from Pages are still public on GitHub. Keep private material out of this repository.
 
 Only add a home page or new tools when Sean asks.
@@ -90,7 +90,7 @@ Outside that module, keep the event visible at the call site, for example `allia
 | `shared/alliance-duel.js` | Daily scores keyed by canonical ID, day summaries, standings, minimum streaks and personal records. Use `duelStandings` for a period and `commanderHistory` for one player. Only six scored days qualify for a weekly record. Missing captures are skipped. A commander absent on a recorded day breaks their streak. |
 | `docs/player-notes.csv` | Sean's notes about a commander: `Player ID,Note` (for example, an account that changed hands). Add a note only when Sean asks |
 | `rankings/` | Alliance Rankings tool (Daily Rank points). See `rankings/AGENTS.md` |
-| `rankings/commander/` | Unlisted commander profiles, calculated from existing records |
+| `rankings/commander/` | Linked commander profiles calculated from existing records. The separate compact mockup remains unlisted |
 | `kills/` | Weekly kill count from Alliance > Strength Ranking > Kills. No page yet. See `kills/AGENTS.md` |
 | `shared/alliance-trains.js` | One mail parser and history lookup for train totals and commander profiles. Keep the Eastern arrival date as recorded. |
 | `trains/` | Alliance Train list (who conducted each train, and when). History page linked only through the rankings footer emoji. See `trains/AGENTS.md` |

@@ -96,7 +96,7 @@ export function allianceDuelHistory(index, files, directory) {
         const points = summarizeDuelScores(results).total;
         if (!weekRecord || points > weekRecord.points) weekRecord = {date: week.week, points};
       }
-      return {week: week.week, results};
+      return {week: week.week, results, capturedDays: capturedDays.get(week.week)};
     });
     for (const score of result.scores) {
       if (!dayRecord || score.points > dayRecord.points) dayRecord = score;

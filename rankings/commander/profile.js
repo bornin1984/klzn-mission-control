@@ -32,20 +32,20 @@ function showCalendar(profile){
  const {weeks:recent,days:observedDays,hits}=profile.consistency;
  $('#consistency').textContent=profile.calendar.length>8?t('Last 8 weeks','최근 8주'):t('Consistency','목표 달성');
  $('#rate').textContent=observedDays?t(hits+' of '+observedDays+' days met minimum',observedDays+'일 중 '+hits+'일 달성'):'';
- const labels={hit:t('Met','달성'),miss:t('Missed','미달'),zero:t('Zero','0점'),empty:t('No score recorded','기록 없음')};
+ const labels={hit:t('Met','달성'),miss:t('Missed','미달'),zero:t('Zero','0점'),empty:t('Not ranked','순위 없음'),unrecorded:t('Not recorded','미집계')};
  const grid=$('#calendar');
  grid.innerHTML='<small>'+t('Week','주')+'</small>'+t(days,['월','화','수','목','금','토']).map(d=>'<small>'+d+'</small>').join('');
  $('#info').textContent='';
- for(const {week,results} of recent){
+ for(const {week,results,capturedDays} of recent){
   const date=document.createElement('span');
   date.className='week';
   date.textContent=stamp(week);
   grid.append(date);
   results.forEach((score,i)=>{
    const cell=document.createElement('button');
-   const state=score?.status||'empty';
+   const state=score?.status ?? (capturedDays.has(days[i])?'empty':'unrecorded');
    cell.className='cell '+state;
-   cell.textContent={hit:'✓',miss:'!',zero:'0',empty:'–'}[state];
+   cell.textContent={hit:'✓',miss:'!',zero:'0',empty:'–',unrecorded:''}[state];
    const info=[stamp(dayDate(week,i),true),eventName(i),labels[state]];
    if(score)info.push(points(score.points),t('Min ','최소 ')+compact(score.min));
    cell.setAttribute('aria-label',info.join(' · '));

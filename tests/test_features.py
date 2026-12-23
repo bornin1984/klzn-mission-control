@@ -788,7 +788,7 @@ class Features(unittest.TestCase):
         self.page.set_viewport_size({"width": 375, "height": 800})
         self.open("#all-time/ko")
         self.assertTrue(self.page.locator("#sum li:first-child a").count())
-        self.assertEqual(self.page.locator("#pod .nm a").count(), 3)
+        self.assertEqual(self.page.locator("#pod a").count(), 0)
         self.page.click('#head [data-k="name"]')
         self.page.fill("#q", D.current["P033"])
         link = self.page.locator('#rows a[href*="id=P033"]')

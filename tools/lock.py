@@ -4,7 +4,7 @@
 Run from the repo root after adding a capture:
     python3 tools/lock.py
 
-It locks every raw capture file, every screenshot, and the week file of every finished week (all six days captured).
+It locks every raw capture file, every kill ID mapping, every screenshot, and the week file of every finished week (all six days captured).
 It only ADDS entries. It never changes or removes an existing one. Run tools/verify.py first:
 this refuses to lock anything while the data has problems.
 """
@@ -17,9 +17,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import verify  # noqa: E402
 
-final_weeks = verify.check_rankings()
-verify.check_alliance_trains(None, verify.check_screenshots())
-verify.check_strength_ranking_kills()
+final_weeks, names, directory = verify.check_rankings()
+verify.check_alliance_trains(None, verify.check_screenshots(), names, directory)
+verify.check_strength_ranking_kills(names, directory)
 if verify.errors:
     print("Data has problems, nothing locked. Run python3 tools/verify.py to see them.")
     sys.exit(1)

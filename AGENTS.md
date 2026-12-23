@@ -13,6 +13,7 @@ Sean (`bornin1984`) maintains this public repository for [KLZN] Killzone in **La
 - **Commander identity.** The permanent player ID in [the player directory](data/players.json) connects records across tools. Resolve retired IDs through `merged`. Names can change. Keep the name shown in each original capture and use the canonical ID to combine history.
 - **Alliance Duel.** Daily Rank captures in `rankings/captures/` supply the scores. The rankings page reads `rankings/data/weeks/` and the weekly minimums and IRL exceptions in `rankings/data/index.json`. It calculates standings, streaks and roster changes.
 - **Alliance Train.** The 🚂 in the rankings footer opens train history. The page groups [mail records](trains/data/alliance-trains.csv) by conductor ID to calculate totals and latest arrivals.
+- **Strength Ranking kills.** Each weekly [capture](kills/captures/) has a [player ID file](kills/identities/) for the same Monday. The kill rank links the two rows within that week only. Use the player ID across weeks.
 - **Commander profiles.** The standalone page at `rankings/commander/?id=<player ID>` combines scores and trains for one commander. Link names from rankings and train history by canonical ID using `shared/profile-links.js`. Keep unconfirmed names as text. Keep derived numbers out of permanent storage.
 - **Publication.** After a merge to `main`, [the workflow](.github/workflows/publish.yml) runs checks and copies selected files into `_site/`. A failed check leaves the last successful site live. Files excluded from Pages are still public on GitHub. Keep private material out of this repository.
 
@@ -21,6 +22,7 @@ Only add a home page or new tools when Sean asks.
 ## Shared data architecture
 
 - Use canonical player IDs to join independent histories. Keep the observed names, scoring rules and dates with their original evidence. Never join by display name or guess an identity.
+- Every new commander dataset must save the confirmed player ID at ingestion. Store it in the record or, for unmodified game evidence, in a companion file keyed to the exact capture and row. Ask Sean before recording uncertain matches. Validate complete coverage, valid IDs and agreement with historical names in automated checks before merging. Lock immutable associations with their evidence.
 - Keep one definition of each calculation in shared, presentation-independent functions. Reuse them across rankings, commander profiles and train history. Keep formatting, language, navigation and DOM updates in the pages. Keep independent test expectations separate from production code.
 - Derive results from verified inputs in memory. Avoid saving a second copy of profiles, totals or streaks. A page should only need the datasets it uses. An unavailable source is different from a real zero.
 - Before refactoring, run the ordinary checks and `python3 tests/compare_views.py save /tmp/klzn-before.json` on a clean baseline. Choose an unused path. The temporary file covers both languages, all ranking views, commander histories and expanded train records.

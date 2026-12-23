@@ -373,6 +373,9 @@ class StrengthRankingKillsTampering(unittest.TestCase):
         self.shots = self.repo / "screenshots/klzn-kills" / self.MONDAY
         self.shots.mkdir(parents=True)
         self.write("Rank,Commander,Kills\n1,Nova,300\n2,Moon,200\n3,Star,200\n")
+        self.ids = self.repo / "kills/identities" / self.capture.name
+        self.ids.parent.mkdir(exist_ok=True)
+        self.ids.write_text("Rank,Player ID\n1,P001\n2,P002\n3,P003\n")
         self.add_shot("kills_01.jpg")
 
     def tearDown(self):
@@ -393,6 +396,7 @@ class StrengthRankingKillsTampering(unittest.TestCase):
         return shot
 
     def lock_all(self):
+        self.lock(self.ids)
         self.lock(self.capture)
         for shot in self.shots.iterdir():
             self.lock(shot)
@@ -401,6 +405,41 @@ class StrengthRankingKillsTampering(unittest.TestCase):
         r = run_verify(self.repo)
         self.assertNotEqual(r.returncode, 0, r.stdout)
         self.assertIn(contains, r.stdout)
+
+    def test_missing_kill_identities(self):
+        self.ids.unlink()
+        self.expect_fail("missing kill identities")
+
+    def test_unlocked_kill_identities(self):
+        self.expect_fail(f"not locked yet: kills/identities/{self.ids.name}")
+
+    def test_incomplete_kill_identities(self):
+        self.ids.write_text("Rank,Player ID\n1,P001\n3,P003\n")
+        self.expect_fail("must match capture ranks")
+
+    def test_unknown_kill_identity(self):
+        self.ids.write_text("Rank,Player ID\n1,P999999\n2,P002\n3,P003\n")
+        self.expect_fail("unknown player ID")
+
+    def test_duplicate_kill_identity_after_merge(self):
+        directory = self.repo / "data/players.json"
+        data = json.loads(directory.read_text())
+        data["merged"]["P999999"] = "P001"
+        directory.write_text(json.dumps(data))
+        self.ids.write_text("Rank,Player ID\n1,P001\n2,P999999\n3,P003\n")
+        self.expect_fail("duplicate player ID P001")
+
+    def test_wrong_kill_identity_for_historical_name(self):
+        self.write("Rank,Commander,Kills\n1,BongoMan69,300\n2,Moon,200\n3,Star,200\n")
+        self.expect_fail("belongs to P033, got P001")
+
+    def test_wrong_kill_identity_for_train_alias(self):
+        self.write("Rank,Commander,Kills\n1,Dash Potatoes,300\n2,Moon,200\n3,Star,200\n")
+        self.expect_fail("belongs to P030, got P001")
+
+    def test_orphan_kill_identities(self):
+        self.capture.unlink()
+        self.expect_fail(f"kills/identities/{self.ids.name} has no capture")
 
     def test_locked_capture_passes(self):
         self.lock_all()

@@ -103,7 +103,7 @@ Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 2. Add that day's rows to `rankings/data/weeks/<Monday>.json` with IDs, Mon..Sat order, one row per line. New week: create the file and add `{"week":"<Monday>","min":<minimum>}` to `rankings/data/index.json` (minimum carries over from the last week unless Sean set a new one).
 3. Set current names in `data/players.json`.
    Add any new trains to the end of `trains/data/alliance-trains.csv` (oldest first) and copy their screenshots to `screenshots/klzn-trains/<YYYY-MM>/<YYYY-MM-DD>_<HHMMSS>_train-departed.jpg`.
-   If a kill count was captured, write `kills/captures/<Monday>.csv` (`Rank,Commander,Kills`, UTF-8, exactly as read; Monday is the Week Of of the week that just closed) and copy its screenshots to `screenshots/klzn-kills/<Monday>/kills_NN.jpg`, numbered in the order taken. Follow `kills/AGENTS.md` if it exists.
+   If a kill count was captured, write `kills/captures/<Monday>.csv` (`Rank,Commander,Kills`, UTF-8, exactly as read; Monday is the Week Of of the week that just closed) and copy its screenshots to `screenshots/klzn-kills/<Monday>/kills_NN.jpg`, numbered in the order taken. Write `kills/identities/<Monday>.csv` with header `Rank,Player ID` and one confirmed active ID per Strength Ranking kill rank in capture order. Commit both files with the screenshots. Follow `kills/AGENTS.md`.
 4. `python3 tools/lock.py`
 5. `python3 tools/verify.py --base origin/main` and `python3 -m unittest tests/test_verify.py` must pass.
 6. `python3 tests/test_pages.py --update`, then `git diff --stat tests/snapshots`: only the current week's and All time snapshots may change. If a finished week's snapshot changed, stop and tell Sean.

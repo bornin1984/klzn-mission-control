@@ -15,12 +15,15 @@ At the start of any KLZN request, check the current time (ET) and the newest fil
 | Path | Format | Rules |
 |---|---|---|
 | `captures/<Monday>.csv` | `Rank,Commander,Kills`, UTF-8 | `<Monday>` is the Week Of of the week that just closed. Exactly as the game showed it. Locked once added |
+| `identities/<Monday>.csv` | `Rank,Player ID`, UTF-8 | One row per kill rank in capture order, using the confirmed active player ID. Locked |
 | `../screenshots/klzn-kills/<Monday>/kills_NN.jpg` | The list as read, numbered 01, 02, … in the order taken | Required for every capture. Locked |
 
 - Skip the green row pinned at the bottom (Sean's own row). He also appears in the list at his real rank.
 - When a name is the same player as in earlier data, copy that spelling exactly (accents and spacing included).
 - Match every name to a player ID the same way as rankings. Ask Sean about any new name and wait for his answer. New players are added to `../data/players.json`.
-- `tools/verify.py` checks: the file name is a Monday, the header, ranks 1..N, kills never go up as rank goes down, no commander twice, and that captures and screenshot folders match.
+- Use the Monday and Strength Ranking kill rank only to locate the matching raw row. Resolve retired IDs through `merged` for history. Never rewrite locked rows after renames or merges.
+- Run `python3 tools/lock.py` with both files and screenshots, then `python3 tools/verify.py --base origin/main`. The checks require complete rank coverage, distinct valid IDs and agreement with current and historical names.
+- `tools/verify.py` also checks the file name is a Monday, the header, ranks 1..N, kills never go up as rank goes down, no commander twice, and that captures and screenshot folders match.
 
 ## How to reach it on the phone (iPhone Mirroring)
 

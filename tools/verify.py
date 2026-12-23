@@ -81,12 +81,18 @@ def check_day(label, rows):
             fail(f"{label}: blank name or extra spaces at rank {r[0]}")
 
 
+def check_commander_name(commander_ids_by_name, name, commander_id, source):
+    expected = commander_ids_by_name.setdefault(name, commander_id)
+    if expected != commander_id:
+        fail(f"{source}: commander {name!r} belongs to {expected}, got {commander_id}")
+
+
 def check_rankings():
     base = ROOT / "rankings"
     index = load_json(base / "data" / "index.json")
     players = load_json(ROOT / "data" / "players.json")
     if index is None or players is None:
-        return set()
+        return set(), {}, {}
     for k in players:
         if k not in ("players", "merged"):
             fail(f"data/players.json: unexpected top-level entry {k} (names go inside \"players\")")
@@ -102,13 +108,8 @@ def check_rankings():
     # Start with the current roster and retain old names across all weeks.
     commander_ids_by_name = {}
 
-    def check_commander_name(name, commander_id, source):
-        expected = commander_ids_by_name.setdefault(name, commander_id)
-        if expected != commander_id:
-            fail(f"{source}: commander {name!r} belongs to {expected}, got {commander_id}")
-
     for commander_id, current_name in pl.items():
-        check_commander_name(current_name, commander_id, "data/players.json")
+        check_commander_name(commander_ids_by_name, current_name, commander_id, "data/players.json")
 
     weeks = [w.get("week") for w in index.get("weeks", [])]
     if weeks != sorted(weeks) or len(set(weeks)) != len(weeks):
@@ -149,7 +150,7 @@ def check_rankings():
                 fail(f"{label} row {i}: player ID {pid} is not in data/players.json")
             else:
                 pid = merged.get(pid, pid)
-                check_commander_name(name, pid, f"{label} {d} rank {rank}")
+                check_commander_name(commander_ids_by_name, name, pid, f"{label} {d} rank {rank}")
             by_day.setdefault(d, []).append((rank, name, pts, pid))
         order = [r[0] for r in data.get("rows", []) if isinstance(r, list) and r and r[0] in DAYS]
         if order != sorted(order, key=DAYS.index):
@@ -180,7 +181,7 @@ def check_rankings():
                 fail(f"{label} {d}: does not match rankings/captures/{wk}/{DAY_FILE[d]} (first difference at row {bad + 1})")
         if json_days == DAYS:
             final_weeks.add(wk)
-    return final_weeks
+    return final_weeks, commander_ids_by_name, players
 
 
 SHOT_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})_(mon|tue|wed|thu|fri|sat)_daily-rank_\d{2,}\.(?:jpg|png)$")
@@ -239,7 +240,7 @@ ALLIANCE_TRAIN_ARRIVAL_RE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$")
 ALLIANCE_TRAIN_SCREENSHOTS_REQUIRED_FROM = "2026-12-18"
 
 
-def check_alliance_trains(base_ref, alliance_train_shot_times):
+def check_alliance_trains(base_ref, alliance_train_shot_times, commander_ids_by_name, players):
     """trains/data/alliance-trains.csv: one row per Alliance Train, oldest first, read from the "train has departed" mail.
 
     Arrival is the arrival time shown in the mail. Past rows never change: the file only grows at the end.
@@ -268,7 +269,6 @@ def check_alliance_trains(base_ref, alliance_train_shot_times):
     if not rows or rows[0] != ALLIANCE_TRAIN_HEADER:
         fail(f"{label}: header must be {','.join(ALLIANCE_TRAIN_HEADER)}")
         return
-    players = json.loads((ROOT / "data" / "players.json").read_text(encoding="utf-8"))
     known_ids = set(players.get("players", {})) | set(players.get("merged", {}))
     arrivals = []
     for i, r in enumerate(rows[1:], start=2):
@@ -289,6 +289,9 @@ def check_alliance_trains(base_ref, alliance_train_shot_times):
         if pid:
             if not ID_RE.match(pid) or pid not in known_ids:
                 fail(f"{label} line {i}: player ID {pid} is not in data/players.json")
+            else:
+                canonical = players.get("merged", {}).get(pid, pid)
+                check_commander_name(commander_ids_by_name, conductor, canonical, f"{label} line {i}")
         elif not note.strip():
             fail(f"{label} line {i}: blank player ID needs a note saying why")
         arrivals.append(arrival)
@@ -310,7 +313,40 @@ STRENGTH_RANKING_KILLS_DIR = "kills/captures"
 STRENGTH_RANKING_KILLS_HEADER = ["Rank", "Commander", "Kills"]
 
 
-def check_strength_ranking_kills():
+KILL_IDENTITIES_DIR = "kills/identities"
+
+
+def check_kill_identities(week, rows, commander_ids_by_name, directory):
+    # Rank identifies a row only within this particular weekly capture.
+    rel = f"{KILL_IDENTITIES_DIR}/{week}.csv"
+    path = ROOT / rel
+    if not path.is_file():
+        fail(f"{rel}: missing kill identities")
+        return
+    with path.open(encoding="utf-8", newline="") as f:
+        reader = csv.reader(f)
+        if next(reader, None) != ["Rank", "Player ID"]:
+            fail(f"{rel}: header must be Rank,Player ID")
+            return
+        identities = list(reader)
+    if len(identities) != len(rows) or any(
+        len(pair) != 2 or pair[0] != str(row[0]) for pair, row in zip(identities, rows)
+    ):
+        fail(f"{rel}: rows must match capture ranks in order, one player ID per rank")
+        return
+    seen = set()
+    for (rank, name, _), (_, pid) in zip(rows, identities):
+        canonical = directory.get("merged", {}).get(pid, pid)
+        if not ID_RE.fullmatch(pid) or canonical not in directory.get("players", {}):
+            fail(f"{rel} rank {rank}: unknown player ID {pid!r}")
+            continue
+        if canonical in seen:
+            fail(f"{rel} rank {rank}: duplicate player ID {canonical}")
+        seen.add(canonical)
+        check_commander_name(commander_ids_by_name, name, canonical, f"{rel} rank {rank}")
+
+
+def check_strength_ranking_kills(commander_ids_by_name, directory):
     """kills/captures/<Monday>.csv: Alliance > Strength Ranking > Kills, read once a week after the week closes.
 
     <Monday> is the Week Of of the week that just closed. Rows are Rank,Commander,Kills exactly as the game showed them.
@@ -341,10 +377,13 @@ def check_strength_ranking_kills():
             rows = []
             for i, r in enumerate(reader, start=2):
                 try:
-                    rows.append((int(r[0]), r[1], int(r[2])))
+                    rank, name, kills = r
+                    if not name.strip():
+                        raise ValueError
+                    rows.append((int(rank), name, int(kills)))
                 except (ValueError, IndexError):
                     fail(f"{rel} line {i}: expected Rank,Commander,Kills with whole numbers")
-        if [r[0] for r in rows] != list(range(1, len(rows) + 1)):
+        if not rows or [r[0] for r in rows] != list(range(1, len(rows) + 1)):
             fail(f"{rel}: ranks must run 1..N with no gaps or repeats")
         for (rank_a, _, kills_a), (rank_b, _, kills_b) in zip(rows, rows[1:]):
             if kills_b > kills_a:
@@ -354,9 +393,13 @@ def check_strength_ranking_kills():
             if name in seen:
                 fail(f"{rel}: {name} appears twice")
             seen.add(name)
+        check_kill_identities(week, rows, commander_ids_by_name, directory)
         shots = ROOT / "screenshots" / "klzn-kills" / week
         if not (shots.exists() and any(p.is_file() for p in shots.iterdir())):
             fail(f"{rel}: no screenshots in screenshots/klzn-kills/{week}/")
+    for path in sorted((ROOT / KILL_IDENTITIES_DIR).glob("*")):
+        if path.suffix != ".csv" or path.stem not in captured_weeks:
+            fail(f"{path.relative_to(ROOT)} has no capture")
     shots_base = ROOT / "screenshots" / "klzn-kills"
     for shots in sorted(shots_base.iterdir()) if shots_base.exists() else []:
         if shots.is_dir() and shots.name not in captured_weeks:
@@ -392,9 +435,10 @@ def check_player_notes():
 
 
 def must_lock(final_weeks):
-    """Files that must be locked: every raw capture (Daily Rank and Kills), every screenshot, and the week file of every finished week."""
+    """Files that must be locked: every raw capture (Daily Rank and Kills), every kill ID mapping, every screenshot, and the week file of every finished week."""
     out = {str(p.relative_to(ROOT)) for p in (ROOT / "rankings" / "captures").glob("*/*.csv")}
     out |= {str(p.relative_to(ROOT)) for p in (ROOT / STRENGTH_RANKING_KILLS_DIR).glob("*.csv")}
+    out |= {str(p.relative_to(ROOT)) for p in (ROOT / KILL_IDENTITIES_DIR).glob("*.csv")}
     for ext in ("*.jpg", "*.png"):
         out |= {str(p.relative_to(ROOT)) for p in (ROOT / "screenshots").rglob(ext)}
     out |= {f"rankings/data/weeks/{w}.json" for w in final_weeks}
@@ -435,10 +479,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", help="git commit to compare locks.json against")
     args = ap.parse_args()
-    final_weeks = check_rankings()
+    final_weeks, names, directory = check_rankings()
     alliance_train_shot_times = check_screenshots()
-    check_alliance_trains(args.base, alliance_train_shot_times)
-    check_strength_ranking_kills()
+    check_alliance_trains(args.base, alliance_train_shot_times, names, directory)
+    check_strength_ranking_kills(names, directory)
     check_player_notes()
     check_locks(final_weeks, args.base)
     if errors:

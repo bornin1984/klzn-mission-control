@@ -861,6 +861,12 @@ class Features(unittest.TestCase):
         self.assertEqual(self.page.inner_text("#current"), "2")
         self.assertEqual(self.page.inner_text("#zeros"), "1")
         self.assertEqual(self.page.inner_text("#missed"), "1")
+        self.assertEqual(self.page.locator("#calendar .cell").all_text_contents(), ["✓", "✓", "", "0", "✓", "✓"])
+        self.page.click("#calendar .unrecorded")
+        self.assertIn("Not recorded", self.page.inner_text("#info"))
+        self.page.click("#lang")
+        self.page.click("#calendar .unrecorded")
+        self.assertIn("미집계", self.page.inner_text("#info"))
 
     def test_unavailable_train_history_is_not_zero_trips(self):
         self.page.route("**/alliance-trains.csv", lambda r: r.abort())
@@ -920,6 +926,7 @@ class Features(unittest.TestCase):
         self.page.wait_for_selector("#dayRecord")
         self.assertEqual([self.page.inner_text("#" + k) for k in ("missed", "current", "best")], ["1", "1", "2"])
         self.assertIsNone(self.page.locator("#weekRecord").get_attribute("data-score"))
+        self.assertEqual(self.page.locator("#calendar .cell").all_text_contents()[-6:], ["!", "", "✓", "–", "✓", ""])
 
     def test_F35_no_script_errors(self):
         for v in VIEWS:

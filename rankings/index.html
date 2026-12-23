@@ -369,7 +369,7 @@ function show(v){
  $('sub').textContent=!all?'':KO()?'기록된 모든 주 합계, '+span+' ('+cur.weeks+'주). 각 날은 그 주의 최소 기준으로 판단합니다.':'Every tracked week added together, '+span+' ('+cur.weeks+(cur.weeks===1?' week':' weeks')+'). Each day is judged by that week\'s minimum.';
  $('sub').hidden=!all;
  $('podlead').textContent=all?tx('Top three all time','전체 기간 상위 3명'):'';$('podlead').hidden=!all;
- $('pod').innerHTML=[1,0,2].filter(i=>L[i]).map(i=>'<div class="pd"><div class="nm">'+linkedName(L[i])+'</div><div class="pts num">'+short(L[i].total)+'</div><div class="blk">'+(i+1)+'</div></div>').join('');
+ $('pod').innerHTML=[1,0,2].filter(i=>L[i]).map(i=>'<div class="pd"><div class="nm">'+esc(L[i].name)+'</div><div class="pts num">'+short(L[i].total)+'</div><div class="blk">'+(i+1)+'</div></div>').join('');
  const tot=L.reduce((a,p)=>a+p.total,0);
  const clean=L.filter(p=>(gaps?p.days===cur.dayCount:!p.part)&&p.missed===0).length,miss=L.filter(p=>p.missed>0).length;
  const mins=[...new Set((all?WEEKS:[v]).map(minFor))],mlab=mins.length===1?short(mins[0]):'';

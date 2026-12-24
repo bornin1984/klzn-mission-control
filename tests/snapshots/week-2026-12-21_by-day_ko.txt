@@ -1,18 +1,21 @@
 VIEW 12월 21일~26일 주간
 SUMMARY
-현재 연맹 1위: 붕어빵123 (2일간 53.6M)
-지휘관 20명이 최소 기준 30회 미달
-지휘관 6명, 0점 9회
-연맹 가입: Schrödingers cat, Twiigy the snowman
-연맹 탈퇴: Canadian Rock Star, Twiigied Egg
+현재 연맹 1위: 붕어빵123 (3일간 62.5M)
+지휘관 25명이 최소 기준 44회 미달
+지휘관 8명, 0점 13회
+Consider1234, FranchiseIce, GSXRRyder, LilBunbun, Shan lex, Strength N Honor, ULTRA Vegeta: 매일 최소 기준 미달
+연맹 가입: King Tupezilla, Schrödingers cat, Twiigy the snowman
+연맹 탈퇴: Canadian Rock Star, Dmaddox26, Twiigied Egg
+최고의 날: 레이더 훈련 (월요일), 테크 연구 (수요일), 97명 중 83명 최소 기준 달성 (각각)
+최악의 날: 기지 건설 (화요일), 97명 중 81명 최소 기준 달성
 FIGURES
-1.27B
+2.03B
 연맹 합계
-97
+98
 랭킹 지휘관 수
-77
+73
 매일 3.6M 최소 기준 달성
-20
+25
 하루 이상 미달
 HEAD
 요일
@@ -24,7 +27,7 @@ HEAD
 ROWS
 레이더 훈련 12월 21일 (월) | 715.7M | 83/97– | 14 | 5▼1 | 붕어빵123 45.8M
 기지 건설 12월 22일 (화) | 557.7M | 81/97▼2% | 16 | 4▼1 | Twiigy the snowman 21.7M
-테크 연구 12월 23일 (수) | 아직 집계 안 됨
+테크 연구 12월 23일 (수) | 756.7M | 83/97▲2% | 14 | 4▼1 | Law Prime 30.8M
 영웅 육성 12월 24일 (목) | 아직 집계 안 됨
 전면 준비 12월 25일 (금) | 아직 집계 안 됨
 적군 토벌 12월 26일 (토) | 아직 집계 안 됨

@@ -1,21 +1,21 @@
 VIEW Week of Dec 21–26
 SUMMARY
-붕어빵123 leads the alliance with 62.5M over 3 days
-25 commanders missed minimums 44 times
-13 zero days, from 8 commanders
-Consider1234, FranchiseIce, GSXRRyder, LilBunbun, Shan lex, Strength N Honor and ULTRA Vegeta missed minimums every day
+ChocoNugget leads the alliance with 85.9M over 4 days
+26 commanders missed minimums 52 times
+16 zero days, from 8 commanders
+GSXRRyder, Shan lex and ULTRA Vegeta missed minimums every day
 King Tupezilla, Schrödingers cat and Twiigy the snowman joined the alliance
 Canadian Rock Star, Dmaddox26 and Twiigied Egg left the alliance
-Best days: Drone Day (Mon) and Research Day (Wed), 83 of 97 hit the minimum each
+Best day: Hero Day (Thu), 89 of 97 hit the minimum
 Worst day: Building Day (Tue), 81 of 97 hit the minimum
 FIGURES
-2.03B
+3.32B
 alliance total
 98
 commanders ranked
-73
+72
 hit 3.6M minimum every day
-25
+26
 missed mins at least once
 HEAD
 Day
@@ -28,7 +28,7 @@ ROWS
 Drone Day Mon Dec 21 | 715.7M | 83 of 97– | 14 | 5▼1 | 붕어빵123 45.8M
 Building Day Tue Dec 22 | 557.7M | 81 of 97▼2% | 16 | 4▼1 | Twiigy the snowman 21.7M
 Research Day Wed Dec 23 | 756.7M | 83 of 97▲2% | 14 | 4▼1 | Law Prime 30.8M
-Hero Day Thu Dec 24 | Not counted yet
+Hero Day Thu Dec 24 | 1.29B | 89 of 97– | 8 | 3▼1 | MHJT 50.9M
 Total Mobilization Fri Dec 25 | Not counted yet
 Buster Day Sat Dec 26 | Not counted yet
 NOTES

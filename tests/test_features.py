@@ -1065,6 +1065,31 @@ class Features(unittest.TestCase):
             self.go(view)
             self.assertTrue(self.page.is_hidden("#duelStrategy"))
 
+    def test_F41_commander_alliance_role(self):
+        self.page.set_viewport_size({"width": 375, "height": 800})
+        self.page.route("**/data/alliance-roles.json", lambda r: r.fulfill(json={
+            "2026-12-14": {"P033": "R2", "P027": "R3"}, "2026-12-21": {"P033": "R4"}
+        }))
+        self.open("#week-2026-12-14")
+        badge = self.page.locator('#rows .cm:has(a[href*="id=P033"]) .alliance-role')
+        self.assertEqual(badge.count(), 1)
+        self.assertEqual(badge.get_attribute("data-role"), "R2")
+        self.assertTrue(badge.is_visible())
+        self.go("#week-2026-12-07")
+        self.assertEqual(self.page.locator(".alliance-role").count(), 0)
+        self.go("#all-time/ko")
+        self.assertEqual(badge.get_attribute("data-role"), "R4")
+        self.assertEqual(self.page.locator(".alliance-role").count(), 1)
+        self.assertIn("연맹", badge.get_attribute("aria-label"))
+        self.page.goto(self.base + "commander/?id=P033")
+        self.page.wait_for_selector("#dayRecord")
+        self.assertEqual(self.page.get_attribute("h1 .alliance-role", "data-role"), "R4")
+        self.page.click("#lang")
+        self.assertIn("2026-12-21", self.page.get_attribute("h1 .alliance-role", "title"))
+        self.page.route("**/data/alliance-roles.json", lambda r: r.abort())
+        self.open("#all-time")
+        self.assertEqual(self.page.locator(".alliance-role").count(), 0)
+
     def test_every_feature_has_a_test(self):
         listed = set(re.findall(r"\*\*(F\d\d)\*\*", (ROOT / "rankings/FEATURES.md").read_text(encoding="utf-8")))
         tested = {m[5:8] for m in dir(self) if m.startswith("test_F")}

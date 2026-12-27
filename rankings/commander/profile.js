@@ -1,5 +1,6 @@
 import {allianceDuelHistory,duelDays as days,duelDate as dayDate} from '../../shared/alliance-duel.js';
 import {readTrainMail,allianceTrainHistory} from '../../shared/alliance-trains.js';
+import {loadAllianceRoles,allianceRoleBadge} from '../../shared/alliance-roles.js';
 import {commanderDirectory,getCommanderProfile} from '../../shared/commanders.js';
 const $=selector=>document.querySelector(selector);
 
@@ -74,11 +75,12 @@ function showDetails(selector,title,count,headers,rows){
   rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody>';
 }
 
-function render({name,aliases:names,allianceDuel:profile,trips,throughDate}){
+function render({allianceRole,name,aliases:names,allianceDuel:profile,trips,throughDate}){
  const {scores,dayRecord,weekRecord,current,best,missed,zeros}=profile;
  document.documentElement.lang=t('en','ko');
  document.title=name+' · KLZN';
  $('h1').textContent=name;
+ if(allianceRole)$('h1').append(allianceRoleBadge(allianceRole,korean));
  $('#back').setAttribute('aria-label',t('Back','뒤로'));
  $('#back').href=t('../','../#/ko');
  $('#lang').textContent=t('한국어','English');
@@ -128,7 +130,10 @@ async function start(){
   read('../../trains/data/alliance-trains.csv').then(readTrainMail).catch(()=>null)
  ]);
  const commanders=commanderDirectory(directory);
- const files=await Promise.all(weeks.map(w=>read('../data/weeks/'+w.week+'.json')));
+ const [files,commanderAllianceRole]=await Promise.all([
+  Promise.all(weeks.map(w=>read('../data/weeks/'+w.week+'.json'))),
+  loadAllianceRoles(commanders).catch(()=>null)
+ ]);
  const duel=allianceDuelHistory(weeks,files,commanders);
  const trains=trainRows ? allianceTrainHistory(trainRows,commanders) : null;
  const url=new URL(location.href);
@@ -139,7 +144,7 @@ async function start(){
   url.searchParams.set('id',id);
   url.hash=korean?'ko':'';
   history.replaceState(null,'',url);
-  render(profile);
+  render({...profile,allianceRole:commanderAllianceRole?.(id)});
  }
  $('#lang').onclick=()=>{korean=!korean;update()};
  update();

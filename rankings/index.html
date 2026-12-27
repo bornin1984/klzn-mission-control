@@ -210,7 +210,7 @@ import {profileLink,rememberProfileSource} from '../shared/profile-links.js';
 import {allianceDuelHistory, duelDays as DAYS} from '../shared/alliance-duel.js';
 import {commanderDirectory} from '../shared/commanders.js';
 {
-const THEMES={Mon:'Drone',Tue:'Building',Wed:'Research',Thu:'Hero',Fri:'Total Mob.',Sat:'Buster'};
+const DUEL_EVENT_LABEL_EN={Mon:'Drone',Tue:'Building',Wed:'Research',Thu:'Hero',Fri:'Mobilization',Sat:'Buster'};
 const THEME={Mon:'Drone Day',Tue:'Building Day',Wed:'Research Day',Thu:'Hero Day',Fri:'Total Mobilization',Sat:'Buster Day'};
 const START=Date.UTC(2026,10,30);
 let LANG='en';const KO=()=>LANG==='ko';const tx=(en,ko)=>KO()?ko:en;const LOC=()=>KO()?'ko-KR':'en-US';
@@ -312,6 +312,12 @@ function refreshCalendar(){
 setInterval(refreshCalendar,60000);
 document.addEventListener('visibilitychange',refreshCalendar);
 
+function incompleteWeekNotice(recordedDays){
+ const missing=DAYS.filter(day=>!recordedDays.has(day));
+ if(KO())return DAYS.length+'일 중 '+recordedDays.size+'일 집계 · '+missing.map(day=>THEME_KO[day]).join(', ')+' 기록 없음';
+ const events=new Intl.ListFormat('en').format(missing.map(day=>DUEL_EVENT_LABEL_EN[day]));
+ return recordedDays.size+' of '+DAYS.length+' days recorded · '+events+' data unavailable';
+}
 function missingCapture(day){
  return !cur.got.has(day)&&(cur.status==='incomplete'||DAYS.indexOf(day)<DAYS.indexOf(cur.last.day));
 }
@@ -323,7 +329,7 @@ function show(v){
  const L=cur.list,lead=L[0],all=v==='all';
  const incomplete=!all&&cur.status==='incomplete';
  $('weekStatus').hidden=!incomplete;
- $('weekStatus').textContent=incomplete?tx('Incomplete week · '+cur.got.size+' of 6 days recorded','주간 기록 누락 · 6일 중 '+cur.got.size+'일 집계'):'';
+ $('weekStatus').textContent=incomplete?incompleteWeekNotice(cur.got):'';
  const gaps=all?WEEKS.some(hasCaptureGap):hasCaptureGap(v);
  $('title').textContent=all?tx('KLZN all-time summary','KLZN 전체 기간 요약'):tx('KLZN summary, week of ','KLZN 주간 요약, ')+md(dateOf(v,'Mon'));
  {const dt=cur.days;

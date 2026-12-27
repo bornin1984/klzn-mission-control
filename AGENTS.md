@@ -17,6 +17,8 @@ Sean (`bornin1984`) maintains this public repository for [KLZN] Killzone in **La
 - **Commander profiles.** The standalone page at `rankings/commander/?id=<player ID>` combines scores and trains for one commander. Link names from rankings and train history by canonical ID using `shared/profile-links.js`. Keep unconfirmed names as text. Keep derived numbers out of permanent storage.
 - **Publication.** After a merge to `main`, [the workflow](.github/workflows/publish.yml) runs checks and copies selected files into `_site/`. A failed check leaves the last successful site live. Files excluded from Pages are still public on GitHub. Keep private material out of this repository.
 
+Record ideas Sean wants to revisit in the [project roadmap](roadmap.md). Wait for Sean to request implementation before building a roadmap item.
+
 Only add a home page or new tools when Sean asks.
 
 ## Shared data architecture

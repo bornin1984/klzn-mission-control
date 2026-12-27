@@ -968,8 +968,7 @@ class Features(unittest.TestCase):
         self.open(h(week))
         self.assertEqual(self.table()[0][2:], ["100", "0", "0", "5", "5"])
         self.assertEqual(self.table()[1][2:], ["40", "1", "1", "2", "2"])
-        self.assertIn("Incomplete week", self.page.inner_text("#weekStatus"))
-        self.assertIn("5 of 6", self.page.inner_text("#weekStatus"))
+        self.assertEqual(self.page.inner_text("#weekStatus"), "5 of 6 days recorded · Research data unavailable")
         self.assertIn("recorded day", self.page.inner_text("#figs"))
         self.go(h(week) + "/by-day")
         self.assertIn("Missing", self.page.inner_text("#rows"))
@@ -977,12 +976,28 @@ class Features(unittest.TestCase):
         self.assertIn("missing", self.page.locator("#days .dy").nth(2).get_attribute("title"))
         self.assertIn("missing", self.page.locator("#days .dy .sr").nth(2).text_content())
         self.go(h(week) + "/ko")
-        self.assertIn("기록 누락", self.page.inner_text("#weekStatus"))
+        self.assertEqual(self.page.inner_text("#weekStatus"), "6일 중 5일 집계 · 테크 연구 기록 없음")
         self.go(h(following))
         self.assertTrue(self.page.is_hidden("#weekStatus"))
         self.assertEqual(self.table()[0][-2:], ["6", "6"])
         self.go("#all-time")
         self.assertEqual(self.table()[0][2:], ["120", "0", "0", "6", "6"])
+
+    def test_F38_unavailable_events_on_phone(self):
+        self.page.set_viewport_size({"width": 375, "height": 800})
+        week = "2026-12-21"
+        self.gap_page({week: DAYS[:4]}, "2026-12-27T02:01:00Z")
+        self.open(h(week))
+        for suffix, expected in [
+            ("", "4 of 6 days recorded · Mobilization and Buster data unavailable"),
+            ("/ko", "6일 중 4일 집계 · 전면 준비, 적군 토벌 기록 없음"),
+        ]:
+            if suffix:
+                self.go(h(week) + suffix)
+            status = self.page.locator("#weekStatus")
+            self.assertTrue(status.is_visible())
+            self.assertEqual(status.inner_text(), expected)
+            self.assertTrue(status.evaluate("el => el.scrollWidth <= el.clientWidth"))
 
     def test_F38_missing_saturday_at_reset(self):
         week = "2026-12-07"
@@ -991,7 +1006,7 @@ class Features(unittest.TestCase):
         self.assertIn("Not counted yet", self.page.inner_text("#rows"))
         self.page.clock.set_fixed_time("2026-12-13T02:00:00Z")
         self.page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
-        self.assertIn("Incomplete week", self.page.inner_text("#weekStatus"))
+        self.assertEqual(self.page.inner_text("#weekStatus"), "5 of 6 days recorded · Buster data unavailable")
         self.assertIn("Missing", self.page.inner_text("#rows"))
 
     def test_every_feature_has_a_test(self):

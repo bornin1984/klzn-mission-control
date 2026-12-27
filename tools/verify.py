@@ -36,9 +36,9 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def load_json(path):
+def load_json(path, *, object_pairs_hook=None):
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=object_pairs_hook)
     except Exception as e:  # noqa: BLE001
         fail(f"{path.relative_to(ROOT)}: not valid JSON ({e})")
         return None
@@ -357,9 +357,40 @@ def check_kill_identities(week, rows, commander_ids_by_name, directory):
             fail(f"{rel} rank {rank}: duplicate player ID {canonical}")
         seen.add(canonical)
         check_commander_name(commander_ids_by_name, name, canonical, f"{rel} rank {rank}")
+    return {pid for _, pid in identities}
 
 
-def check_strength_ranking_kills(commander_ids_by_name, directory):
+ALLIANCE_ROLES = "data/alliance-roles.json"
+
+
+def check_alliance_roles(ids_by_week, base_ref):
+    path = ROOT / ALLIANCE_ROLES
+    if not ids_by_week and not path.exists():
+        return
+    def unique_roles(pairs):
+        records = dict(pairs)
+        if len(records) != len(pairs):
+            raise ValueError("duplicate alliance role key")
+        return records
+
+    history = load_json(path, object_pairs_hook=unique_roles)
+    if not isinstance(history, dict) or set(history) != set(ids_by_week):
+        fail(f"{ALLIANCE_ROLES}: expected one set of alliance roles per weekly kill capture")
+        return
+    for week, roles in history.items():
+        if not isinstance(roles, dict) or set(roles) != ids_by_week[week]:
+            fail(f"{ALLIANCE_ROLES} {week}: player IDs must match the kill identities")
+        elif any(role not in ("R1", "R2", "R3", "R4", "R5") for role in roles.values()):
+            fail(f"{ALLIANCE_ROLES} {week}: expected R1 through R5")
+    if base_ref:
+        previous = subprocess.run(["git", "show", f"{base_ref}:{ALLIANCE_ROLES}"], cwd=ROOT, capture_output=True)
+        if previous.returncode == 0:
+            for week, roles in json.loads(previous.stdout).items():
+                if history.get(week) != roles:
+                    fail(f"{ALLIANCE_ROLES} {week}: past alliance roles changed since {base_ref}")
+
+
+def check_strength_ranking_kills(commander_ids_by_name, directory, base_ref=None):
     """kills/captures/<Monday>.csv: Alliance > Strength Ranking > Kills, read once a week after the week closes.
 
     <Monday> is the Week Of of the week that just closed. Rows are Rank,Commander,Kills exactly as the game showed them.
@@ -368,6 +399,7 @@ def check_strength_ranking_kills(commander_ids_by_name, directory):
     import datetime
     folder = ROOT / STRENGTH_RANKING_KILLS_DIR
     captured_weeks = set()
+    ids_by_week = {}
     for path in sorted(folder.glob("*")) if folder.exists() else []:
         rel = path.relative_to(ROOT)
         week = path.stem
@@ -406,10 +438,11 @@ def check_strength_ranking_kills(commander_ids_by_name, directory):
             if name in seen:
                 fail(f"{rel}: {name} appears twice")
             seen.add(name)
-        check_kill_identities(week, rows, commander_ids_by_name, directory)
+        ids_by_week[week] = check_kill_identities(week, rows, commander_ids_by_name, directory)
         shots = ROOT / "screenshots" / "klzn-kills" / week
         if not (shots.exists() and any(p.is_file() for p in shots.iterdir())):
             fail(f"{rel}: no screenshots in screenshots/klzn-kills/{week}/")
+    check_alliance_roles(ids_by_week, base_ref)
     for path in sorted((ROOT / KILL_IDENTITIES_DIR).glob("*")):
         if path.suffix != ".csv" or path.stem not in captured_weeks:
             fail(f"{path.relative_to(ROOT)} has no capture")
@@ -495,7 +528,7 @@ def main():
     final_weeks, names, directory = check_rankings()
     alliance_train_shot_times = check_screenshots()
     check_alliance_trains(args.base, alliance_train_shot_times, names, directory)
-    check_strength_ranking_kills(names, directory)
+    check_strength_ranking_kills(names, directory, args.base)
     check_player_notes()
     check_locks(final_weeks, args.base)
     if errors:

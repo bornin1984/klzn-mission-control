@@ -391,6 +391,10 @@ class StrengthRankingKillsTampering(unittest.TestCase):
         self.ids = self.repo / "kills/identities" / self.capture.name
         self.ids.parent.mkdir(exist_ok=True)
         self.ids.write_text("Rank,Player ID\n1,P001\n2,P002\n3,P003\n")
+        self.roles = self.repo / "data/alliance-roles.json"
+        self.history = json.loads(self.roles.read_text()) if self.roles.exists() else {}
+        self.history[self.MONDAY] = {"P001": "R4", "P002": "R2", "P003": "R1"}
+        self.roles.write_text(json.dumps(self.history))
         self.add_shot("kills_01.jpg")
 
     def tearDown(self):
@@ -420,6 +424,32 @@ class StrengthRankingKillsTampering(unittest.TestCase):
         r = run_verify(self.repo)
         self.assertNotEqual(r.returncode, 0, r.stdout)
         self.assertIn(contains, r.stdout)
+
+    def test_alliance_roles_require_matching_ids_and_valid_roles(self):
+        for invalid in ({"P001": "R1"}, {"P001": "R0", "P002": "R2", "P003": "R3"},
+                        {"P001": "R1", "P002": "R2", "P004": "R3"}):
+            self.history[self.MONDAY] = invalid
+            self.roles.write_text(json.dumps(self.history))
+            self.expect_fail("alliance-roles.json")
+        del self.history[self.MONDAY]
+        self.roles.write_text(json.dumps(self.history))
+        self.expect_fail("alliance-roles.json")
+
+    def test_duplicate_alliance_role_rejected(self):
+        self.lock_all()
+        self.roles.write_text(self.roles.read_text().replace('"P001": "R4"', '"P001": "R3", "P001": "R4"'))
+        self.expect_fail("duplicate alliance role key")
+
+    def test_protect_past_alliance_roles(self):
+        self.lock_all()
+        subprocess.run(["git", "init", "-q"], cwd=self.repo, check=True)
+        subprocess.run(["git", "add", "data/alliance-roles.json"], cwd=self.repo, check=True)
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base"], cwd=self.repo, check=True)
+        self.history[self.MONDAY]["P001"] = "R3"
+        self.roles.write_text(json.dumps(self.history))
+        r = run_verify(self.repo, "--base", "HEAD")
+        self.assertIn("past alliance roles changed", r.stdout)
+        self.assertNotEqual(r.returncode, 0)
 
     def test_missing_kill_identities(self):
         self.ids.unlink()

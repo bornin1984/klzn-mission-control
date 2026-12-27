@@ -9,6 +9,7 @@ Exit code 0 means every check passed. Anything else means do not publish.
 Uses only the Python standard library, so any machine with Python 3 can run it.
 """
 import argparse
+from datetime import date
 import csv
 import hashlib
 import io
@@ -110,6 +111,18 @@ def check_rankings():
 
     for commander_id, current_name in pl.items():
         check_commander_name(commander_ids_by_name, current_name, commander_id, "data/players.json")
+
+    strategies = index.get("strategyByWeek", {})
+    if not isinstance(strategies, dict):
+        fail("rankings/data/index.json: strategyByWeek must map Mondays to win or save")
+    else:
+        for monday, strategy in strategies.items():
+            try:
+                valid = WEEK_RE.fullmatch(monday) and date.fromisoformat(monday).weekday() == 0
+            except ValueError:
+                valid = False
+            if not valid or strategy not in ("win", "save"):
+                fail(f"rankings/data/index.json: strategyByWeek needs a Monday and win or save, got {monday!r} and {strategy!r}")
 
     weeks = [w.get("week") for w in index.get("weeks", [])]
     if weeks != sorted(weeks) or len(set(weeks)) != len(weeks):

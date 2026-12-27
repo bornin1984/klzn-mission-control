@@ -244,6 +244,7 @@ const md=dt=>KO()?dt.toLocaleDateString('ko-KR',{month:'long',day:'numeric',time
 const mdn=dt=>dt.toLocaleDateString(LOC(),{month:KO()?'long':'short',day:'numeric',timeZone:'UTC'});
 const mdy=dt=>dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 
+let duelStrategyByWeek={};
 let tab='totals',H=[],WEEKS=[],MINS=[],directory,view='',sortK='total',dir=-1,q='',cur=null;
 const $=id=>document.getElementById(id);
 
@@ -385,7 +386,10 @@ function show(v){
  $('figs').innerHTML=figs.map(f=>'<div class="fg"><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('');
  const dEl=$('days');dEl.hidden=all;
  if(!all){
-  dEl.innerHTML='<span class="lbl">'+tx('Days counted','집계된 날')+'</span>'+DAYS.map(d=>{
+  const strategy=duelStrategyByWeek[v];
+  const label=strategy==='win'?tx('Win week','승리 목표 주간'):strategy==='save'?tx('Save week','저축 주간'):'';
+  const strategyPrefix=label?'<strong id="duelStrategy">'+label+'</strong> · ':'';
+  dEl.innerHTML='<span class="lbl">'+strategyPrefix+tx('Days counted','집계된 날')+'</span>'+DAYS.map(d=>{
    const on=cur.got.has(d),missing=missingCapture(d);
    const state=on?tx('counted','집계됨'):missing?tx('missing','기록 누락'):tx('not counted yet','아직 집계 안 됨');
    return '<span class="dy'+(on?' on':'')+'" title="'+esc(md(dateOf(v,d)))+': '+state+'"><i aria-hidden="true"></i>'+dayLab(d)+'<span class="sr"> '+state+'</span></span>';
@@ -480,6 +484,7 @@ $('lang').addEventListener('click',()=>{LANG=KO()?'en':'ko';applyStatic();fillPi
 
 Promise.all([fetch('data/index.json').then(r=>r.json()),fetch('../data/players.json').then(r=>r.json()).catch(()=>({}))]).then(([ix,pl])=>{
  directory=commanderDirectory(pl);
+ duelStrategyByWeek=ix.strategyByWeek||{};
  MINS=(ix.weeks||[]).slice().sort((a,b)=>a.week<b.week?-1:1);
  return Promise.all(MINS.map(x=>fetch('data/weeks/'+encodeURIComponent(x.week)+'.json').then(r=>r.json())));
 }).then(files=>{

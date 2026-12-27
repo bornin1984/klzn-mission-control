@@ -18,7 +18,7 @@ Live page: https://bornin1984.github.io/klzn-mission-control/rankings/
 |---|---|---|
 | `captures/<Monday>/<day>.csv` | `Rank,Commander,Points`, one row per commander, names exactly as shown in game | Locked as soon as it is added. Day file names: `mon.csv` .. `sat.csv` |
 | `data/weeks/<Monday>.json` | `{"week":"<Monday>","rows":[["Mon",1,"Name",52921495,"P001"], ...]}`, Mon..Sat order, rank order | Must equal the captures exactly (day, rank, name, points). Locked once all six days are in |
-| `data/index.json` | `{"weeks":[{"week":"<Monday>","min":3600000,"irl":["P009"]}, ...]}`, oldest first | `irl` (optional) lists player IDs off for real-life reasons that week |
+| `data/index.json` | `{"weeks":[{"week":"<Monday>","min":3600000,"irl":["P009"]}], "strategyByWeek":{"<Monday>":"win"}}`, oldest first | `irl` (optional) lists player IDs off for real-life reasons that week |
 | `../data/players.json` | `{"merged":{"P120":"P045"},"players":{"P001":"Current name"}}` | Every ID in any week file must be here. `merged` maps a duplicate ID to the real one, so locked week files never need editing |
 | `index.html` | The page | Do not change unless Sean asks |
 
@@ -33,7 +33,7 @@ After Saturday's 9 PM Eastern reset or a later week, a partial week is incomplet
 1. Write the capture CSV to `captures/<Monday>/<day>.csv` exactly as read from the game. Save every screenshot you read it from to `../screenshots/klzn-rankings/<Monday>/<game day>_<day>_daily-rank_NN.jpg` (01, 02, … in the order taken). Keep the format as taken: `.jpg` for phone-mirroring captures, `.png` for Sean's own screenshots. Never convert. Days captured before Dec 16, 2026 have no screenshots.
 2. Match every name to a player ID. Same name as before means same ID. For every new name, ask Sean whether it is a rename of a missing player or a new player, and wait for his answer. A new player gets the next number (highest `P` number plus 1, three digits).
 3. Add that day's rows to `data/weeks/<Monday>.json` (create it for a new week), with the IDs.
-4. New week: add `{"week":"<Monday>","min":<minimum>}` to the end of `data/index.json`. Keep `irl` entries as Sean gives them.
+4. New week: add `{"week":"<Monday>","min":<minimum>}` to the end of `data/index.json`. Keep `irl` entries as Sean gives them. Preserve the top-level `strategyByWeek` map. Record only Sean’s declared `win` or `save` strategy by Monday date, even before that week starts. Omit unknown strategies. Never infer strategy from points or add an entry to `weeks` before the first capture.
 5. Set each ID's current name in `../data/players.json` to the name shown on the latest captured day.
 6. Run `python3 ../tools/lock.py` from this folder, or `python3 tools/lock.py` from the repo root. It locks the new capture and screenshots, and the week file only if all six days are in.
 7. Run all checks (root `AGENTS.md`). The All time and current-week snapshots will change because there is new data: run `python3 tests/test_pages.py --update`, then confirm in the diff that only those snapshots changed and that no finished week's snapshot changed.

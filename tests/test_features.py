@@ -1043,6 +1043,28 @@ class Features(unittest.TestCase):
         self.assertNotIn("led the alliance", self.page.inner_text("#sum"))
         self.assertIn("Missing", self.page.inner_text("#rows"))
 
+    def test_F40_duel_strategy(self):
+        self.page.set_viewport_size({"width": 375, "height": 800})
+        weeks = {"2026-12-07": DAYS, "2026-12-14": DAYS, "2026-12-21": DAYS[:4]}
+        self.gap_page(weeks, "2026-12-27T03:00:00Z")
+        self.page.route("**/rankings/data/index.json", lambda route: route.fulfill(json={
+            "weeks": [{"week": w, "min": 10} for w in weeks],
+            "strategyByWeek": {"2026-12-14": "win", "2026-12-21": "save", "2026-12-28": "win"},
+        }))
+        self.open()
+        self.assertEqual(self.page.input_value("#view"), "2026-12-21")
+        self.assertEqual(self.page.locator('#view option[value="2026-12-28"]').count(), 0)
+        self.assertIn("Mobilization and Buster", self.page.inner_text("#weekStatus"))
+        for week, en, ko in [("2026-12-21", "Save week", "저축 주간"), ("2026-12-14", "Win week", "승리 목표 주간")]:
+            for suffix, label in [("", en), ("/ko", ko)]:
+                self.go(h(week) + suffix)
+                self.assertEqual(self.page.locator("#duelStrategy").count(), 1)
+                self.assertEqual(self.page.inner_text("#duelStrategy"), label)
+                self.assertTrue(self.page.is_visible("#duelStrategy"))
+        for view in (h("2026-12-07"), "#all-time"):
+            self.go(view)
+            self.assertTrue(self.page.is_hidden("#duelStrategy"))
+
     def test_every_feature_has_a_test(self):
         listed = set(re.findall(r"\*\*(F\d\d)\*\*", (ROOT / "rankings/FEATURES.md").read_text(encoding="utf-8")))
         tested = {m[5:8] for m in dir(self) if m.startswith("test_F")}

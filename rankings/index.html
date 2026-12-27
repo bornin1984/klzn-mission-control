@@ -325,7 +325,8 @@ function missingCapture(day){
 function show(v){
  view=v;cur=build(v);
  $('view').value=v;
- if(all0(v))tab='totals';$('seg').hidden=all0(v);[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tab));setHash();
+ if(all0(v)&&tab==='days'){tab='totals';resetSort()}
+ $('seg').hidden=all0(v);[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tab));
  const L=cur.list,lead=L[0],all=v==='all';
  const incomplete=!all&&cur.status==='incomplete';
  $('weekStatus').hidden=!incomplete;
@@ -349,6 +350,7 @@ function show(v){
    '지휘관 '+zc+'명, 0점 '+zd+'회']:[linkedName(lead)+(all?' leads all time with '+short(lead.total):midwk?' leads the alliance with '+short(lead.total)+' over '+nd0+(nd0===1?' day':' days'):' led the alliance with '+short(lead.total)),
    pl(mc,'commander')+' missed minimums '+pl(md2,'time'),
    pl(zd,'zero day')+', from '+pl(zc,'commander')];
+  if(!all&&gaps)items.shift(); // A partial total cannot establish the weekly leader.
   items.push(
    ...(()=>{if(!showDayComparisons)return [];
     const ev=L.filter(p=>p.days===nd0&&p.missed===nd0&&!p.irl).sort(byName).map(linkedName);if(!ev.length)return [];if(KO())return [ev.join(', ')+(gaps?': 기록된 모든 날 최소 기준 미달':': 매일 최소 기준 미달')];const j=ev.length===1?ev[0]:ev.slice(0,-1).join(', ')+' and '+ev[ev.length-1];return [j+(gaps?' missed minimums every recorded day':' missed minimums every day')]})(),
@@ -399,14 +401,24 @@ function show(v){
 const tbody=$('rows');
 {const setBar=()=>document.documentElement.style.setProperty('--barh',$('bar').offsetHeight+'px');setBar();window.addEventListener('resize',setBar);try{new ResizeObserver(setBar).observe($('bar'))}catch(e){}}
 const all0=v=>v==='all';
-function setHash(){try{const hash='#'+(view==='all'?'all-time':'week-'+view+(tab==='days'?'/by-day':''))+(KO()?'/ko':'');if(location.hash!==hash)history.replaceState(null,'',hash)}catch(e){}}
+const defaultSort={totals:['total',-1],days:['day',1]};
+function resetSort(){[sortK,dir]=defaultSort[tab]}
+function setHash(){
+ const [key,direction]=defaultSort[tab];
+ const sort=sortK===key&&dir===direction?'':'/'+sortK+(dir===1?'-asc':'-desc');
+ const base=view==='all'?'all-time':'week-'+view+(tab==='days'?'/by-day':'');
+ const hash='#'+base+sort+(KO()?'/ko':'');
+ if(location.hash===hash)return;
+ try{history.replaceState(null,'',hash)}catch(e){/* Keep sorting usable if history updates are blocked. */}
+}
 const COLS_EN={totals:[['rank','Rank'],['name','Name'],['total','Total'],['zeros','Zero days'],['missed','Missed minimums'],['cur','Current streak'],['best','Best streak']],days:[['day','Day'],['total','Alliance total'],['hit','Hit minimum'],['missed','Missed'],['zeros','Zeros'],['top','Top commander']]};
 const COLS_KO={totals:[['rank','순위'],['name','이름'],['total','합계'],['zeros','0점 일수'],['missed','최소 기준 미달'],['cur','현재 연속'],['best','최고 연속']],days:[['day','요일'],['total','연맹 합계'],['hit','기준 달성'],['missed','미달'],['zeros','0점'],['top','1위 지휘관']]};
 const val=(r,k)=>k==='top'?r.topP:r[k];
 function render(){
  if(!cur)return;
  const cols=(KO()?COLS_KO:COLS_EN)[tab];
- if(!cols.some(c=>c[0]===sortK)){sortK=tab==='days'?'day':'total';dir=tab==='days'?1:-1}
+ if(!cols.some(c=>c[0]===sortK))resetSort();
+ setHash();
  $('head').innerHTML='<tr>'+cols.map(c=>'<th><button type="button" data-k="'+c[0]+'"'+(c[0]===sortK?' aria-sort="'+(dir<0?'descending':'ascending')+'"':'')+'>'+c[1]+'</button></th>').join('')+'</tr>';
  const days=tab==='days';$('roster').classList.toggle('dayv',days);
  $('q').hidden=days;$('note1').hidden=days;if(days)$('note3').hidden=true;else $('note3').hidden=!cur.list.some(p=>p.irl);
@@ -441,12 +453,28 @@ function render(){
  tbody.innerHTML=list.length?list.map(row).join(''):'<tr><td colspan="'+cols.length+'" class="empty">'+tx('No commander matches that name.','일치하는 지휘관이 없습니다.')+'</td></tr>';
 }
 $('head').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;if(sortK===k)dir=-dir;else{sortK=k;dir=(k==='rank'||k==='name'||k==='day')?1:-1}render()});
-$('seg').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||b.dataset.t===tab)return;tab=b.dataset.t;sortK=tab==='days'?'day':'total';dir=tab==='days'?1:-1;[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));setHash();render()});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||b.dataset.t===tab)return;tab=b.dataset.t;resetSort();[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 $('view').addEventListener('change',e=>show(e.target.value));
 
 function fillPicker(){$('view').innerHTML=WEEKS.map(w=>{const lo={d:'Mon'},hi={d:'Sat'};return '<option value="'+esc(w)+'">'+(KO()?esc(mdn(dateOf(w,lo.d)))+'~'+esc(dateOf(w,lo.d).getUTCMonth()===dateOf(w,hi.d).getUTCMonth()?dateOf(w,hi.d).getUTCDate()+'일':mdn(dateOf(w,hi.d)))+' 주간':'Week of '+esc(mdn(dateOf(w,lo.d)))+'–'+esc(dateOf(w,lo.d).getUTCMonth()===dateOf(w,hi.d).getUTCMonth()?String(dateOf(w,hi.d).getUTCDate()):mdn(dateOf(w,hi.d))))+'</option>'}).join('')+'<option value="all">'+tx('All time','전체 기간')+'</option>';$('view').setAttribute('aria-label',tx('Choose a week or all time','주 또는 전체 기간 선택'))}
-function fromHash(){let h=location.hash.slice(1);const ko=h.endsWith('/ko');if(ko)h=h.slice(0,-3);LANG=ko?'ko':'en';applyStatic();const bd=h.endsWith('/by-day');if(bd)h=h.slice(0,-7);tab=bd?'days':'totals';if(bd!==(sortK==='day'||sortK==='hit'||sortK==='top')){sortK=bd?'day':'total';dir=bd?1:-1}[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tab));if(h==='all-time')return 'all';if(h.startsWith('week-')&&WEEKS.includes(h.slice(5)))return h.slice(5);return WEEKS[0]}
+function fromHash(){
+ const parts=location.hash.slice(1).split('/');
+ const base=parts.shift();
+ LANG=parts.at(-1)==='ko'?parts.pop():'en';
+ applyStatic();
+ const week=base.startsWith('week-')&&WEEKS.includes(base.slice(5))?base.slice(5):null;
+ tab=week&&parts[0]==='by-day'?'days':'totals';
+ if(tab==='days')parts.shift();
+ resetSort();
+ const sort=parts.length===1&&parts[0].match(/^([a-z]+)-(asc|desc)$/);
+ if((week||base==='all-time')&&sort&&COLS_EN[tab].some(([key])=>key===sort[1])){
+  sortK=sort[1];
+  dir=sort[2]==='asc'?1:-1;
+ }
+ [...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tab));
+ return base==='all-time'?'all':week||WEEKS[0];
+}
 window.addEventListener('hashchange',()=>{const l=LANG,v=fromHash();if(l!==LANG){fillPicker();show(v)}else if(v!==view)show(v);else render()});
 $('lang').addEventListener('click',()=>{LANG=KO()?'en':'ko';applyStatic();fillPicker();show(view)});
 
@@ -460,10 +488,8 @@ Promise.all([fetch('data/index.json').then(r=>r.json()),fetch('../data/players.j
  capturedDays=duel.capturedDays;
  WEEKS=[...new Set(H.map(r=>r.week))].sort().reverse();
  const v0=fromHash();
- const saved=rememberProfileSource(()=>({sortK,dir,search:$('q').value}));
+ const saved=rememberProfileSource(()=>({search:$('q').value}));
  if(saved){
-  sortK=saved.sortK;
-  dir=saved.dir;
   $('q').value=saved.search;
   q=saved.search.trim().toLowerCase();
  }

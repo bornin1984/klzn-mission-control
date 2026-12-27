@@ -323,6 +323,9 @@ class Features(unittest.TestCase):
             line = self.sum_lines()[0]
             if v == "all":
                 want = f"{top['name']} leads all time with {short(top['total'])}"
+            elif D.has_gap(v):
+                self.assertFalse(any("led the alliance" in x or "leads the alliance" in x for x in self.sum_lines()))
+                continue
             elif D.finished(v):
                 want = f"{top['name']} led the alliance with {short(top['total'])}"
             else:
@@ -335,14 +338,14 @@ class Features(unittest.TestCase):
             self.open(h(v))
             L = D.players(v)
             want = f"{plural(sum(1 for p in L if p['missed']), 'commander')} missed minimums {plural(sum(p['missed'] for p in L), 'time')}"
-            self.assertEqual(self.sum_lines()[1], want, v)
+            self.assertEqual(self.sum_lines()[1 - int(v != "all" and D.has_gap(v))], want, v)
 
     def test_F11_zero_days_line(self):
         for v in VIEWS:
             self.open(h(v))
             L = D.players(v)
             want = f"{plural(sum(p['zeros'] for p in L), 'zero day')}, from {plural(sum(1 for p in L if p['zeros']), 'commander')}"
-            self.assertEqual(self.sum_lines()[2], want, v)
+            self.assertEqual(self.sum_lines()[2 - int(v != "all" and D.has_gap(v))], want, v)
 
     def test_F12_missed_every_day_line(self):
         for v in VIEWS:
@@ -535,6 +538,33 @@ class Features(unittest.TestCase):
         self.page.click("#head button[data-k='name']")
         n = [r[1].rstrip("*").casefold() for r in self.table()]
         self.assertEqual(n[0], min(n))
+
+    def test_F23_share_sort_links(self):
+        week = h(D.weeks[0])
+        for base, default in [("#all-time", "total-desc"), (week + "/by-day", "day-asc")]:
+            self.open(base)
+            keys = self.page.locator("#head button").evaluate_all("buttons => buttons.map(b => b.dataset.k)")
+            for key in keys:
+                for _ in range(2):
+                    button = self.page.locator(f"#head button[data-k='{key}']")
+                    button.click()
+                    order = button.get_attribute("aria-sort")
+                    token = key + ("-asc" if order == "ascending" else "-desc")
+                    expected = base if token == default else base + "/" + token
+                    self.assertEqual(self.page.evaluate("location.hash"), expected)
+                    rows = self.table()
+                    self.page.reload()
+                    self.page.wait_for_selector("#rows tr")
+                    self.assertEqual(button.get_attribute("aria-sort"), order)
+                    self.assertEqual(self.table(), rows)
+        self.go(week + "/missed-desc/ko")
+        self.assertEqual(self.page.get_attribute("#head [data-k=missed]", "aria-sort"), "descending")
+        self.page.click("#lang")
+        self.assertTrue(self.page.url.endswith(week + "/missed-desc"))
+        for suffix in ("", "/bogus-desc", "/day-asc"):
+            self.go(week + suffix)
+            self.assertTrue(self.page.url.endswith(week))
+            self.assertEqual(self.page.get_attribute("#head [data-k=total]", "aria-sort"), "descending")
 
     def test_F24_search(self):
         self.open("#all-time")
@@ -802,7 +832,7 @@ class Features(unittest.TestCase):
         self.page.click("#back")
         self.page.wait_for_selector("#rows a")
         self.page.wait_for_function("y => Math.abs(scrollY-y)<3", arg=scroll_y, timeout=3000)
-        self.assertTrue(self.page.url.endswith("#all-time/ko"))
+        self.assertTrue(self.page.url.endswith("#all-time/name-asc/ko"))
         self.assertEqual(self.page.input_value("#q"), D.current["P033"])
         self.assertEqual(self.page.get_attribute('#head [data-k="name"]', "aria-sort"), "ascending")
         self.open("#week-2026-12-14/by-day")
@@ -997,6 +1027,8 @@ class Features(unittest.TestCase):
             status = self.page.locator("#weekStatus")
             self.assertTrue(status.is_visible())
             self.assertEqual(status.inner_text(), expected)
+            self.assertNotIn("연맹 1위" if suffix else "led the alliance", self.page.inner_text("#sum"))
+            self.assertIn("최소 기준 1회 미달" if suffix else "missed minimums", self.sum_lines()[0])
             self.assertTrue(status.evaluate("el => el.scrollWidth <= el.clientWidth"))
 
     def test_F38_missing_saturday_at_reset(self):
@@ -1004,9 +1036,11 @@ class Features(unittest.TestCase):
         self.gap_page({week: DAYS[:-1]}, "2026-12-13T01:59:00Z")
         self.open(h(week) + "/by-day")
         self.assertIn("Not counted yet", self.page.inner_text("#rows"))
+        self.assertIn("leads the alliance", self.sum_lines()[0])
         self.page.clock.set_fixed_time("2026-12-13T02:00:00Z")
         self.page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
         self.assertEqual(self.page.inner_text("#weekStatus"), "5 of 6 days recorded · Buster data unavailable")
+        self.assertNotIn("led the alliance", self.page.inner_text("#sum"))
         self.assertIn("Missing", self.page.inner_text("#rows"))
 
     def test_every_feature_has_a_test(self):

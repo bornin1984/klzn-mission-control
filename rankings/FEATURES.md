@@ -18,7 +18,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 ## Summary
 
-9. **F09** First line names the leader: "X leads the alliance with N over D days" while the week is in progress, "X led the alliance with N" for a finished week, "X leads all time with N" on All time.
+9. **F09** Omit the leader line for weeks with missing records. Otherwise the first line names the leader: "X leads the alliance with N over D days" while the week is in progress, "X led the alliance with N" for a finished week, "X leads all time with N" on All time.
 10. **F10** "N commanders missed minimums M times".
 11. **F11** "N zero days, from M commanders".
 12. **F12** From three recorded days onward, "A, B and C missed minimums every day": only commanders ranked every counted day who missed every day, never anyone off for IRL.
@@ -38,7 +38,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 20. **F20** Each commander's total, zero days and missed minimums equal the data.
 21. **F21** Current and best streaks equal the data: consecutive days at or above the minimum, from Nov 30, 2026, Sundays and uncaptured dates skipped.
 22. **F22** Rows start sorted by total, highest first, with ranks 1 to N.
-23. **F23** Clicking a column heading sorts by it; clicking again reverses.
+23. **F23** Clicking a column heading sorts by it. Clicking again reverses the order. Shared links preserve the column and direction before any /ko suffix, e.g. #all-time/missed-desc. Default sorts keep the original short links.
 24. **F24** Search filters by name, ignoring case. No match shows "No commander matches that name."
 25. **F25** `*` marks commanders with fewer days than most (joined or left mid-period), with a note explaining it.
 26. **F26** `**` marks commanders off for IRL, with a note. The note shows only when someone is marked.

@@ -69,3 +69,5 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 38. **F38** An incomplete week displays its recorded day count and names the unavailable Alliance Duel events in English and Korean. Only six captured days qualify for full-week comparisons and a week lock. Keep daily results and partial sums, skip roster comparisons across gaps, and count streaks across recorded days only. A Saturday capture, Saturday reset (9 PM Eastern) or a later week closes the week.
 
 39. **F39** Commander names in the summary, Totals, By day and train history open the matching live profile by canonical player ID in the selected language. Keep podium names and unmatched conductors as plain text. Use the train chevron for dates. The back arrow returns to the previous view with filters, sort and scroll preserved, or to rankings for a direct visit.
+
+40. **F40** The executive summary shows the declared Win week or Save week beside Days counted in English and Korean. Hide the label on All time and when no plan was declared. A scheduled strategy alone never creates a rankings week.

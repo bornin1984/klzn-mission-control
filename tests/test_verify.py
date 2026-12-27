@@ -58,6 +58,21 @@ class CommanderIdentityTests(unittest.TestCase):
         self.assertIn(message, result.stdout)
         return result.stdout
 
+    def test_duel_strategy_can_precede_captures(self):
+        self.add_week("2026-12-21", [("Nova", "P001")])
+        self.assertEqual(self.check_identities().returncode, 0)
+        path = self.repo / "rankings/data/index.json"
+        def verify(strategies):
+            path.write_text(json.dumps({"weeks": self.weeks, "strategyByWeek": strategies}))
+            return run_verify(self.repo)
+        result = verify({"2026-12-21": "save", "2026-12-28": "win"})
+        self.assertEqual(result.returncode, 0, result.stdout)
+        for invalid in ([], {"2026-12-21": "won"}, {"2026-12-29": "win"}, {"2026-12-99": "save"}):
+            with self.subTest(invalid=invalid):
+                result = verify(invalid)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("strategyByWeek", result.stdout)
+
     def test_only_complete_weeks_lock_but_each_capture_locks_immediately(self):
         monday = "2026-12-07"
         self.add_week(monday, [("Nova", "P001")])

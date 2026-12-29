@@ -29,18 +29,18 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 ## Key figures and podium
 
-17. **F17** Four figures: alliance total, commanders ranked, hit the minimum every day, commanders who missed the minimum at least once.
-18. **F18** The podium shows the top three by total.
+17. **F17** The four figures show alliance total, commanders ranked, who hit the minimum every day and who missed at least once. All time keeps historical contributions in the totals but counts only current commanders as ranked.
+18. **F18** The podium and leader line use only ranked commanders, ordered by total.
 
 ## Totals table
 
 19. **F19** Columns: Rank, Name, Total, Zero days, Missed minimums, Current streak, Best streak.
 20. **F20** Each commander's total, zero days and missed minimums equal the data.
 21. **F21** Current and best streaks equal the data: consecutive days at or above the minimum, from Nov 30, 2026, Sundays and uncaptured dates skipped.
-22. **F22** Rows start sorted by total, highest first, with ranks 1 to N.
-23. **F23** Clicking a column heading sorts by it. Clicking again reverses the order. Shared links preserve the column and direction before any /ko suffix, e.g. #all-time/missed-desc. Default sorts keep the original short links.
+22. **F22** Rows start sorted by total, highest first, with ranks 1 to N. On All time only, rank the latest recorded roster by canonical ID. Keep former members searchable in gray rows with a dash for rank after all ranked members.
+23. **F23** Clicking a column heading sorts by it. Clicking again reverses the order within each group. Shared links preserve the column and direction before any /ko suffix, e.g. #all-time/missed-desc. Default sorts keep the original short links.
 24. **F24** Search filters by name, ignoring case. No match shows "No commander matches that name."
-25. **F25** `*` marks commanders with fewer days than most (joined or left mid-period), with a note explaining it.
+25. **F25** On weekly views only, `*` marks commanders with fewer days than most (joined or left mid-period), with a note explaining it.
 26. **F26** `**` marks commanders off for IRL, with a note. The note shows only when someone is marked.
 27. **F27** Week views show the name used that week. All time shows each player's current name.
 

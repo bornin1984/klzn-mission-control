@@ -133,6 +133,8 @@ td{padding:8px;border-bottom:1px solid var(--rule);text-align:right;vertical-ali
 .alliance-role{display:inline-block;vertical-align:middle;margin-left:.38em;padding:.17em .32em;border-radius:3px;background:#e1e5cf;color:#41512c;font:700 .78em/1 Barlow,sans-serif;white-space:nowrap}
 .alliance-role::before{content:attr(data-role)}
 td.cm{text-align:left;font-weight:600;overflow-wrap:anywhere}
+tr.former td{background:#e5e5e1;color:#595b57}
+tr.former .track i{background:#898c86}
 td.rk{color:var(--mute);width:3.5em}
 .tot{min-width:9.5em}
 .tot .num{font-weight:700;font-size:16px}
@@ -306,6 +308,7 @@ function show(v){
  if(all0(v)&&tab==='days'){tab='totals';resetSort()}
  $('seg').hidden=all0(v);[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tab));
  const L=cur.list,lead=L[0],all=v==='all';
+ const ranked=L.filter(p=>!p.former);
  const incomplete=!all&&cur.status==='incomplete';
  $('weekStatus').hidden=!incomplete;
  $('weekStatus').textContent=incomplete?incompleteWeekNotice(cur.got):'';
@@ -352,14 +355,14 @@ function show(v){
   $('sum').innerHTML=items.map(t=>'<li>'+t+'</li>').join('')}
  const lg=dt=>KO()?md(dt):dt.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})+' '+dt.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
  const yr=dateOf(cur.last.week,cur.last.day).getUTCFullYear(),span=KO()?yr+'년 '+lg(dateOf(cur.first.week,cur.first.day))+' ~ '+lg(dateOf(cur.last.week,cur.last.day)):lg(dateOf(cur.first.week,cur.first.day))+' to '+lg(dateOf(cur.last.week,cur.last.day))+', '+yr;
- $('sub').textContent=!all?'':KO()?'기록된 모든 주 합계, '+span+' ('+cur.weeks+'주). 각 날은 그 주의 최소 기준으로 판단합니다.':'Every tracked week added together, '+span+' ('+cur.weeks+(cur.weeks===1?' week':' weeks')+'). Each day is judged by that week\'s minimum.';
+ $('sub').textContent=!all?'':KO()?span+' ('+cur.weeks+'주). 현재 연맹원만 순위에 표시됩니다. 합계에는 이전 연맹원도 포함되며 각 주의 최소 기준을 적용합니다.':span+' ('+cur.weeks+(cur.weeks===1?' week':' weeks')+'). Only current members are ranked. Totals include former members. Each week’s minimum applies.';
  $('sub').hidden=!all;
  $('podlead').textContent=all?tx('Top three all time','전체 기간 상위 3명'):'';$('podlead').hidden=!all;
- $('pod').innerHTML=[1,0,2].filter(i=>L[i]).map(i=>'<div class="pd"><div class="nm">'+esc(L[i].name)+'</div><div class="pts num">'+short(L[i].total)+'</div><div class="blk">'+(i+1)+'</div></div>').join('');
+ $('pod').innerHTML=[1,0,2].filter(i=>ranked[i]).map(i=>'<div class="pd"><div class="nm">'+esc(ranked[i].name)+'</div><div class="pts num">'+short(ranked[i].total)+'</div><div class="blk">'+(i+1)+'</div></div>').join('');
  const tot=L.reduce((a,p)=>a+p.total,0);
  const clean=L.filter(p=>(gaps?p.days===cur.dayCount:!p.part)&&p.missed===0).length,miss=L.filter(p=>p.missed>0).length;
  const mins=[...new Set((all?WEEKS:[v]).map(minFor))],mlab=mins.length===1?short(mins[0]):'';
- const figs=KO()?[[short(tot),'연맹 합계'],[L.length,'랭킹 지휘관 수'],[clean,(gaps?'기록된 모든 날 ':'매일 ')+(mlab?mlab+' ':'')+'최소 기준 달성'],[miss,'하루 이상 미달']]:[[short(tot),'alliance total'],[L.length,'commanders ranked'],[clean,'hit '+(mlab?mlab+' ':'the ')+(gaps?'minimum every recorded day':'minimum every day')],[miss,'missed mins at least once']];
+ const figs=KO()?[[short(tot),'연맹 합계'],[ranked.length,'랭킹 지휘관 수'],[clean,(gaps?'기록된 모든 날 ':'매일 ')+(mlab?mlab+' ':'')+'최소 기준 달성'],[miss,'하루 이상 미달']]:[[short(tot),'alliance total'],[ranked.length,'commanders ranked'],[clean,'hit '+(mlab?mlab+' ':'the ')+(gaps?'minimum every recorded day':'minimum every day')],[miss,'missed mins at least once']];
  $('figs').innerHTML=figs.map(f=>'<div class="fg"><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('');
  const dEl=$('days');dEl.hidden=all;
  if(!all){
@@ -373,7 +376,7 @@ function show(v){
   }).join('');
  }
  markToday();
- $('note1').textContent=all?tx('* Not in the alliance for every tracked day, so their total does not cover every day.','* 기록된 모든 날에 연맹에 있지 않아, 합계에 모든 날이 포함되지 않았습니다.'):tx('* Joined or left the alliance during the week, so their total does not cover every day.','* 이번 주 중 연맹에 가입하거나 탈퇴하여, 합계에 모든 날이 포함되지 않았습니다.');
+ $('note1').textContent=all?'':tx('* Joined or left the alliance during the week, so their total does not cover every day.','* 이번 주 중 연맹에 가입하거나 탈퇴하여, 합계에 모든 날이 포함되지 않았습니다.');
  {const n3=$('note3'),any=L.some(p=>p.irl);n3.hidden=!any;n3.textContent=any?tx('** Missed some days this week because IRL','** 개인 사정(IRL)으로 이번 주 일부 날 불참'):'';}
  $('note2').textContent=KO()?'연속: 최소 기준 이상을 연속으로 달성한 날 수입니다. 기록 첫날인 2026년 11월 30일(월)부터 '+(all?'마지막 기록일까지':'이번 주 마지막 날까지')+' 세며, 일요일은 건너뜁니다.':'Streaks: consecutive days at or above the minimum, counted from Monday, Nov 30, 2026, the first day tracked'+(all?', through the latest day captured.':', through the end of this week.')+' Sundays are skipped.';
  render();
@@ -402,7 +405,7 @@ function render(){
  setHash();
  $('head').innerHTML='<tr>'+cols.map(c=>'<th><button type="button" data-k="'+c[0]+'"'+(c[0]===sortK?' aria-sort="'+(dir<0?'descending':'ascending')+'"':'')+'>'+c[1]+'</button></th>').join('')+'</tr>';
  const days=tab==='days';$('roster').classList.toggle('dayv',days);
- $('q').hidden=days;$('note1').hidden=days;if(days)$('note3').hidden=true;else $('note3').hidden=!cur.list.some(p=>p.irl);
+ $('q').hidden=days;$('note1').hidden=days||all0(view);if(days)$('note3').hidden=true;else $('note3').hidden=!cur.list.some(p=>p.irl);
  if(days){
   const dr=DAYS.map((d,i)=>{const on=cur.got.has(d),e=cur.list.filter(p=>p.day&&p.day[d]!=null);let top=null;for(const p of e)if(!top||p.day[d]>top.day[d])top=p;
    return {d,i,on,day:i,...duel.daily.get(view+'|'+d),top,topP:top?top.day[d]:-1}});
@@ -426,15 +429,15 @@ function render(){
   return;
  }
  $('note4').hidden=true;
- const max=cur.list[0].total||1;
+ const max=Math.max(1,...cur.list.map(r=>r.total));
  let list=cur.list.filter(r=>!q||r.name.toLowerCase().includes(q));
- list.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);const c=typeof x==='string'?x.localeCompare(y,undefined,{sensitivity:'base'}):x-y;return c*dir||b.total-a.total});
+ list.sort((a,b)=>{if(a.former!==b.former)return a.former?1:-1;const x=val(a,sortK),y=val(b,sortK);const c=typeof x==='string'?x.localeCompare(y,undefined,{sensitivity:'base'}):x-y;return c*dir||b.total-a.total});
  const badgeFor=id=>{
   const observation=commanderAllianceRole?.(id,all0(view)?undefined:view);
   return observation?allianceRoleBadge(observation,KO()).outerHTML:'';
  };
- const nm=r=>'<td class="rk num">'+r.rank+'</td><td class="cm">'+linkedName(r)+(r.part?'<span class="ast">*</span>':'')+(r.irl?'<span class="ast">**</span>':'')+badgeFor(r.id)+'</td>';
- const row=r=>'<tr>'+nm(r)+'<td class="tot"><span class="num">'+fmt(r.total)+'</span><div class="track"><i style="width:'+(r.total/max*100).toFixed(1)+'%"></i></div></td><td class="num'+(r.zeros?' bad':'')+'">'+r.zeros+'</td><td class="num'+(r.missed?' bad':'')+'">'+r.missed+'</td><td class="num">'+r.cur+'</td><td class="num">'+r.best+'</td></tr>';
+ const nm=r=>'<td class="rk num">'+(r.rank??'–')+'</td><td class="cm">'+linkedName(r)+(!all0(view)&&r.part?'<span class="ast">*</span>':'')+(r.irl?'<span class="ast">**</span>':'')+badgeFor(r.id)+'</td>';
+ const row=r=>(r.former?'<tr class="former" title="'+tx('Former member','이전 연맹원')+'">':'<tr>')+nm(r)+'<td class="tot"><span class="num">'+fmt(r.total)+'</span><div class="track"><i style="width:'+(r.total/max*100).toFixed(1)+'%"></i></div></td><td class="num'+(r.zeros?' bad':'')+'">'+r.zeros+'</td><td class="num'+(r.missed?' bad':'')+'">'+r.missed+'</td><td class="num">'+r.cur+'</td><td class="num">'+r.best+'</td></tr>';
  tbody.innerHTML=list.length?list.map(row).join(''):'<tr><td colspan="'+cols.length+'" class="empty">'+tx('No commander matches that name.','일치하는 지휘관이 없습니다.')+'</td></tr>';
 }
 $('head').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;if(sortK===k)dir=-dir;else{sortK=k;dir=(k==='rank'||k==='name'||k==='day')?1:-1}render()});

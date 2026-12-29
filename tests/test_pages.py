@@ -63,7 +63,9 @@ def expected():
             a["missed"] += pts < mn
         views[f"week-{wk}"] = {p["name"]: (p["total"], p["zeros"], p["missed"]) for p in per.values()}
     views["all-time"] = {names[i]: (a["total"], a["zeros"], a["missed"]) for i, a in allt.items()}
-    return views
+    last_day = max(rows, key=lambda r: DAYS.index(r[0]))[0]
+    current = {names[canon(r[4])] for r in rows if r[0] == last_day}
+    return views, current
 
 
 def table(page):
@@ -90,7 +92,7 @@ def snapshot(name, got):
 def main():
     SNAP.mkdir(parents=True, exist_ok=True)
     httpd, base = serve()
-    exp = expected()
+    exp, current = expected()
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         page = br.new_page(viewport={"width": 1280, "height": 900})
@@ -124,12 +126,18 @@ def main():
                         miss = sorted(set(want) ^ set(got))[:5]
                         diff = [n for n in want if n in got and got[n] != want[n]][:5]
                         problems.append(f"{view}: table does not match data. Names only on one side: {miss}. Different numbers: {diff}")
-                    ranks = [int(c[0]) for c in table(page)]
-                    totals = [int(c[2].replace(",", "")) for c in table(page)]
-                    if totals != sorted(totals, reverse=True):
-                        problems.append(f"{view}: rows are not in order of total")
-                    if ranks != list(range(1, len(ranks) + 1)):
-                        problems.append(f"{view}: rank column is not 1..{len(ranks)}")
+                    roster = table(page)
+                    ranked = current if view == "all-time" else set(want)
+                    for i, row in enumerate(roster):
+                        name = row[1].rstrip("*")
+                        if (name in ranked) != (i < len(ranked)):
+                            problems.append(f"{view}: wrong group for {name}")
+                        if row[0] != (str(i + 1) if name in ranked else "–"):
+                            problems.append(f"{view}: incorrect rank for {name}")
+                    for group in (roster[:len(ranked)], roster[len(ranked):]):
+                        totals = [int(c[2].replace(",", "")) for c in group]
+                        if totals != sorted(totals, reverse=True):
+                            problems.append(f"{view}: rows are not in order of total within group")
         br.close()
     httpd.shutdown()
     if errs:

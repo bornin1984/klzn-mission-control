@@ -116,12 +116,14 @@ class Data:
                 run = run + 1 if day in hits[p["id"]] else 0
                 best = max(best, run)
             p["best"], p["cur"] = best, run
-        lst = sorted(by.values(), key=lambda p: -p["total"])
+        for p in by.values():
+            p["former"] = v == "all" and p["ndn"] != last_day
+        lst = sorted(by.values(), key=lambda p: (p["former"], -p["total"]))
         cnt = Counter(p["days"] for p in lst)
         full = sorted(cnt, key=lambda k: (-cnt[k], -k))[0]
         irl = set() if v == "all" else {self.canon(i) for i in self.weeks_meta[v].get("irl", [])}
         for i, p in enumerate(lst):
-            p["rank"], p["part"], p["irl"] = i + 1, p["days"] < full, p["id"] in irl
+            p["rank"], p["part"], p["irl"] = (None if p["former"] else i + 1), p["days"] < full, p["id"] in irl
         return lst
 
     def day_stats(self, v):
@@ -489,7 +491,7 @@ class Features(unittest.TestCase):
             count = len(D.day_stats(v))
             eligible = [p for p in L if (p["days"] == count if D.has_gap(v) else not p["part"])]
             want = [[short(sum(p["total"] for p in L)), "alliance total"],
-                    [str(len(L)), "commanders ranked"],
+                    [str(sum(not p["former"] for p in L)), "commanders ranked"],
                     [str(sum(1 for p in eligible if p["missed"] == 0)), f"hit {mlab or 'the '}minimum {every}"],
                     [str(sum(1 for p in L if p["missed"] > 0)), "missed mins at least once"]]
             self.assertEqual(figs, want, v)
@@ -498,7 +500,7 @@ class Features(unittest.TestCase):
         for v in VIEWS:
             self.open(h(v))
             got = set(self.page.eval_on_selector_all("#pod .nm", "e=>e.map(x=>x.innerText.trim())"))
-            self.assertEqual(got, {p["name"] for p in D.players(v)[:3]}, v)
+            self.assertEqual(got, {p["name"] for p in D.players(v)[:3] if not p["former"]}, v)
 
     # ---------------------------------------------------------------- totals table
 
@@ -524,21 +526,46 @@ class Features(unittest.TestCase):
         for v in VIEWS:
             self.open(h(v))
             t = self.table()
-            totals = [int(r[2].replace(",", "")) for r in t]
-            self.assertEqual(totals, sorted(totals, reverse=True), v)
-            self.assertEqual([int(r[0]) for r in t], list(range(1, len(t) + 1)), v)
+            players = D.players(v)
+            self.assertEqual([r[1].rstrip("*") for r in t], [p["name"] for p in players], v)
+            self.assertEqual([r[0] for r in t], [str(p["rank"] or "–") for p in players], v)
+
+    def test_F22_former_leader(self):
+        week = "2026-12-07"
+        self.gap_page({week: ["Mon", "Tue"]}, "2026-12-09T12:00:00Z")
+        rows = [["Mon", 1, "Moon", 100, "P002"], ["Mon", 2, "Nova", 10, "P001"],
+                ["Tue", 1, "Nova", 0, "P001"]]
+        self.page.route("**/weeks/*.json", lambda r: r.fulfill(json={"week": week, "rows": rows}))
+        self.open("#all-time")
+        self.assertEqual([r[:2] for r in self.table()], [["1", "Nova"], ["–", "Moon"]])
+        self.assertEqual(self.page.locator("#pod .nm").all_text_contents(), ["Nova"])
+        self.assertIn("Nova leads all time", self.sum_lines()[0])
+        self.assertIn("Totals include former members", self.page.inner_text("#sub"))
+        self.assertEqual(self.page.locator("#figs b").nth(1).inner_text(), "1")
+        self.page.fill("#q", "Moon")
+        self.assertEqual(self.table()[0][:2], ["–", "Moon"])
+        self.assertEqual(self.page.locator("#rows .former").count(), 1)
+        self.page.fill("#q", "")
+        self.go(h(week))
+        self.assertEqual(self.table()[0][0], "1")
+        self.assertEqual(self.page.locator("#rows .former").count(), 0)
 
     def test_F23_sort_by_column(self):
         self.open("#all-time")
-        self.page.click("#head button[data-k='zeros']")
-        z = [int(r[3]) for r in self.table()]
-        self.assertEqual(z, sorted(z, reverse=True))
-        self.page.click("#head button[data-k='zeros']")
-        z = [int(r[3]) for r in self.table()]
-        self.assertEqual(z, sorted(z))
-        self.page.click("#head button[data-k='name']")
-        n = [r[1].rstrip("*").casefold() for r in self.table()]
-        self.assertEqual(n[0], min(n))
+        former = {p["name"] for p in D.players("all") if p["former"]}
+        for key in ("zeros", "name", "rank", "total", "missed", "cur", "best"):
+            for reverse in (True, False):
+                self.page.click(f"#head button[data-k='{key}']")
+                rows = self.table()
+                flags = [r[1] in former for r in rows]
+                self.assertEqual(flags, sorted(flags), key)
+                if key == "zeros":
+                    for group in (False, True):
+                        z = [int(r[3]) for r in rows if (r[1] in former) == group]
+                        self.assertEqual(z, sorted(z, reverse=reverse))
+                if key == "name" and reverse:
+                    names = [r[1].casefold() for r in rows if r[1] not in former]
+                    self.assertEqual(names[0], min(names))
 
     def test_F23_share_sort_links(self):
         week = h(D.weeks[0])
@@ -584,7 +611,9 @@ class Features(unittest.TestCase):
         for v in VIEWS:
             self.open(h(v))
             got = {r[1].rstrip("*") for r in self.table() if re.search(r"(?<!\*)\*$", r[1]) or r[1].endswith("***")}
-            want = {p["name"] for p in D.players(v) if p["part"]}
+            want = {p["name"] for p in D.players(v) if p["part"] and v != "all"}
+            if v == "all":
+                self.assertTrue(self.page.is_hidden("#note1"))
             self.assertEqual(got, want, v)
             if want:
                 self.assertTrue(self.page.inner_text("#note1").startswith("* "))

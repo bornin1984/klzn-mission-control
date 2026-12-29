@@ -45,7 +45,10 @@ h2{font-size:27px;margin:0}
 .headline b{font-size:14px;color:#4e632c}
 .calendar{display:grid;grid-template-columns:82px repeat(6,1fr);gap:6px;align-items:center;margin-top:14px}
 .calendar small{text-align:center;color:var(--muted);font-weight:600}
-.week{font-size:14px}
+.week{display:flex;align-items:center;gap:4px;font-size:14px;white-space:nowrap;min-height:32px}
+.week svg{width:15px;height:15px;flex:none;stroke:#527038;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.week .win{stroke:#946008}
+.week[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
 .cell{height:35px;border-radius:4px;color:white;font-size:17px;font-weight:700;background:#dcd9c9}
 .cell:focus-visible,.cell[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
 .hit{background:#597035}.miss{background:#efb945;color:#342805}.zero{background:#ac4934}.empty{color:#534f40}
@@ -92,7 +95,7 @@ footer{color:var(--muted);font-size:13px;margin-top:18px}
  #current{font-size:73px}
  .streak b{font-size:21px}
  .streak small{font-size:14px}
- .calendar{grid-template-columns:54px repeat(6,1fr);gap:5px}
+ .calendar{grid-template-columns:68px repeat(6,1fr);gap:5px}
  .legend{gap:7px 5px;font-size:12px}
  .brand{font-size:16px}
  #lang{padding:9px;font-size:13px}
@@ -104,6 +107,7 @@ footer{color:var(--muted);font-size:13px;margin-top:18px}
  .records{gap:9px}
 }
 @media(max-width:480px){
+ .legend{grid-template-columns:repeat(2,auto)}
  #mountain{width:225px;right:-10px}
  .identity{padding-bottom:24px}
  .subtitle{max-width:68%;font-size:14px}

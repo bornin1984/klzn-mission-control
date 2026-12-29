@@ -42,7 +42,7 @@ When Sean requests a note, append one CSV row to this file with the confirmed ca
 
 Read and follow [Git workflow](docs/git-workflow.md) before making changes. Assume concurrent agents. Use an isolated worktree and unique task branch from fresh remote main. Commit only your task. Never push to main or touch another agent's work. Integrate through sequential pull requests.
 
-**Sign your work.** End every commit message and PR description with `Agent-Session: <AI name> <chat start date> <4 random characters>`, e.g. `Agent-Session: Claude 2026-12-29 b41e`. Use one signature for the whole chat. Never include chat links or private details.
+**Sign your work.** End every commit message and PR description with `Agent-Session: <AI name> <chat start date> <4 random characters>`, e.g. `Agent-Session: Claude 2026-12-29 b41e`. Use one signature for the whole chat. Sub-agents add their role to the main chat's signature, e.g. `Claude 2026-12-29 b41e/reviewer`. Never include chat links or private details.
 
 **Clear, simple edits ship automatically through the PR process. Brainstorming stays in preview until Sean asks to publish.** Keep iterating in the same preview. Infer intent from context and default to preview when uncertain.
 

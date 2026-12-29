@@ -64,7 +64,7 @@ jobs:
         run: |
           pip install playwright==1.63.0
           python3 -m playwright install --only-shell chromium
-          python3 -m unittest tests/test_features.py -v
+          python3 -m unittest tests/test_features.py tests/test_publish.py -v
 
   build:
     needs: check
@@ -74,15 +74,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build site folder
-        run: |
-          mkdir _site
-          cp index.html _site/
-          mkdir _site/data
-          cp data/players.json data/alliance-roles.json _site/data/
-          cp -r shared rankings _site/
-          mkdir -p _site/trains/data
-          cp trains/index.html _site/trains/
-          cp trains/data/alliance-trains.csv _site/trains/data/
+        run: python3 tools/build_site.py "$GITHUB_SHA"
 
       - uses: actions/configure-pages@v5
 

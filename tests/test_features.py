@@ -148,7 +148,7 @@ class Data:
         came, gone = set(), set()
         for day in DAYS:
             today = wdate(v, day)
-            prior = today - timedelta(days=2 if day == "Mon" else 1)
+            prior = max((date for date in rosters if date < today), default=None)
             if today in rosters and prior in rosters:
                 came.update(rosters[today] - rosters[prior])
                 gone.update(rosters[prior] - rosters[today])
@@ -373,6 +373,7 @@ class Features(unittest.TestCase):
                 if not want:
                     self.assertIsNone(line, v)
                 else:
+                    self.assertIsNotNone(line, (v, want))
                     self.assertEqual(set(re.split(r", | and ", line[: -len(tail)])), set(want), v)
 
     def test_F13_leave_return_and_missing_capture(self):
@@ -384,7 +385,7 @@ class Features(unittest.TestCase):
         self.page.route("**/weeks/*.json", lambda route: route.fulfill(json={"week": week, "rows": rows}))
         self.open(h(week))
         changes = [line for line in self.sum_lines() if line.endswith((" joined the alliance", " left the alliance"))]
-        self.assertEqual(changes, ["Moon joined the alliance", "Moon left the alliance"])
+        self.assertEqual(changes, ["Moon and Star joined the alliance", "Moon left the alliance"])
 
     def test_F14_irl_line(self):
         for v in VIEWS:

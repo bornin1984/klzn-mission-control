@@ -1,9 +1,8 @@
 VIEW 12월 21일~26일 주간
 SUMMARY
-현재 연맹 1위: ChocoNugget (4일간 85.9M)
 지휘관 26명이 최소 기준 52회 미달
 지휘관 8명, 0점 16회
-GSXRRyder, Shan lex, ULTRA Vegeta: 매일 최소 기준 미달
+GSXRRyder, Shan lex, ULTRA Vegeta: 기록된 모든 날 최소 기준 미달
 연맹 가입: King Tupezilla, Schrödingers cat, Twiigy the snowman
 연맹 탈퇴: Canadian Rock Star, Dmaddox26, Twiigied Egg
 최고의 날: 영웅 육성 (목요일), 97명 중 89명 최소 기준 달성
@@ -14,7 +13,7 @@ FIGURES
 98
 랭킹 지휘관 수
 72
-매일 3.6M 최소 기준 달성
+기록된 모든 날 3.6M 최소 기준 달성
 26
 하루 이상 미달
 HEAD

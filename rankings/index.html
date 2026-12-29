@@ -130,7 +130,7 @@ th button{all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-bo
 th button[aria-sort]::after{content:" ▼";font-size:11px;color:var(--red)}
 th button[aria-sort=ascending]::after{content:" ▲"}
 td{padding:8px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:middle}
-.alliance-role{display:inline-block;vertical-align:middle;margin-left:.38em;padding:.17em .32em;border-radius:3px;background:#e1e5cf;color:#41512c;font:700 .78em/1 Barlow,sans-serif;white-space:nowrap}
+.alliance-role{display:inline-block;vertical-align:middle;margin-left:.38em;padding:.17em .32em;border:1px solid currentColor;border-radius:4px;color:light-dark(#705008,#ffda83);font:700 max(10px,.78em)/1 Barlow,sans-serif;white-space:nowrap}
 .alliance-role::before{content:attr(data-role)}
 td.cm{text-align:left;font-weight:600;overflow-wrap:anywhere}
 tr.former td{background:#e5e5e1;color:#595b57}
@@ -433,10 +433,10 @@ function render(){
  let list=cur.list.filter(r=>!q||r.name.toLowerCase().includes(q));
  list.sort((a,b)=>{if(a.former!==b.former)return a.former?1:-1;const x=val(a,sortK),y=val(b,sortK);const c=typeof x==='string'?x.localeCompare(y,undefined,{sensitivity:'base'}):x-y;return c*dir||b.total-a.total});
  const badgeFor=id=>{
-  const observation=commanderAllianceRole?.(id,all0(view)?undefined:view);
+  const observation=commanderAllianceRole?.(id,all0(view)||view===WEEKS[0]?undefined:view);
   return observation?allianceRoleBadge(observation,KO()).outerHTML:'';
  };
- const nm=r=>'<td class="rk num">'+(r.rank??'–')+'</td><td class="cm">'+linkedName(r)+(!all0(view)&&r.part?'<span class="ast">*</span>':'')+(r.irl?'<span class="ast">**</span>':'')+badgeFor(r.id)+'</td>';
+ const nm=r=>'<td class="rk num">'+(r.rank??'–')+'</td><td class="cm">'+linkedName(r)+badgeFor(r.id)+(!all0(view)&&r.part?'<span class="ast">*</span>':'')+(r.irl?'<span class="ast">**</span>':'')+'</td>';
  const row=r=>(r.former?'<tr class="former" title="'+tx('Former member','이전 연맹원')+'">':'<tr>')+nm(r)+'<td class="tot"><span class="num">'+fmt(r.total)+'</span><div class="track"><i style="width:'+(r.total/max*100).toFixed(1)+'%"></i></div></td><td class="num'+(r.zeros?' bad':'')+'">'+r.zeros+'</td><td class="num'+(r.missed?' bad':'')+'">'+r.missed+'</td><td class="num">'+r.cur+'</td><td class="num">'+r.best+'</td></tr>';
  tbody.innerHTML=list.length?list.map(row).join(''):'<tr><td colspan="'+cols.length+'" class="empty">'+tx('No commander matches that name.','일치하는 지휘관이 없습니다.')+'</td></tr>';
 }

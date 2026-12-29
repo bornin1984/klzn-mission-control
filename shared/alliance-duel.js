@@ -149,14 +149,15 @@ export function allianceDuelHistory(index, files, directory) {
       const day = all ? undefined : Object.fromEntries(scores.map(score => [score.day, score.points]));
       const days = scores.length;
       frequencies.set(days, (frequencies.get(days) ?? 0) + 1);
-      return {id, name, day, days, total, missed, zeros, best, current, irl: irl.has(id)};
+      const former = all && !recordedDays.at(-1).has(id);
+      return {id, name, day, days, former, total, missed, zeros, best, current, irl: irl.has(id)};
     });
     // The most common number of appearances defines full participation.
     // Use the higher day count when two counts occur equally often.
     const [full] = [...frequencies.keys()].sort((a, b) => frequencies.get(b) - frequencies.get(a) || b - a);
-    list.sort((a, b) => b.total - a.total);
+    list.sort((a, b) => a.former - b.former || b.total - a.total);
     list.forEach((player, i) => {
-      player.duelStanding = i + 1;
+      player.duelStanding = player.former ? null : i + 1;
       player.partial = player.days < full;
     });
     const days = all ? daily : new Map([...daily].filter(([key]) => key.startsWith(period + '|')));

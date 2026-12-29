@@ -1096,6 +1096,20 @@ class Features(unittest.TestCase):
 
     def test_F41_commander_alliance_role(self):
         self.page.set_viewport_size({"width": 375, "height": 800})
+        history = json.loads((ROOT / "data/alliance-roles.json").read_text(encoding="utf-8"))
+        latest = {D.canon(pid): role for pid, role in history[max(history)].items()}
+        self.open("#week-2026-12-14")
+        self.go("#all-time")
+        displayed = self.page.locator("#rows .cm").evaluate_all("""cells => Object.fromEntries(
+            cells.map(cell => [new URL(cell.querySelector('a').href).searchParams.get('id'),
+                               cell.querySelector('.alliance-role')?.dataset.role ?? null]))""")
+        self.assertEqual(displayed, {pid: latest.get(pid) for pid in {row["id"] for row in D.H}})
+
+        self.page.goto("about:blank")
+        # Freeze the rankings period so later roster changes cannot remove the example commander.
+        self.page.route("**/rankings/data/index.json", lambda r: r.fulfill(json={
+            "weeks": [D.weeks_meta[w] for w in sorted(D.weeks) if w <= "2026-12-28"]
+        }))
         self.page.route("**/data/alliance-roles.json", lambda r: r.fulfill(json={
             "2026-12-14": {"P033": "R2", "P027": "R3"}, "2026-12-21": {"P033": "R4"}
         }))
@@ -1104,6 +1118,19 @@ class Features(unittest.TestCase):
         self.assertEqual(badge.count(), 1)
         self.assertEqual(badge.get_attribute("data-role"), "R2")
         self.assertTrue(badge.is_visible())
+        self.go("#week-2026-12-28")
+        self.assertEqual(badge.count(), 1)
+        self.assertEqual(badge.get_attribute("data-role"), "R4")
+        self.assertIn("2026-12-21", badge.get_attribute("title"))
+        self.assertEqual(self.page.locator("#rows .alliance-role").count(), 1)
+        self.assertTrue(badge.evaluate("el => el.previousElementSibling.matches('a.profile-link')"))
+        for width in (320, 375, 390):
+            self.page.set_viewport_size({"width": width, "height": 800})
+            self.assertTrue(self.page.locator(".scroll").evaluate("el => el.scrollWidth <= el.clientWidth"))
+            self.assertTrue(badge.evaluate("""el => {
+                const rect = el.getBoundingClientRect(), cell = el.closest('td').getBoundingClientRect();
+                return rect.left >= cell.left && rect.right <= cell.right;
+            }"""))
         self.go("#week-2026-12-07")
         self.assertEqual(self.page.locator(".alliance-role").count(), 0)
         self.go("#all-time/ko")

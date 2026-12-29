@@ -72,6 +72,6 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 40. **F40** The executive summary shows the declared Win week or Save week beside Days counted in English and Korean. Hide the label on All time and when no plan was declared. A scheduled strategy alone never creates a rankings week.
 
-41. **F41** Show the commander’s R1–R5 alliance role beside their name on profiles and in the Totals table. Use only the selected week’s observation for weekly results and the latest roster snapshot for profiles and All time. Omit unknown badges. Show the observation week in the accessible label and tooltip. Keep badges out of summary sentences and the podium.
+41. **F41** Show the commander’s R1–R5 alliance role beside their name on profiles and in the Totals table. Use the latest roster snapshot for profiles, the newest rankings week and All time. For older weeks use only that week’s observation. Put the compact outlined badge before any asterisks and allow it to wrap within the name cell on phones. Omit unknown badges. Show the observation week in the accessible label and tooltip. Keep badges out of summary sentences and the podium.
 
 42. **F42** Commander consistency distinguishes a commander absent from a captured roster (beige dash), an uncaptured past day (gray question mark), and upcoming results (empty outline). Tapping the current open day shows In progress until the 9 PM Eastern reset. A later capture confirms earlier gaps. Only actual scores count toward consistency.

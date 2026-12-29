@@ -29,21 +29,41 @@ async function read(url){
  return url.endsWith('.csv')?response.text():response.json();
 }
 
-function showCalendar(profile,throughDate){
+function showCalendar(profile,throughDate,strategyByWeek){
  const {weeks:recent,days:observedDays,hits}=profile.consistency;
  $('#consistency').textContent=profile.calendar.length>8?t('Last 8 weeks','최근 8주'):t('Consistency','목표 달성');
  $('#rate').textContent=observedDays?t(hits+' of '+observedDays+' days met minimum',observedDays+'일 중 '+hits+'일 달성'):'';
- const labels={hit:t('Met','달성'),miss:t('Missed','미달'),zero:t('Zero','0점'),empty:t('Not on roster','명단에 없음'),unrecorded:t('Not recorded','미집계'),upcoming:t('Upcoming','예정')};
+ const labels={hit:t('Met minimums','최소 기준 달성'),miss:t('Missed minimums','최소 기준 미달'),zero:t('Zero points','0점'),empty:t('Not on roster','명단에 없음'),unrecorded:t('Data not recorded','데이터 미기록'),upcoming:t('Upcoming','예정')};
  const symbols={hit:'✓',miss:'!',zero:'0',empty:'–',unrecorded:'?',upcoming:''};
  let active=activeDuelDate();
  const pending=[];
  const grid=$('#calendar');
  grid.innerHTML='<small>'+t('Week','주')+'</small>'+t(days,['월','화','수','목','금','토']).map(d=>'<small>'+d+'</small>').join('');
  $('#info').textContent='';
+ function enableDetails(button){
+   button.setAttribute('aria-pressed','false');
+   button.onclick=()=>{
+    const wasSelected=button.getAttribute('aria-pressed')==='true';
+    grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+    button.setAttribute('aria-pressed',String(!wasSelected));
+    $('#info').textContent=wasSelected?'':button.getAttribute('aria-label');
+   };
+ }
  for(const {week,results,capturedDays} of recent){
-  const date=document.createElement('span');
+  const strategy=strategyByWeek[week];
+  const label=strategy==='win'?t('Win week','승리 목표 주간'):strategy==='save'?t('Save week','저축 주간'):'';
+  const date=document.createElement(label?'button':'span');
   date.className='week';
   date.textContent=stamp(week);
+  if(label){
+   date.title=label;
+   date.setAttribute('aria-label',stamp(week,true)+' · '+label);
+   const shape=strategy==='win'
+    ? '<path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-4 0h8"/>'
+    : '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v13c0 4 18 4 18 0V5M3 11c0 4 18 4 18 0"/>';
+   date.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 24 24" class="'+strategy+'">'+shape+'</svg>');
+   enableDetails(date);
+  }
   grid.append(date);
   results.forEach((score,i)=>{
    const cell=document.createElement('button');
@@ -61,13 +81,7 @@ function showCalendar(profile,throughDate){
    }
    describeDay();
    if(cell.classList.contains('upcoming'))pending.push(describeDay);
-   cell.setAttribute('aria-pressed','false');
-   cell.onclick=()=>{
-    const wasSelected=cell.getAttribute('aria-pressed')==='true';
-    grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
-    cell.setAttribute('aria-pressed',String(!wasSelected));
-    $('#info').textContent=wasSelected?'':cell.getAttribute('aria-label');
-   };
+   enableDetails(cell);
    grid.append(cell);
   });
  }
@@ -92,7 +106,7 @@ function showDetails(selector,title,count,headers,rows){
   rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody>';
 }
 
-function render({allianceRole,name,aliases:names,allianceDuel:profile,trips,throughDate}){
+function render({allianceRole,name,aliases:names,allianceDuel:profile,trips,throughDate,strategyByWeek}){
  const {scores,dayRecord,weekRecord,current,best,missed,zeros}=profile;
  document.documentElement.lang=t('en','ko');
  document.title=name+' · KLZN';
@@ -111,7 +125,7 @@ function render({allianceRole,name,aliases:names,allianceDuel:profile,trips,thro
   ['missed',missed,t('Missed minimums','최소 기준 미달')],
   ['zeros',zeros,t('Zero days','0점 일수')]
  ].map(([key,n,label])=>'<div><strong id="'+key+'">'+n+'</strong><small>'+label+'</small></div>').join('');
- const refreshCalendar=showCalendar(profile,throughDate);
+ const refreshCalendar=showCalendar(profile,throughDate,strategyByWeek);
  $('#personal').textContent=t('Personal bests','개인 최고 기록');
  $('#records').innerHTML=recordCard('day',t('Highest day','최고 일일 점수'),dayRecord,
   eventName(dayRecord.index)+' · '+stamp(dayRecord.date))+
@@ -143,7 +157,7 @@ if(history.length>1 && source && ['../','../../trains/'].some(path=>{
 }
 
 async function start(){
- const [{weeks},directory,trainRows]=await Promise.all([
+ const [{weeks,strategyByWeek={}},directory,trainRows]=await Promise.all([
   read('../data/index.json'),read('../../data/players.json'),
   read('../../trains/data/alliance-trains.csv').then(readTrainMail).catch(()=>null)
  ]);
@@ -163,7 +177,7 @@ async function start(){
   url.searchParams.set('id',id);
   url.hash=korean?'ko':'';
   history.replaceState(null,'',url);
-  refreshCalendar=render({...profile,allianceRole:commanderAllianceRole?.(id)});
+  refreshCalendar=render({...profile,strategyByWeek,allianceRole:commanderAllianceRole?.(id)});
  }
  $('#lang').onclick=()=>{korean=!korean;update()};
  update();

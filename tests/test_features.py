@@ -923,10 +923,10 @@ class Features(unittest.TestCase):
         self.assertEqual(self.page.inner_text("#missed"), "1")
         self.assertEqual(self.page.locator("#calendar .cell").all_text_contents(), ["✓", "✓", "?", "0", "✓", "✓"])
         self.page.click("#calendar .unrecorded")
-        self.assertIn("Not recorded", self.page.inner_text("#info"))
+        self.assertIn("Data not recorded", self.page.inner_text("#info"))
         self.page.click("#lang")
         self.page.click("#calendar .unrecorded")
-        self.assertIn("미집계", self.page.inner_text("#info"))
+        self.assertIn("데이터 미기록", self.page.inner_text("#info"))
 
     def test_F42_consistency_states(self):
         week = "2026-12-28"
@@ -944,12 +944,16 @@ class Features(unittest.TestCase):
         self.assertIn("In progress", self.page.inner_text("#info"))
         self.page.clock.set_fixed_time("2026-12-31T02:00:00Z")
         self.page.evaluate("window.dispatchEvent(new Event('focus'))")
-        self.assertIn("Not recorded", self.page.inner_text("#info"))
+        self.assertIn("Data not recorded", self.page.inner_text("#info"))
         self.assertEqual(cells.all_text_contents(), ["✓", "–", "?", "", "", ""])
         self.assertEqual(self.page.inner_text("#rate"), "1 of 1 days met minimum")
         for lang in ("en", "ko"):
             if lang == "ko":
                 self.page.click("#lang")
+            words = ["Met minimums", "Missed minimums", "Zero points", "Data not recorded"] if lang == "en" else [
+                "최소 기준 달성", "최소 기준 미달", "0점", "데이터 미기록"]
+            for word in words:
+                self.assertIn(word, self.page.inner_text("#legend"))
             self.assertEqual(self.page.locator("#legend i").all_text_contents()[-3:], ["–", "?", ""])
             self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
         self.assertIn("명단에 없음", cells.nth(1).get_attribute("aria-label"))
@@ -1122,6 +1126,21 @@ class Features(unittest.TestCase):
         for view in (h("2026-12-07"), "#all-time"):
             self.go(view)
             self.assertTrue(self.page.is_hidden("#duelStrategy"))
+
+        self.page.set_viewport_size({"width": 320, "height": 800})
+        self.page.goto(self.base + "commander/?id=P001")
+        self.page.wait_for_selector("#dayRecord")
+        self.assertEqual(self.page.locator("#calendar .week").count(), 3)
+        for labels in (["Win week", "Save week"], ["승리 목표 주간", "저축 주간"]):
+            badges = self.page.locator("button.week")
+            self.assertEqual(badges.count(), 2)
+            self.assertEqual(badges.locator("svg").evaluate_all("els=>els.map(e=>e.getAttribute('class'))"), ["win", "save"])
+            for i, label in enumerate(labels):
+                self.assertEqual(badges.nth(i).get_attribute("title"), label)
+                badges.nth(i).click()
+                self.assertIn(label, self.page.inner_text("#info"))
+            self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            self.page.click("#lang")
 
     def test_F41_commander_alliance_role(self):
         self.page.set_viewport_size({"width": 375, "height": 800})

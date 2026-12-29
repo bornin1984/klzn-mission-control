@@ -5,6 +5,16 @@ export function duelDate(week, index) {
   return new Date(Date.parse(week) + index * 86400000).toISOString().slice(0, 10);
 }
 
+// Compare calendar dates on the alliance's 9 PM Eastern reset, including DST.
+const easternClock = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric',
+  hour: 'numeric', hourCycle: 'h23'
+});
+export function activeDuelDate(now = new Date()) {
+  const t = Object.fromEntries(easternClock.formatToParts(now).map(p => [p.type, +p.value]));
+  return new Date(Date.UTC(t.year, t.month - 1, t.day + (t.hour >= 21 ? 1 : 0))).toISOString().slice(0, 10);
+}
+
 function summarizeDuelScores(scores) {
   let total = 0, missed = 0, zeros = 0;
   for (const score of scores) {

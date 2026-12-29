@@ -209,7 +209,7 @@ footer p{margin:0 0 6px}
 
 <script type="module">
 import {profileLink,rememberProfileSource} from '../shared/profile-links.js';
-import {allianceDuelHistory, duelDays as DAYS} from '../shared/alliance-duel.js';
+import {activeDuelDate,duelDate,allianceDuelHistory, duelDays as DAYS} from '../shared/alliance-duel.js';
 import {loadAllianceRoles,allianceRoleBadge} from '../shared/alliance-roles.js';
 import {commanderDirectory} from '../shared/commanders.js';
 {
@@ -254,15 +254,10 @@ const $=id=>document.getElementById(id);
 
 function minFor(w){let m=MINS[0]?MINS[0].min:0;for(const x of MINS)if(x.week<=w)m=x.min;return m}
 
-// Convert the Eastern wall clock to the same calendar scale as dateOf.
-// Saturday closes at 21:00 Eastern, including weeks with no Saturday capture.
-const easternClock=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',
- year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'});
 function weekStatus(week,days){
  if(days.size===DAYS.length)return 'complete';
  if(week!==WEEKS[0]||days.has('Sat'))return 'incomplete';
- const t=Object.fromEntries(easternClock.formatToParts(new Date()).map(p=>[p.type,+p.value]));
- const closed=Date.UTC(t.year,t.month-1,t.day,t.hour)>=dateOf(week,'Sat').getTime()+21*3600000;
+ const closed=activeDuelDate()>duelDate(week,5);
  return closed?'incomplete':'progress';
 }
 let duel,capturedDays;

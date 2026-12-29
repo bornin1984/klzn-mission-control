@@ -1,4 +1,4 @@
-import {allianceDuelHistory,duelDays as days,duelDate as dayDate} from '../../shared/alliance-duel.js';
+import {activeDuelDate,allianceDuelHistory,duelDays as days,duelDate as dayDate} from '../../shared/alliance-duel.js';
 import {readTrainMail,allianceTrainHistory} from '../../shared/alliance-trains.js';
 import {loadAllianceRoles,allianceRoleBadge} from '../../shared/alliance-roles.js';
 import {commanderDirectory,getCommanderProfile} from '../../shared/commanders.js';
@@ -29,11 +29,14 @@ async function read(url){
  return url.endsWith('.csv')?response.text():response.json();
 }
 
-function showCalendar(profile){
+function showCalendar(profile,throughDate){
  const {weeks:recent,days:observedDays,hits}=profile.consistency;
  $('#consistency').textContent=profile.calendar.length>8?t('Last 8 weeks','최근 8주'):t('Consistency','목표 달성');
  $('#rate').textContent=observedDays?t(hits+' of '+observedDays+' days met minimum',observedDays+'일 중 '+hits+'일 달성'):'';
- const labels={hit:t('Met','달성'),miss:t('Missed','미달'),zero:t('Zero','0점'),empty:t('Not ranked','순위 없음'),unrecorded:t('Not recorded','미집계')};
+ const labels={hit:t('Met','달성'),miss:t('Missed','미달'),zero:t('Zero','0점'),empty:t('Not on roster','명단에 없음'),unrecorded:t('Not recorded','미집계'),upcoming:t('Upcoming','예정')};
+ const symbols={hit:'✓',miss:'!',zero:'0',empty:'–',unrecorded:'?',upcoming:''};
+ let active=activeDuelDate();
+ const pending=[];
  const grid=$('#calendar');
  grid.innerHTML='<small>'+t('Week','주')+'</small>'+t(days,['월','화','수','목','금','토']).map(d=>'<small>'+d+'</small>').join('');
  $('#info').textContent='';
@@ -44,23 +47,37 @@ function showCalendar(profile){
   grid.append(date);
   results.forEach((score,i)=>{
    const cell=document.createElement('button');
-   const state=score?.status ?? (capturedDays.has(days[i])?'empty':'unrecorded');
-   cell.className='cell '+state;
-   cell.textContent={hit:'✓',miss:'!',zero:'0',empty:'–',unrecorded:''}[state];
-   const info=[stamp(dayDate(week,i),true),eventName(i),labels[state]];
-   if(score)info.push(points(score.points),t('Min ','최소 ')+compact(score.min));
-   cell.setAttribute('aria-label',info.join(' · '));
+   const dateKey=dayDate(week,i);
+   function describeDay(){
+    const state=score?.status ?? (capturedDays.has(days[i])?'empty':
+     dateKey<throughDate||dateKey<active?'unrecorded':'upcoming');
+    cell.className='cell '+state;
+    cell.textContent=symbols[state];
+    const label=state==='upcoming'&&dateKey===active?t('In progress','진행 중'):labels[state];
+    const info=[stamp(dateKey,true),eventName(i),label];
+    if(score)info.push(points(score.points),t('Min ','최소 ')+compact(score.min));
+    cell.setAttribute('aria-label',info.join(' · '));
+    if(cell.getAttribute('aria-pressed')==='true')$('#info').textContent=cell.getAttribute('aria-label');
+   }
+   describeDay();
+   if(cell.classList.contains('upcoming'))pending.push(describeDay);
    cell.setAttribute('aria-pressed','false');
    cell.onclick=()=>{
     const wasSelected=cell.getAttribute('aria-pressed')==='true';
     grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
     cell.setAttribute('aria-pressed',String(!wasSelected));
-    $('#info').textContent=wasSelected?'':info.join(' · ');
+    $('#info').textContent=wasSelected?'':cell.getAttribute('aria-label');
    };
    grid.append(cell);
   });
  }
- $('#legend').innerHTML=Object.entries(labels).map(([state,label])=>'<span><i class="'+state+'"></i>'+label+'</span>').join('');
+ $('#legend').innerHTML=Object.entries(labels).map(([state,label])=>'<span><i aria-hidden="true" class="'+state+'">'+symbols[state]+'</i>'+label+'</span>').join('');
+ return ()=>{
+  const now=activeDuelDate();
+  if(now===active)return;
+  active=now;
+  pending.forEach(refresh=>refresh());
+ };
 }
 
 function recordCard(kind,title,record,caption){
@@ -94,7 +111,7 @@ function render({allianceRole,name,aliases:names,allianceDuel:profile,trips,thro
   ['missed',missed,t('Missed minimums','최소 기준 미달')],
   ['zeros',zeros,t('Zero days','0점 일수')]
  ].map(([key,n,label])=>'<div><strong id="'+key+'">'+n+'</strong><small>'+label+'</small></div>').join('');
- showCalendar(profile);
+ const refreshCalendar=showCalendar(profile,throughDate);
  $('#personal').textContent=t('Personal bests','개인 최고 기록');
  $('#records').innerHTML=recordCard('day',t('Highest day','최고 일일 점수'),dayRecord,
   eventName(dayRecord.index)+' · '+stamp(dayRecord.date))+
@@ -109,6 +126,7 @@ function render({allianceRole,name,aliases:names,allianceDuel:profile,trips,thro
   (trips||[]).map(r=>[stamp(r.date.slice(0,10),true),escapeText(r.name)]));
  $('footer').textContent=t('VS through '+stamp(throughDate,true)+'. Zero days count as missed minimums. Weekly records require six scored days.',
   stamp(throughDate,true)+' 기준. 0점도 미달에 포함됩니다. 주간 최고 기록은 6일 모두 기록된 주만 반영합니다.');
+ return refreshCalendar;
 }
 
 // Use the previous entry only for a return to our rankings or trains page.
@@ -140,14 +158,17 @@ async function start(){
  const id=commanders.canonicalId(url.searchParams.get('id')||'P033');
  if(!duel.ids.has(id))throw Error('Unknown commander');
  const profile=getCommanderProfile(id,{directory:commanders,duel,trains});
+ let refreshCalendar;
  function update(){
   url.searchParams.set('id',id);
   url.hash=korean?'ko':'';
   history.replaceState(null,'',url);
-  render({...profile,allianceRole:commanderAllianceRole?.(id)});
+  refreshCalendar=render({...profile,allianceRole:commanderAllianceRole?.(id)});
  }
  $('#lang').onclick=()=>{korean=!korean;update()};
  update();
+ window.addEventListener('focus',()=>refreshCalendar());
+ setInterval(()=>refreshCalendar(),60000);
 }
 start().catch(error=>{
  console.error(error);

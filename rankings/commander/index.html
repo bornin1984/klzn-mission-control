@@ -48,12 +48,15 @@ h2{font-size:27px;margin:0}
 .week{font-size:14px}
 .cell{height:35px;border-radius:4px;color:white;font-size:17px;font-weight:700;background:#dcd9c9}
 .cell:focus-visible,.cell[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
-.hit{background:#597035}.miss{background:#efb945;color:#342805}.zero{background:#ac4934}.empty{color:#746f5e}
-.legend{display:flex;flex-wrap:wrap;gap:8px 14px;color:var(--muted);font-size:13px;margin:14px 0 0}
+.hit{background:#597035}.miss{background:#efb945;color:#342805}.zero{background:#ac4934}.empty{color:#534f40}
+.legend{display:grid;grid-template-columns:repeat(3,auto);gap:8px 14px;color:var(--muted);font-size:13px;margin:14px 0 0}
 .legend span{display:flex;align-items:center;gap:5px}
 i{display:inline-block;width:10px;height:10px;border-radius:2px}
 i.empty{background:#dcd9c9}
-.unrecorded{background:#d4d4d4}
+.unrecorded{background:#d4d4d4;color:#404040}
+.upcoming{background:transparent;border:1px solid #bcb69e}
+.legend i{display:inline-grid;place-items:center;width:15px;height:15px;font:700 12px/1 Arial,sans-serif}
+.legend .hit,.legend .zero{color:white}
 #info:not(:empty){margin-top:12px;padding:10px;background:var(--cream);border-left:3px solid #73884a;font-size:15px}
 .records{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 article{border:1px solid var(--line);background:var(--cream);border-radius:8px;padding:16px}
@@ -90,7 +93,7 @@ footer{color:var(--muted);font-size:13px;margin-top:18px}
  .streak b{font-size:21px}
  .streak small{font-size:14px}
  .calendar{grid-template-columns:54px repeat(6,1fr);gap:5px}
- .legend{gap:7px 10px;font-size:12px}
+ .legend{gap:7px 5px;font-size:12px}
  .brand{font-size:16px}
  #lang{padding:9px;font-size:13px}
  h2{font-size:24px}

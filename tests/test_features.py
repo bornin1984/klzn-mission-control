@@ -892,12 +892,40 @@ class Features(unittest.TestCase):
         self.assertEqual(self.page.inner_text("#current"), "2")
         self.assertEqual(self.page.inner_text("#zeros"), "1")
         self.assertEqual(self.page.inner_text("#missed"), "1")
-        self.assertEqual(self.page.locator("#calendar .cell").all_text_contents(), ["✓", "✓", "", "0", "✓", "✓"])
+        self.assertEqual(self.page.locator("#calendar .cell").all_text_contents(), ["✓", "✓", "?", "0", "✓", "✓"])
         self.page.click("#calendar .unrecorded")
         self.assertIn("Not recorded", self.page.inner_text("#info"))
         self.page.click("#lang")
         self.page.click("#calendar .unrecorded")
         self.assertIn("미집계", self.page.inner_text("#info"))
+
+    def test_F42_consistency_states(self):
+        week = "2026-12-28"
+        self.page.set_viewport_size({"width": 375, "height": 812})
+        self.gap_page({week: ["Mon", "Tue"]}, "2026-12-31T01:59:00Z")
+        rows = [["Mon", 1, "Nova", 10, "P001"], ["Tue", 1, "Moon", 0, "P002"]]
+        self.page.route("**/weeks/*.json", lambda r: r.fulfill(json={"week": week, "rows": rows}))
+        self.page.goto(self.base + "commander/?id=P001")
+        cells = self.page.locator("#calendar .cell")
+        cells.first.wait_for()
+        self.assertEqual(cells.all_text_contents(), ["✓", "–", "", "", "", ""])
+        self.assertIn("Not on roster", cells.nth(1).get_attribute("aria-label"))
+        self.assertIn("Upcoming", cells.nth(3).get_attribute("aria-label"))
+        cells.nth(2).click()
+        self.assertIn("In progress", self.page.inner_text("#info"))
+        self.page.clock.set_fixed_time("2026-12-31T02:00:00Z")
+        self.page.evaluate("window.dispatchEvent(new Event('focus'))")
+        self.assertIn("Not recorded", self.page.inner_text("#info"))
+        self.assertEqual(cells.all_text_contents(), ["✓", "–", "?", "", "", ""])
+        self.assertEqual(self.page.inner_text("#rate"), "1 of 1 days met minimum")
+        for lang in ("en", "ko"):
+            if lang == "ko":
+                self.page.click("#lang")
+            self.assertEqual(self.page.locator("#legend i").all_text_contents()[-3:], ["–", "?", ""])
+            self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        self.assertIn("명단에 없음", cells.nth(1).get_attribute("aria-label"))
+        self.assertIn("진행 중", cells.nth(3).get_attribute("aria-label"))
+        self.assertIn("예정", cells.nth(4).get_attribute("aria-label"))
 
     def test_unavailable_train_history_is_not_zero_trips(self):
         self.page.route("**/alliance-trains.csv", lambda r: r.abort())
@@ -957,7 +985,7 @@ class Features(unittest.TestCase):
         self.page.wait_for_selector("#dayRecord")
         self.assertEqual([self.page.inner_text("#" + k) for k in ("missed", "current", "best")], ["1", "1", "2"])
         self.assertIsNone(self.page.locator("#weekRecord").get_attribute("data-score"))
-        self.assertEqual(self.page.locator("#calendar .cell").all_text_contents()[-6:], ["!", "", "✓", "–", "✓", ""])
+        self.assertEqual(self.page.locator("#calendar .cell").all_text_contents()[-6:], ["!", "?", "✓", "–", "✓", "?"])
 
     def test_F35_no_script_errors(self):
         for v in VIEWS:

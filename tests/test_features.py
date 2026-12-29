@@ -1157,7 +1157,7 @@ class Features(unittest.TestCase):
         for labels in (["Win week", "Save week"], ["승리 목표 주간", "저축 주간"]):
             badges = self.page.locator("button.week")
             self.assertEqual(badges.count(), 2)
-            self.assertEqual(badges.locator("svg").evaluate_all("els=>els.map(e=>e.getAttribute('class'))"), ["win", "save"])
+            self.assertEqual(badges.locator(".strategy").all_text_contents(), ["W", "S"])
             for i, label in enumerate(labels):
                 self.assertEqual(badges.nth(i).get_attribute("title"), label)
                 badges.nth(i).click()

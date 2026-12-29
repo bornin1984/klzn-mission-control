@@ -58,10 +58,11 @@ function showCalendar(profile,throughDate,strategyByWeek){
   if(label){
    date.title=label;
    date.setAttribute('aria-label',stamp(week,true)+' · '+label);
-   const shape=strategy==='win'
-    ? '<path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-4 0h8"/>'
-    : '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v13c0 4 18 4 18 0V5M3 11c0 4 18 4 18 0"/>';
-   date.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 24 24" class="'+strategy+'">'+shape+'</svg>');
+   const marker=document.createElement('b');
+   marker.className='strategy '+strategy;
+   marker.textContent=strategy==='win'?'W':'S';
+   marker.setAttribute('aria-hidden','true');
+   date.append(marker);
    enableDetails(date);
   }
   grid.append(date);

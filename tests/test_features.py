@@ -426,7 +426,7 @@ class Features(unittest.TestCase):
                 self.assertIn(f"{lo} of ", worst[0])
 
     def test_summary_after_three_recorded_days(self):
-        week = "2026-12-21"
+        week = D.weeks[0]  # the week setUp's fixed clock is in, so it stays in progress
         self.page.route("**/rankings/data/index.json", lambda r: r.fulfill(json={
             "weeks": [{"week": week, "min": 10}]}))
         rows = []

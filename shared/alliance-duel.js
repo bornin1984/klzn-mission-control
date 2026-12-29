@@ -57,6 +57,22 @@ export function allianceDuelHistory(index, files, directory) {
     week.lastRecordedIndex = recordedDays.length - 1;
     capturedDays.set(week.week, captured);
   }
+  // Attribute changes to the first capture that shows them, even across gaps.
+  function allianceRosterChangesForWeek(period) {
+    const week = byWeek.get(period);
+    const first = week.lastRecordedIndex + 1 - capturedDays.get(period).size;
+    const joined = new Set(), left = new Set(), names = new Map();
+    for (let i = Math.max(0, first - 1); i <= week.lastRecordedIndex; i++) {
+      const current = recordedDays[i], previous = recordedDays[i - 1];
+      for (const [id, score] of current) names.set(id, score.name);
+      if (i < first || !previous) continue;
+      for (const id of current.keys()) if (!previous.has(id)) joined.add(id);
+      for (const id of previous.keys()) if (!current.has(id)) left.add(id);
+    }
+    const labels = ids => [...ids].map(id => ({id, name: names.get(id)}));
+    return {joined: labels(joined), left: labels(left)};
+  }
+
   // Historical rankings stop at that week's last captured day.
   function minimumStreaks(id, through = recordedDays.length - 1) {
     const playerId = directory.canonicalId(id);
@@ -142,5 +158,5 @@ export function allianceDuelHistory(index, files, directory) {
 
   const lastWeek = weeks.at(-1);
   const throughDate = duelDate(lastWeek.week, lastWeek.days.findLastIndex(Boolean));
-  return {weeks, rows, ids, daily, capturedDays, duelStandings, commanderHistory, throughDate};
+  return {weeks, rows, ids, daily, capturedDays, allianceRosterChangesForWeek, duelStandings, commanderHistory, throughDate};
 }

@@ -69,11 +69,13 @@ function showCalendar(profile,throughDate,strategyByWeek){
    const cell=document.createElement('button');
    const dateKey=dayDate(week,i);
    function describeDay(){
+    // A finished day can still be captured until a later capture or the week's close.
     const state=score?.status ?? (capturedDays.has(days[i])?'empty':
-     dateKey<throughDate||dateKey<active?'unrecorded':'upcoming');
+     dateKey<throughDate||active>dayDate(week,5)?'unrecorded':'upcoming');
     cell.className='cell '+state;
     cell.textContent=symbols[state];
-    const label=state==='upcoming'&&dateKey===active?t('In progress','진행 중'):labels[state];
+    const label=state!=='upcoming'||dateKey>active?labels[state]:
+     dateKey===active?t('In progress','진행 중'):t('Not counted yet','아직 집계 안 됨');
     const info=[stamp(dateKey,true),eventName(i),label];
     if(score)info.push(points(score.points),t('Min ','최소 ')+compact(score.min));
     cell.setAttribute('aria-label',info.join(' · '));

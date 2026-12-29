@@ -915,8 +915,8 @@ class Features(unittest.TestCase):
         self.assertIn("In progress", self.page.inner_text("#info"))
         self.page.clock.set_fixed_time("2026-12-31T02:00:00Z")
         self.page.evaluate("window.dispatchEvent(new Event('focus'))")
-        self.assertIn("Data not recorded", self.page.inner_text("#info"))
-        self.assertEqual(cells.all_text_contents(), ["✓", "–", "?", "", "", ""])
+        self.assertIn("Not counted yet", self.page.inner_text("#info"))
+        self.assertEqual(cells.all_text_contents(), ["✓", "–", "", "", "", ""])
         self.assertEqual(self.page.inner_text("#rate"), "1 of 1 days met minimum")
         for lang in ("en", "ko"):
             if lang == "ko":
@@ -928,8 +928,31 @@ class Features(unittest.TestCase):
             self.assertEqual(self.page.locator("#legend i").all_text_contents()[-3:], ["–", "?", ""])
             self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
         self.assertIn("명단에 없음", cells.nth(1).get_attribute("aria-label"))
+        self.assertIn("아직 집계 안 됨", cells.nth(2).get_attribute("aria-label"))
         self.assertIn("진행 중", cells.nth(3).get_attribute("aria-label"))
         self.assertIn("예정", cells.nth(4).get_attribute("aria-label"))
+
+    def test_F42_pending_days_match_rankings(self):
+        # Monday to Friday stay viewable in game after the 9 PM reset, so a day
+        # is only lost once a later day is captured or the week closes.
+        week = "2026-12-28"
+        self.gap_page({week: ["Mon", "Wed"]}, "2027-01-03T01:59:00Z")
+        cells = self.page.locator("#calendar .cell")
+        for closed in (False, True):
+            if closed:
+                self.page.clock.set_fixed_time("2027-01-03T02:00:00Z")
+            self.open(h(week) + "/by-day")
+            by_day = dict(zip(DAYS, self.table()))
+            self.page.goto(self.base + "commander/?id=P001")
+            cells.first.wait_for()
+            for i, day in enumerate(DAYS):
+                if day in ("Mon", "Wed"):
+                    continue
+                missing = by_day[day][1] == "Missing"
+                self.assertEqual(missing, closed or day == "Tue", (day, closed))
+                self.assertEqual(cells.nth(i).inner_text(), "?" if missing else "", (day, closed))
+                label = "Data not recorded" if missing else "In progress" if day == "Sat" else "Not counted yet"
+                self.assertIn(label, cells.nth(i).get_attribute("aria-label"), (day, closed))
 
     def test_unavailable_train_history_is_not_zero_trips(self):
         self.page.route("**/alliance-trains.csv", lambda r: r.abort())

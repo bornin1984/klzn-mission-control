@@ -133,8 +133,9 @@ td{padding:8px;border-bottom:1px solid var(--rule);text-align:right;vertical-ali
 .alliance-role{display:inline-block;vertical-align:middle;margin-left:.38em;padding:.17em .32em;border:1px solid currentColor;border-radius:4px;color:light-dark(#705008,#ffda83);font:700 max(10px,.78em)/1 Barlow,sans-serif;white-space:nowrap}
 .alliance-role::before{content:attr(data-role)}
 td.cm{text-align:left;font-weight:600;overflow-wrap:anywhere}
-tr.former td{background:#e5e5e1;color:#595b57}
-tr.former .track i{background:#898c86}
+tr.former td,tr.former .tot .num,tr.former .alliance-role{color:light-dark(#666660,#858780);font-weight:400}
+tr.former .track{background:color-mix(in srgb,currentColor 14%,transparent)}
+tr.former .track i{background:color-mix(in srgb,currentColor 55%,transparent)}
 td.rk{color:var(--mute);width:3.5em}
 .tot{min-width:9.5em}
 .tot .num{font-weight:700;font-size:16px}

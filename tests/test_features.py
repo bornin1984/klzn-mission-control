@@ -225,12 +225,25 @@ class Features(unittest.TestCase):
     def test_F02_picker_lists_weeks(self):
         self.open()
         opts = self.page.eval_on_selector_all("#view option", "o=>o.map(x=>[x.value,x.text])")
-        self.assertEqual([o[0] for o in opts], D.weeks + ["all"])
-        for (val, text) in opts[:-1]:
+        self.assertEqual([o[0] for o in opts], D.weeks + ["all", "trains"])
+        for (val, text) in opts[:-2]:
             mon, sat = wdate(val, "Mon"), wdate(val, "Sat")
             end = f"{sat.day}" if mon.month == sat.month else f"{MON[sat.month - 1]} {sat.day}"
             self.assertEqual(text, f"Week of {MON[mon.month - 1]} {mon.day}–{end}")
-        self.assertEqual(opts[-1][1], "All time")
+        self.assertEqual(opts[-2][1], "All time")
+        self.assertEqual(opts[-1][1], "Train History")
+        self.page.set_viewport_size({"width": 375, "height": 760})
+        for suffix, label in [("", "Train History"), ("/ko", "연맹 열차 기록")]:
+            self.open("#all-time" + suffix)
+            original = self.page.url
+            target = self.page.locator("#trainHistory").evaluate("a => a.href")
+            self.page.select_option("#view", label=label)
+            self.page.wait_for_url(target)
+            self.page.wait_for_selector("tbody tr")
+            self.page.go_back()
+            self.page.wait_for_selector("#rows tr")
+            self.assertEqual(self.page.url, original)
+            self.assertEqual(self.page.input_value("#view"), "all")
 
     def test_F03_opens_on_newest_week(self):
         self.open()

@@ -66,7 +66,7 @@ html[lang=ko] body{word-break:keep-all}
 <div class="bar" id="bar">
  <div class="wrap headrow">
   <p class="unit">[KLZN] Killzone</p>
-  <div class="pickrow"><select class="pick" id="view" aria-label="Choose a week or all time"></select><button type="button" class="lang" id="lang" lang="ko">한국어</button></div>
+  <div class="pickrow"><select class="pick" id="view" aria-label="Choose rankings or train history"></select><button type="button" class="lang" id="lang" lang="ko">한국어</button></div>
  </div>
 </div>
 <header class="hero band">
@@ -422,9 +422,13 @@ function render(){
 $('head').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;if(sortK===k)dir=-dir;else{sortK=k;dir=(k==='rank'||k==='name'||k==='day')?1:-1}render()});
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b||b.dataset.t===tab)return;tab=b.dataset.t;resetSort();[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
-$('view').addEventListener('change',e=>show(e.target.value));
+$('view').addEventListener('change',e=>{
+ if(e.target.value!=='trains')return show(e.target.value);
+ e.target.value=view;
+ location.assign($('trainHistory').href);
+});
 
-function fillPicker(){$('view').innerHTML=WEEKS.map(w=>{const lo={d:'Mon'},hi={d:'Sat'};return '<option value="'+esc(w)+'">'+(KO()?esc(mdn(dateOf(w,lo.d)))+'~'+esc(dateOf(w,lo.d).getUTCMonth()===dateOf(w,hi.d).getUTCMonth()?dateOf(w,hi.d).getUTCDate()+'일':mdn(dateOf(w,hi.d)))+' 주간':'Week of '+esc(mdn(dateOf(w,lo.d)))+'–'+esc(dateOf(w,lo.d).getUTCMonth()===dateOf(w,hi.d).getUTCMonth()?String(dateOf(w,hi.d).getUTCDate()):mdn(dateOf(w,hi.d))))+'</option>'}).join('')+'<option value="all">'+tx('All time','전체 기간')+'</option>';$('view').setAttribute('aria-label',tx('Choose a week or all time','주 또는 전체 기간 선택'))}
+function fillPicker(){$('view').innerHTML=WEEKS.map(w=>{const lo={d:'Mon'},hi={d:'Sat'};return '<option value="'+esc(w)+'">'+(KO()?esc(mdn(dateOf(w,lo.d)))+'~'+esc(dateOf(w,lo.d).getUTCMonth()===dateOf(w,hi.d).getUTCMonth()?dateOf(w,hi.d).getUTCDate()+'일':mdn(dateOf(w,hi.d)))+' 주간':'Week of '+esc(mdn(dateOf(w,lo.d)))+'–'+esc(dateOf(w,lo.d).getUTCMonth()===dateOf(w,hi.d).getUTCMonth()?String(dateOf(w,hi.d).getUTCDate()):mdn(dateOf(w,hi.d))))+'</option>'}).join('')+'<option value="all">'+tx('All time','전체 기간')+'</option><option value="trains">'+tx('Train History','연맹 열차 기록')+'</option>';$('view').setAttribute('aria-label',tx('Choose rankings or train history','랭킹 또는 연맹 열차 기록 선택'))}
 function fromHash(){
  const parts=location.hash.slice(1).split('/');
  const base=parts.shift();

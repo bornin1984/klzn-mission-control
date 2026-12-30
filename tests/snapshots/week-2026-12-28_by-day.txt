@@ -1,18 +1,18 @@
 VIEW Week of Dec 28–Jan 2
 SUMMARY
-Twiigy the snowman leads the alliance with 103.5M over 1 day
-8 commanders missed minimums 8 times
-3 zero days, from 3 commanders
+Twiigy the snowman leads the alliance with 144.4M over 2 days
+14 commanders missed minimums 18 times
+7 zero days, from 6 commanders
 CR3WD joined the alliance
-Shan lex left the alliance
+Shan lex and Unreal Tourny left the alliance
 FIGURES
-2.86B
+3.85B
 alliance total
 97
 commanders ranked
-89
+83
 hit 3.6M minimum every day
-8
+14
 missed mins at least once
 HEAD
 Day
@@ -23,7 +23,7 @@ Zeros
 Top commander
 ROWS
 Drone Day Mon Dec 28 | 2.86B | 89 of 97▲6% | 8 | 3▼2 | Twiigy the snowman 103.5M
-Building Day Tue Dec 29 | Not counted yet
+Building Day Tue Dec 29 | 996.1M | 86 of 96▲6% | 10 | 4– | Twiigy the snowman 41.0M
 Research Day Wed Dec 30 | Not counted yet
 Hero Day Thu Dec 31 | Not counted yet
 Total Mobilization Fri Jan 1 | Not counted yet

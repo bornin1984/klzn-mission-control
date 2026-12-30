@@ -34,7 +34,7 @@ def version_scripts(site, revision):
 
 
 def publish_attributes(site):
-    """Project verified observations onto the existing public fields. Keep kills private to the repo."""
+    """Publish latest profile readings only. Raw capture files stay out of Pages."""
     index = load_attributes(ROOT)
     stats, roles = {}, {}
     for pid in index.records:
@@ -47,6 +47,10 @@ def publish_attributes(site):
             stats[pid]["observedOn"] = max(dates.values())
             if len(set(dates.values())) > 1:
                 stats[pid]["dates"] = dates
+        if "kills" in readings:
+            kills = readings["kills"]
+            period = {"observedOn": kills.observed_on} if kills.observed_on else {"week": kills.week}
+            stats.setdefault(pid, {})["kills"] = {"total": kills.value, **period}
     (site / "data/member-stats.json").write_text(json.dumps(stats), encoding="utf-8")
     if roles and index.roster_date:
         badges = site / "data/alliance-roles.json"

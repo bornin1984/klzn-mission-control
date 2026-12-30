@@ -71,10 +71,19 @@ class Publication(unittest.TestCase):
                         for key, col in [("power", "Power"), ("hqLevel", "HQ Level")]:
                             if row[col]:
                                 expected.setdefault(players["merged"].get(pid, pid), {})[key] = (row[col], day)
-            self.assertEqual(set(readings), set(expected))
+            kills = {}
+            for path in sorted((root / "kills/captures").glob("*.csv")):
+                with (root / "kills/identities" / path.name).open() as f:
+                    ids = {int(r["Rank"]): r["Player ID"] for r in csv.DictReader(f)}
+                with path.open(encoding="utf-8") as f:
+                    for row in csv.DictReader(f):
+                        pid = ids[int(row["Rank"])]
+                        kills[players["merged"].get(pid, pid)] = int(row["Kills"])
+            self.assertEqual(set(readings), set(expected) | set(kills))
+            self.assertEqual({pid: data["kills"]["total"] for pid, data in readings.items() if "kills" in data}, kills)
             for pid, fields in expected.items():
                 stats = readings[pid]
-                self.assertFalse(set(stats) - {"power", "hqLevel", "observedOn", "dates"})
+                self.assertFalse(set(stats) - {"power", "hqLevel", "observedOn", "dates", "kills"})
                 for key, (value, day) in fields.items():
                     self.assertEqual(stats[key], value)
                     self.assertEqual(stats.get("dates", {}).get(key, stats["observedOn"]), day)
@@ -104,6 +113,8 @@ class Publication(unittest.TestCase):
                 badges = json.loads((site / "data/alliance-roles.json").read_text())
                 self.assertEqual(badges.pop("latestMembers"), {"roles": expected, "observedOn": "2027-01-03"})
                 self.assertEqual(badges, history)
+                stats = json.loads((site / "data/member-stats.json").read_text())
+                self.assertEqual(stats["P085"]["kills"], {"total": 10694, "observedOn": "2027-01-03"})
                 attrs = build_site.load_attributes(root).get_latest_commander_attributes("P085")
                 self.assertEqual(attrs["kills"].value, 10694)
                 self.assertEqual(attrs["power"].value, "51.1M")

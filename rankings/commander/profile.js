@@ -119,8 +119,17 @@ function render({allianceRole,member,name,aliases:names,allianceDuel:profile,tri
  document.title=name+' · KLZN';
  $('h1').textContent=name;
  if(allianceRole)$('h1').append(allianceRoleBadge(allianceRole,korean));
- $('#memberStats').hidden=!member;
- if(member){
+ const kills=member?.kills;
+ $('#killsMetric').hidden=!kills;
+ $('.highlights').classList.toggle('paired',!!kills);
+ if(kills){
+  $('#killsLabel').textContent=t('Total kills','총 처치 수');
+  $('#totalKills').textContent=points(kills.total);
+  $('#killsNote').textContent=kills.observedOn?stamp(kills.observedOn,true):
+   t('Week of '+stamp(kills.week,true),stamp(kills.week,true)+' 주간');
+ }
+ $('#memberStats').hidden=!member?.observedOn;
+ if(member?.observedOn){
   const olderDate=key=>member.dates?.[key]&&member.dates[key]!==member.observedOn?' · '+stamp(member.dates[key],true):'';
   $('#powerLabel').textContent=t('Power','전투력')+olderDate('power');
   $('#hqLabel').textContent=t('HQ level','본부 레벨')+olderDate('hqLevel');

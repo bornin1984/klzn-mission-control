@@ -1,11 +1,5 @@
 # KLZN repo: instructions for any agent or person editing it
 
-## Commander kills reminder — January 12, 2027
-
-On the first KLZN session on or after January 12, 2027 (Eastern time), remind Sean to review the weekly Strength Ranking kills captures and ask whether to enable kills on the commander page. Wait for his approval. After reminding him, mark this reminder delivered so it does not repeat.
-
-In [the compact commander mockup](rankings/commander/compact.html), set `data-show-commander-kills` on `main` to `true` to restore the total, weekly column and missing-reading note. The mockup is a dated snapshot. Keep collecting and verifying weekly captures regardless of this display flag.
-
 ## How Mission Control works
 
 Sean (`bornin1984`) maintains this public repository for [KLZN] Killzone in **Last War: Survival Game**. The repository is the source of truth for the code and records. The [live site](https://bornin1984.github.io/klzn-mission-control/rankings/) is a static GitHub Pages site. The browser reads the published files and calculates results when a page opens.
@@ -104,8 +98,8 @@ Outside that module, keep the event visible at the call site, for example `allia
 | `members/roles/<week>.json` | Locked map of every Members player ID to the R1–R5 role seen in the group headings, including one R5. Stop on missing evidence or ambiguous capture order. |
 | `members/captures/<week>.csv` | Alliance Members evidence in roster order, Commander, Power and HQ Level. Locked |
 | `members/identities/<week>.json` | Members screenshot timestamp (date only for the Dec 30 legacy capture), roster count and exact captured names mapped to permanent player IDs. Locked |
-| `screenshots/klzn-members/<week>/` | Original roster and R5 screenshots in order. Locked. Raw Members files stay off Pages. The build generates `data/member-stats.json` with only the latest power, HQ level and observation date per canonical ID for profiles |
-| `kills/` | Weekly kill count from Alliance > Strength Ranking > Kills. No page yet. See `kills/AGENTS.md` |
+| `screenshots/klzn-members/<week>/` | Original roster and R5 screenshots in order. Locked. Raw Members files stay off Pages. The build generates `data/member-stats.json` with the latest power, HQ level and total kills per canonical ID and the date or week for each reading |
+| `kills/` | Weekly kill count from Alliance > Strength Ranking > Kills. Show the latest cumulative count on commander profiles. Never sum weekly readings. See `kills/AGENTS.md` |
 | `shared/alliance-trains.js` | One mail parser and history lookup for train totals and commander profiles. Keep the Eastern arrival date as recorded. |
 | `trains/` | Alliance Train list (who conducted each train, and when). History page linked only through the rankings footer emoji. See `trains/AGENTS.md` |
 | `screenshots/klzn-rankings/<Monday>/` | The phone screenshots each capture was read from, one subfolder per week. Name: `<game day>_<day>_daily-rank_NN.jpg` (or `.png` when taken as PNG), for example `2026-12-16_wed_daily-rank_01.jpg`, numbered in the order taken. Locked. Not published on the site |

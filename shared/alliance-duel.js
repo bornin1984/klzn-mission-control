@@ -1,4 +1,4 @@
-// One score object per captured commander/day. Preserve input order for tied standings.
+// One score object per captured commander/day. Table ties use total points, then commander name.
 export const duelDays = ['Mon','Tue','Wed','Thu','Fri','Sat'];
 
 export function duelDate(week, index) {
@@ -43,6 +43,19 @@ function summarizeDuelScores(scores) {
     if (score.status === 'zero') zeros++;
   }
   return {total, missed, zeros};
+}
+
+// Assign table positions before search, without reordering the summary or podium.
+export function rankDuelStandings(players, column = 'total', direction = -1) {
+  const sorted = [...players].sort((a, b) => {
+    if (a.former !== b.former) return a.former ? 1 : -1;
+    const byName = () => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'});
+    // The Rank header restores or reverses the points order.
+    const primary = column === 'name' ? byName() :
+      column === 'rank' ? b.total - a.total : a[column] - b[column];
+    return primary * direction || b.total - a.total || byName() || a.id.localeCompare(b.id);
+  });
+  return sorted.map((player, i) => ({...player, duelStanding: player.former ? null : i + 1}));
 }
 
 export function allianceDuelHistory(index, files, directory) {
@@ -175,16 +188,12 @@ export function allianceDuelHistory(index, files, directory) {
     // The most common number of appearances defines full participation.
     // Use the higher day count when two counts occur equally often.
     const [full] = [...frequencies.keys()].sort((a, b) => frequencies.get(b) - frequencies.get(a) || b - a);
-    list.sort((a, b) => a.former - b.former || b.total - a.total);
-    list.forEach((player, i) => {
-      player.duelStanding = player.former ? null : i + 1;
-      player.partial = player.days < full;
-    });
+    for (const player of list) player.partial = player.days < full;
     const days = all ? daily : new Map([...daily].filter(([key]) => key.startsWith(period + '|')));
     const sequences = [...new Set(selected.map(score => score.sequence))].sort((a, b) => a - b);
     const first = selected.find(score => score.sequence === sequences[0]);
     const last = selected.find(score => score.sequence === sequences.at(-1));
-    return {list, first, last, days, weeks: new Set(selected.map(score => score.week)).size};
+    return {list: rankDuelStandings(list), first, last, days, weeks: new Set(selected.map(score => score.week)).size};
   }
 
   const lastWeek = weeks.at(-1);

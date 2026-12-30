@@ -118,8 +118,8 @@ ROWS
 93 | Breanni | 5,249,601 | 0 | 2 | 0 | 1
 94 | MikeJ62 | 4,340,359 | 0 | 2 | 0 | 2
 95 | ULTRA Vegeta | 4,186,614 | 0 | 2 | 0 | 1
-96 | Unreal Tourny* | 0 | 1 | 1 | 0 | 1
-97 | GhostMilkTea | 0 | 2 | 2 | 0 | 5
+96 | GhostMilkTea | 0 | 2 | 2 | 0 | 5
+97 | Unreal Tourny* | 0 | 1 | 1 | 0 | 1
 NOTES
 * Joined or left the alliance during the week, so their total does not cover every day.
 Streaks: consecutive days at or above the minimum, counted from Monday, Nov 30, 2026, the first day tracked, through the end of this week. Sundays are skipped.

@@ -212,7 +212,7 @@ footer p{margin:0 0 6px}
 
 <script type="module">
 import {profileLink,rememberProfileSource} from '../shared/profile-links.js';
-import {duelWeekCalendar,duelDate,allianceDuelHistory, duelDays as DAYS} from '../shared/alliance-duel.js';
+import {rankDuelStandings,duelWeekCalendar,duelDate,allianceDuelHistory, duelDays as DAYS} from '../shared/alliance-duel.js';
 import {loadAllianceRoles,allianceRoleBadge} from '../shared/alliance-roles.js';
 import {commanderDirectory} from '../shared/commanders.js';
 {
@@ -261,9 +261,8 @@ function calendarFor(week){
 function build(v){
  const standings=duel.duelStandings(v);
  const week=v==='all'?WEEKS[0]:v;
- const list=standings.list.map(p=>({...p,rank:p.duelStanding,part:p.partial,cur:p.current}));
  const calendar=calendarFor(week);
- return {...standings,list,dayCount:standings.days.size,calendar};
+ return {...standings,dayCount:standings.days.size,calendar};
 }
 
 const easternCalendarDate=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York'});
@@ -346,7 +345,7 @@ function show(v){
  $('podlead').textContent=all?tx('Top three all time','전체 기간 상위 3명'):'';$('podlead').hidden=!all;
  $('pod').innerHTML=[1,0,2].filter(i=>ranked[i]).map(i=>'<div class="pd"><div class="nm">'+esc(ranked[i].name)+'</div><div class="pts num">'+short(ranked[i].total)+'</div><div class="blk">'+(i+1)+'</div></div>').join('');
  const tot=L.reduce((a,p)=>a+p.total,0);
- const clean=L.filter(p=>(gaps?p.days===cur.dayCount:!p.part)&&p.missed===0).length,miss=L.filter(p=>p.missed>0).length;
+ const clean=L.filter(p=>(gaps?p.days===cur.dayCount:!p.partial)&&p.missed===0).length,miss=L.filter(p=>p.missed>0).length;
  const mins=[...new Set((all?WEEKS:[v]).map(minFor))],mlab=mins.length===1?short(mins[0]):'';
  const figs=KO()?[[short(tot),'연맹 합계'],[ranked.length,'랭킹 지휘관 수'],[clean,(gaps?'기록된 모든 날 ':'매일 ')+(mlab?mlab+' ':'')+'최소 기준 달성'],[miss,'하루 이상 미달']]:[[short(tot),'alliance total'],[ranked.length,'commanders ranked'],[clean,'hit '+(mlab?mlab+' ':'the ')+(gaps?'minimum every recorded day':'minimum every day')],[miss,'missed mins at least once']];
  $('figs').innerHTML=figs.map(f=>'<div class="fg"><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('');
@@ -416,14 +415,14 @@ function render(){
  }
  $('note4').hidden=true;
  const max=Math.max(1,...cur.list.map(r=>r.total));
- let list=cur.list.filter(r=>!q||r.name.toLowerCase().includes(q));
- list.sort((a,b)=>{if(a.former!==b.former)return a.former?1:-1;const x=val(a,sortK),y=val(b,sortK);const c=typeof x==='string'?x.localeCompare(y,undefined,{sensitivity:'base'}):x-y;return c*dir||b.total-a.total});
+ const ordered=sortK==='total'&&dir===-1 ? cur.list : rankDuelStandings(cur.list,sortK==='cur'?'current':sortK,dir);
+ const list=ordered.filter(r=>!q||r.name.toLowerCase().includes(q));
  const badgeFor=id=>{
   const observation=commanderAllianceRole?.(id,all0(view)||view===WEEKS[0]?undefined:view);
   return observation?allianceRoleBadge(observation,KO()).outerHTML:'';
  };
- const nm=r=>'<td class="rk num">'+(r.rank??'–')+'</td><td class="cm">'+linkedName(r)+badgeFor(r.id)+(!all0(view)&&r.part?'<span class="ast">*</span>':'')+(r.irl?'<span class="ast">**</span>':'')+'</td>';
- const row=r=>(r.former?'<tr class="former" title="'+tx('Former member','이전 연맹원')+'">':'<tr>')+nm(r)+'<td class="tot"><span class="num">'+fmt(r.total)+'</span><div class="track"><i style="width:'+(r.total/max*100).toFixed(1)+'%"></i></div></td><td class="num'+(r.zeros?' bad':'')+'">'+r.zeros+'</td><td class="num'+(r.missed?' bad':'')+'">'+r.missed+'</td><td class="num">'+r.cur+'</td><td class="num">'+r.best+'</td></tr>';
+ const nm=r=>'<td class="rk num">'+(r.duelStanding??'–')+'</td><td class="cm">'+linkedName(r)+badgeFor(r.id)+(!all0(view)&&r.partial?'<span class="ast">*</span>':'')+(r.irl?'<span class="ast">**</span>':'')+'</td>';
+ const row=r=>(r.former?'<tr class="former" title="'+tx('Former member','이전 연맹원')+'">':'<tr>')+nm(r)+'<td class="tot"><span class="num">'+fmt(r.total)+'</span><div class="track"><i style="width:'+(r.total/max*100).toFixed(1)+'%"></i></div></td><td class="num'+(r.zeros?' bad':'')+'">'+r.zeros+'</td><td class="num'+(r.missed?' bad':'')+'">'+r.missed+'</td><td class="num">'+r.current+'</td><td class="num">'+r.best+'</td></tr>';
  tbody.innerHTML=list.length?list.map(row).join(''):'<tr><td colspan="'+cols.length+'" class="empty">'+tx('No commander matches that name.','일치하는 지휘관이 없습니다.')+'</td></tr>';
 }
 $('head').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;if(sortK===k)dir=-dir;else{sortK=k;dir=(k==='rank'||k==='name'||k==='day')?1:-1}render()});

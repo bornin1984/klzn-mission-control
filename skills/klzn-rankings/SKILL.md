@@ -74,28 +74,30 @@ Either way, check each screenshot's first rank follows the previous one's last r
 
 ### Step 3B: Check the Alliance Train mail
 
-Every capture also updates the Alliance Train list. Do it while the phone is still connected, after the Daily Rank capture. Follow "How to reach the train mail" and "Adding new trains" in `trains/AGENTS.md`:
+Every Daily Rank capture also updates the Alliance Train list. Skip this step for a Members-only catch-up. Do it while the phone is still connected, after the Daily Rank capture. Follow "How to reach the train mail" and "Adding new trains" in `trains/AGENTS.md`:
 1. From Daily Rank: back arrow (bottom left), back arrow again, Mail (right side, near the bottom), Event, then search `train has departed` typed one key at a time. Aim every tap at the center of the button.
 2. Open each mail newer than the last train in `trains/data/alliance-trains.csv`, one at a time, and read the conductor and arrival time from the opened mail. Keep the header zoom of each as its screenshot.
 
 ### Step 3C: Weekly kill count
 
+For each weekly pass (Kills and Members), record the actual time of its first screenshot separately, including seconds and UTC offset. Use ISO 8601, for example `2027-01-03T10:00:00-05:00`. Use original capture times when resuming. Never substitute the week key, file upload or processing time. If times are unknown, identical or outside the window from Saturday 9 PM ET inclusive to the following Saturday 9 PM ET exclusive, preserve the images and resolve this with Sean before locking.
+
 The kill count is captured once per game week, after the week closes (Saturday 9 PM ET).
 
-When to run it: at the start of any KLZN request, check the current time (ET) and the newest file in `kills/captures/`. If no kill count has been captured since the most recent Saturday 9 PM ET, capture it now, in addition to whatever Sean asked for. Example: asked at 9:05 PM Saturday, or 2 PM Sunday, or Monday morning, and no capture exists since that Saturday's close: run it. Otherwise skip only the kill count. Check Step 3D separately even when Kills is already done. Never capture before Saturday 9 PM ET for that week.
+When to run it: at the start of any KLZN request, identify the week that closed most recently at Saturday 9 PM ET. Check for `kills/captures/<week>.csv` by week key. Ignore file modification times. If that capture is missing, capture it now, in addition to whatever Sean asked for. Example: asked at 9:05 PM Saturday, or 2 PM Sunday, or Monday morning, and no capture exists since that Saturday's close: run it. Otherwise skip only the kill count. Check Step 3D separately even when Kills is already done. Never capture before Saturday 9 PM ET for that week.
 
 How to reach it on the phone (aim every tap at the center of the button):
 1. From the main city screen, press Alliance.
 2. Press the button that says Strength Ranking.
 3. Near the top, press the tab that says Kills.
-4. Read the list the same way as Daily Rank (Step 3A, steps 4 to 6): rank, commander exactly as shown, kill count. Read the R1–R5 badge next to each name. Keep every screenshot in order.
+4. Read the list the same way as Daily Rank (Step 3A, steps 4 to 6): rank, commander exactly as shown, kill count. Read every R1–R5 badge next to the name independently of Members or earlier captures. Keep every screenshot in order.
 
 ### Step 3D: Weekly Alliance Members roster
 
-Once a week, in the same session as the weekly Kills capture, also open **Alliance → Members**. If Kills was already captured but Members was missed, do the Members pass only. Use the exact week key of the Kills capture from Step 3C. Skip Members if its verified capture already exists for that week. Record the actual ET date separately as `observedOn`. For example, a Dec 30 catch-up for Kills week `2026-12-21` uses `members/captures/2026-12-21.csv` and `observedOn` of `2026-12-30`. Never backdate readings or substitute the Daily Rank week. If resuming from local files, use the original collection cycle even if the calendar has advanced.
+Once a week, in the same session as the weekly Kills capture, also open **Alliance → Members**. If Kills was already captured but Members was missed, do the Members pass only. Use the exact week key of the Kills capture from Step 3C. Skip Members if its verified capture already exists for that week. Record the Members pass’s own timestamp as `observedAt`. Never backdate readings or substitute the Daily Rank week. If resuming from local files, use the original collection cycle even if the calendar has advanced.
 
 1. Note the alliance member count. Expand any collapsed role groups and scroll through the entire Members list. Take overlapping screenshots in order. Keep group headings visible when needed to identify alliance roles.
-2. Read each commander's exact name, power and HQ level (the separate 1–30 number) from the roster. Reuse that week's R1–R5 role if already recorded. Use Members to fill missing roles in the new Kills mapping before locking. Report differences and roster changes to Sean. Preserve existing role history and never force the two rosters to match.
+2. Read each commander's exact name, power and HQ level (the separate 1–30 number) from the roster. Record every R1–R5 role directly from the Members group headings and leader entry. Do this even if Kills was just recorded. Never copy roles between sources. Report differences and roster changes to Sean. Preserve existing role history and never force the two rosters to match.
 3. **R5 exception.** Tap Jay's icon (JayD2, P015) to see his power. Capture the profile and read his HQ level if visible. Count him once. If leadership changes, check the current R5 instead. Everyone else should be covered by the roster screenshots.
 
 When done with the phone, call `app_release` (and `release_full_control` if you took full control).
@@ -109,6 +111,8 @@ For each day:
 - Copy each name exactly as it appears in earlier data when it is the same player, special characters included (for example DärkBïtchcräft, Hatüey, ROSIÉ, 붕어빵123, Jas0n79 with a zero). Zoom in closer if unsure. Never guess a value.
 
 **Weekly kills.** Check the list the same way (ranks 1..N, no gaps, no repeats, counts never go up as rank goes down, no commander twice).
+
+**Both weekly passes.** Verify complete role coverage against each pass’s own screenshots and exactly one R5 per roster. Recheck uncertain group boundaries using overlaps. For an unreadable role, get clearer evidence or ask Sean before locking. Preserve verified differences between passes. The latest complete roster supplies current roles. The newest verified reading of each other field wins, regardless of import order.
 
 **Alliance Members.** Compare unique commanders against the member count and check overlaps. Keep missing readings unknown. Report any unreadable or abbreviated values exactly as shown. Do not guess a full number.
 
@@ -130,9 +134,10 @@ Write only the datasets captured. For a Members-only run, skip Daily Rank, train
 
 **Weekly Alliance Members** (use the week identified in Step 3D):
 - Write `members/captures/<week>.csv` in UTF-8 with header `Commander,Power,HQ Level`. One row per member in roster order including R5 once. Preserve exact names and quote fields containing commas. Record power exactly as displayed. Members shortens it to one decimal, such as `120.3M`. Never expand it to a full number. Keep missing or unreadable numbers blank and tell Sean. Never substitute zero.
-- Write `members/identities/<week>.json` with the actual ET date observed, the count shown in Members and a mapping from exact captured names to confirmed active IDs. Example for a two-person roster: `{"observedOn":"2026-12-30","memberCount":2,"playerIds":{"Nova":"P001","Moon":"P002"}}`. Use the real roster and date. Never match by Kills order.
+- Write `members/identities/<week>.json` with the actual Members screenshot timestamp, the count shown in Members and a mapping from exact captured names to confirmed active IDs. Example for a two-person roster: `{"observedAt":"2027-01-03T10:05:00-05:00","memberCount":2,"playerIds":{"Nova":"P001","Moon":"P002"}}`. Use the real roster and timestamp. Never match by Kills order.
+- Write `members/roles/<week>.json` with one role per confirmed Members ID, for example `{"P001":"R5","P002":"R1"}`. Never change Kills role history to match.
 - Copy all original roster and R5 screenshots unchanged into `screenshots/klzn-members/<week>/` as `members_01.jpg`, `members_02.jpg`, … in capture order. Keep PNG originals as PNG. Compare the readings to the images before locking.
-- Commit both files, all screenshots and the new locks together. Keep raw Members files out of Pages. The site build automatically displays the latest power, HQ level and observation date on commander profiles. Never maintain a second copy. Keep local originals until the merged files are confirmed.
+- Commit the Members CSV, identities, roles, all screenshots and the new locks together. Keep raw Members files out of Pages. The site build automatically displays the latest power, HQ level and observation date on commander profiles. Never maintain a second copy. Keep local originals until the merged files are confirmed.
 
 **Daily Rank, trains and Kills** (only when captured):
 
@@ -142,14 +147,14 @@ Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 2. Add that day's rows to `rankings/data/weeks/<week>.json` with IDs, Mon..Sat order, one row per line. New week: create the file and add `{"week":"<week>","min":<minimum>}` to `rankings/data/index.json` (minimum carries over from the last week unless Sean set a new one). Preserve `strategyByWeek` in that file, including upcoming Mondays. Only enter `win` or `save` when Sean specifies the plan.
 3. Include new train and Kills records when due.
    Add any new trains to the end of `trains/data/alliance-trains.csv` (oldest first) and copy their screenshots to `screenshots/klzn-trains/<YYYY-MM>/<YYYY-MM-DD>_<HHMMSS>_train-departed.jpg`.
-   If a kill count was captured, write `kills/captures/<week>.csv` (`Rank,Commander,Kills`, UTF-8, exactly as read; use the week that just closed) and copy its screenshots to `screenshots/klzn-kills/<week>/kills_NN.jpg`, numbered in the order taken. Write `kills/identities/<week>.csv` with header `Rank,Player ID` and one confirmed active ID per Strength Ranking kill rank in capture order. Append the closed week’s player ID to alliance role mapping in `data/alliance-roles.json`. Verify every badge against the screenshots and preserve prior weeks. Commit the roles, both CSVs and the screenshots together. Follow `kills/AGENTS.md`.
+   If a kill count was captured, write `kills/captures/<week>.csv` (`Rank,Commander,Kills`, UTF-8, exactly as read; use the week that just closed) and copy its screenshots to `screenshots/klzn-kills/<week>/kills_NN.jpg`, numbered in the order taken. Write `kills/identities/<week>.csv` with header `Rank,Player ID` and one confirmed active ID per Strength Ranking kill rank in capture order. Save the Kills timestamp in `kills/observations/<week>.json`, for example `{"observedAt":"2027-01-03T10:00:00-05:00"}`. Append the closed week’s player ID to alliance role mapping in `data/alliance-roles.json`. Verify every badge against the screenshots and preserve prior weeks. Commit the timestamp, roles, both CSVs and the screenshots together. Follow `kills/AGENTS.md`.
 
 **For every capture, including Members alone:**
 
 4. `python3 tools/lock.py`
 5. `python3 tools/verify.py --base origin/main` and `python3 -m unittest tests/test_verify.py` must pass.
 6. For Members alone run `python3 tests/test_pages.py` without updating snapshots. For site data changes run `python3 tests/test_pages.py --update`, then `git diff --stat tests/snapshots`: only the current week's and All time snapshots may change. If a finished week's snapshot changed, stop and tell Sean.
-7. `python3 -m unittest tests/test_features.py` must pass.
+7. `python3 -m unittest tests/test_features.py tests/test_publish.py` must pass.
 8. Commit (identify each dataset and its week) on your task branch and integrate through a PR following `docs/git-workflow.md`.
 9. Wait for the GitHub Actions run for the merged commit (`gh api repos/bornin1984/klzn-mission-control/actions/runs`) to finish with `success`. If it fails, read why, fix it through a new task branch and PR. Never force-push.
 

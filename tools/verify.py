@@ -227,12 +227,16 @@ def check_screenshots():
             else:
                 alliance_train_shot_times.add(f"{m.group(1)}-{m.group(2)}-{m.group(3)} {m.group(4)}:{m.group(5)}:{m.group(6)}")
             continue
+        if len(parts) == 4 and parts[1] == "klzn-members":
+            if not MEMBERS_SHOT_RE.fullmatch(parts[3]) or not p.stat().st_size:
+                fail(f"{rel}: expected a nonempty members_01.jpg or .png style screenshot")
+            continue
         if len(parts) == 4 and parts[1] == "klzn-kills" and WEEK_RE.match(parts[2]):
             if not STRENGTH_RANKING_KILLS_SHOT_RE.match(parts[3]):
                 fail(f"{rel}: name must look like kills_01.jpg")
             continue
         if len(parts) != 4 or parts[1] != "klzn-rankings" or not WEEK_RE.match(parts[2]):
-            fail(f"{rel}: screenshots go in screenshots/klzn-rankings/<Monday>/, screenshots/klzn-kills/<Monday>/ or screenshots/klzn-trains/<YYYY-MM>/")
+            fail(f"{rel}: screenshots go in screenshots/klzn-rankings/<Monday>/, screenshots/klzn-kills/<Monday>/, screenshots/klzn-members/<week>/ or screenshots/klzn-trains/<YYYY-MM>/")
             continue
         m = SHOT_RE.match(parts[3])
         if not m:
@@ -480,11 +484,99 @@ def check_player_notes():
                 fail(f"{PLAYER_NOTES_FILE} line {i}: note is blank")
 
 
+MEMBERS_CAPTURE_DIR = "members/captures"
+MEMBERS_IDS_DIR = "members/identities"
+MEMBERS_SHOTS = "screenshots/klzn-members"
+MEMBERS_SHOT_RE = re.compile(r"members_([0-9]{2,})\.(jpg|png)")
+
+
+def unique_member_keys(pairs):
+    record = dict(pairs)
+    if len(record) != len(pairs):
+        raise ValueError("duplicate Members key")
+    return record
+
+
+def check_alliance_members(names, directory):
+    """Check one Members roster per week independently of kill rank or roster order."""
+    weeks = set()
+    for folder, suffix in ((MEMBERS_CAPTURE_DIR, ".csv"), (MEMBERS_IDS_DIR, ".json"), (MEMBERS_SHOTS, "")):
+        for path in (ROOT / folder).glob("*"):
+            if (not WEEK_RE.fullmatch(path.stem) or path.suffix != suffix
+                    or not (path.is_file() if suffix else path.is_dir())):
+                fail(f"{path.relative_to(ROOT)}: expected a week key YYYY-MM-DD{suffix}")
+                continue
+            weeks.add(path.stem)
+
+    for week in sorted(weeks):
+        label = f"{MEMBERS_CAPTURE_DIR}/{week}.csv"
+        if not (ROOT / STRENGTH_RANKING_KILLS_DIR / f"{week}.csv").is_file():
+            fail(f"{label}: missing matching weekly Kills capture")
+        shots = ROOT / MEMBERS_SHOTS / week
+        numbers = sorted(int(match[1]) for p in shots.glob("*")
+                         if p.is_file() and (match := MEMBERS_SHOT_RE.fullmatch(p.name)))
+        if not numbers or numbers != list(range(1, len(numbers) + 1)):
+            fail(f"{label}: expected consecutive Members screenshots from members_01")
+        metadata = load_json(ROOT / MEMBERS_IDS_DIR / f"{week}.json", object_pairs_hook=unique_member_keys)
+        if not isinstance(metadata, dict) or set(metadata) != {"observedOn", "memberCount", "playerIds"}:
+            fail(f"{label}: expected observedOn, memberCount and playerIds")
+            continue
+        day = metadata["observedOn"]
+        try:
+            start = date.fromisoformat(week)
+            # Saturday close through the next Saturday before reset (ET dates only).
+            elapsed = (date.fromisoformat(day) - start).days
+            if not WEEK_RE.fullmatch(day) or start.weekday() or not 5 <= elapsed <= 12:
+                raise ValueError
+        except (TypeError, ValueError):
+            fail(f"{label}: invalid observation date {day} or week {week}")
+            continue
+        ids = metadata["playerIds"]
+        count = metadata["memberCount"]
+        if not isinstance(ids, dict) or type(count) is not int or count < 1 or len(ids) != count:
+            fail(f"{label}: memberCount must match the playerIds mapping")
+            continue
+        try:
+            with (ROOT / label).open(encoding="utf-8", newline="") as f:
+                reader = csv.reader(f, strict=True)
+                if next(reader, None) != ["Commander", "Power", "HQ Level"]:
+                    fail(f"{label}: expected Commander,Power,HQ Level")
+                    continue
+                rows = list(reader)
+        except (OSError, UnicodeError, csv.Error) as exc:
+            fail(f"{label}: unreadable capture ({exc})")
+            continue
+        seen = set()
+        for i, row in enumerate(rows, 2):
+            source = f"{label} line {i}"
+            if len(row) != 3:
+                fail(f"{source}: expected three fields")
+                continue
+            name, power, hq = row
+            if power and not re.fullmatch(r"[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+", power):
+                fail(f"{source}: invalid commander power")
+            if hq and not re.fullmatch(r"[1-9]|[12][0-9]|30", hq):
+                fail(f"{source}: invalid HQ level")
+            pid = ids.get(name)
+            if not name.strip() or not isinstance(pid, str) or not ID_RE.fullmatch(pid):
+                fail(f"{source}: missing commander or player ID")
+                continue
+            canonical = directory.get("merged", {}).get(pid, pid)
+            if canonical not in directory.get("players", {}) or canonical in seen:
+                fail(f"{source}: unknown or duplicate player ID {pid}")
+            seen.add(canonical)
+            check_commander_name(names, name, canonical, source)
+        if len(rows) != count or len(seen) != count:
+            fail(f"{label}: roster does not match memberCount")
+
+
 def must_lock(final_weeks):
-    """Files that must be locked: every raw capture (Daily Rank and Kills), every kill ID mapping, every screenshot, and the week file of every finished week."""
+    """Files that must be locked: every raw capture, every kill and Members ID mapping, every screenshot, and the week file of every finished week."""
     out = {str(p.relative_to(ROOT)) for p in (ROOT / "rankings" / "captures").glob("*/*.csv")}
     out |= {str(p.relative_to(ROOT)) for p in (ROOT / STRENGTH_RANKING_KILLS_DIR).glob("*.csv")}
     out |= {str(p.relative_to(ROOT)) for p in (ROOT / KILL_IDENTITIES_DIR).glob("*.csv")}
+    out |= {str(p.relative_to(ROOT)) for p in (ROOT / MEMBERS_CAPTURE_DIR).glob("*.csv")}
+    out |= {str(p.relative_to(ROOT)) for p in (ROOT / MEMBERS_IDS_DIR).glob("*.json")}
     for ext in ("*.jpg", "*.png"):
         out |= {str(p.relative_to(ROOT)) for p in (ROOT / "screenshots").rglob(ext)}
     out |= {f"rankings/data/weeks/{w}.json" for w in final_weeks}
@@ -529,6 +621,7 @@ def main():
     alliance_train_shot_times = check_screenshots()
     check_alliance_trains(args.base, alliance_train_shot_times, names, directory)
     check_strength_ranking_kills(names, directory, args.base)
+    check_alliance_members(names, directory)
     check_player_notes()
     check_locks(final_weeks, args.base)
     if errors:

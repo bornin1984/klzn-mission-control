@@ -1398,6 +1398,21 @@ class Features(unittest.TestCase):
             self.page.set_viewport_size({"width": 375, "height": 800})
             self.page.goto((site / "ai/index.html").as_uri())
             self.assertEqual(self.page.locator("#review tbody tr").count(), len(tables["review"]))
+            headers = self.page.locator("#review th").all_text_contents()
+            cells = self.page.locator("#review tbody tr").evaluate_all(
+                "rows => rows.map(r => Array.from(r.cells, c => c.textContent))")
+            displayed = {row[0]: dict(zip(headers, row)) for row in cells}
+            official = {p["id"]: p for p in D.players("all")}
+            for review in tables["review"]:
+                row = displayed[review["id"]]
+                player = official[review["id"]]
+                for label, field in [("Recorded days", "days"), ("Official misses", "missed"),
+                                     ("Official zeros", "zeros"), ("VS rank", "rank"),
+                                     ("Current streak", "cur"), ("Best streak", "best")]:
+                    self.assertEqual(row[label], str(player[field]))
+                for label, field in [("Eligible days", "allDays"), ("Review misses", "allMisses"),
+                                     ("Review zeros", "allZeros"), ("Review avg/day", "allAvg")]:
+                    self.assertEqual(row[label], str(review[field]) if review[field] is not None else "—")
             self.assertEqual(self.page.locator("#scores").count(), 0)
             self.assertLess(len(self.page.inner_text("body")), 20000)
             self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))

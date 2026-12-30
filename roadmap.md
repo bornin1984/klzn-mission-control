@@ -6,7 +6,7 @@ Before building, ask who in KLZN would use the feature, what decision it would h
 
 ## Shipped · One link for asking assistants about KLZN
 
-[Alliance data for AI](https://bornin1984.github.io/klzn-mission-control/ai/) includes rules, coverage, official standings, roster reviews and full histories. Every publication rebuilds the static HTML and downloadable JSON and CSVs from verified records. Keep GitHub-only notes out of the exports.
+[Alliance data for AI](https://bornin1984.github.io/klzn-mission-control/ai/) serves as the public guide for an assistant. It includes rules, coverage, the current roster and links to full histories in smaller pages. Every publication rebuilds the static HTML and downloadable JSON and CSVs from verified records. Keep GitHub-only notes out of the exports.
 
 ## Resolved: stale scripts after publication
 

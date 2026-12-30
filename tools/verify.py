@@ -480,11 +480,67 @@ def check_player_notes():
                 fail(f"{PLAYER_NOTES_FILE} line {i}: note is blank")
 
 
+def check_commander_strength(names, directory):
+    """Validate dated observations independently of the kill and Duel rosters."""
+    base = ROOT / "strength"
+    if not base.exists():
+        return
+    for folder in sorted(base.iterdir()):
+        rel = folder.relative_to(ROOT)
+        try:
+            if not folder.is_dir() or date.fromisoformat(folder.name).isoformat() != folder.name:
+                raise ValueError
+        except ValueError:
+            fail(f"{rel}: expected a capture folder named YYYY-MM-DD")
+            continue
+        capture = folder / "readings.csv"
+        if not capture.is_file():
+            fail(f"{rel}: missing readings.csv")
+            continue
+        photos = {p.name for p in folder.iterdir() if p != capture}
+        used, seen = set(), set()
+        with capture.open(encoding="utf-8", newline="") as stream:
+            rows = csv.reader(stream)
+            if next(rows, None) != ["Player ID", "Commander", "Power", "HQ Level", "Screenshot"]:
+                fail(f"{rel}: incorrect readings.csv header")
+                continue
+            for line, row in enumerate(rows, 2):
+                source = f"{rel}/readings.csv line {line}"
+                if len(row) != 5:
+                    fail(f"{source}: expected five columns")
+                    continue
+                pid, name, power, hq, photo = row
+                canonical = directory.get("merged", {}).get(pid, pid)
+                if not ID_RE.fullmatch(pid) or canonical not in directory.get("players", {}):
+                    fail(f"{source}: unknown player ID {pid!r}")
+                    continue
+                if not name or name != name.strip():
+                    fail(f"{source}: missing or untrimmed name")
+                check_commander_name(names, name, canonical, source)
+                if not re.fullmatch(r"(power|hq)_[0-9]{2,}\.(jpg|png)", photo) or not (folder / photo).is_file():
+                    fail(f"{source}: invalid screenshot {photo!r}")
+                used.add(photo)
+                if not power and not hq:
+                    fail(f"{source}: empty reading")
+                for field, value in (("Power", power), ("HQ Level", hq)):
+                    if not value:
+                        continue
+                    # Catch a power total pasted into the level column, without a season-specific cap.
+                    if not re.fullmatch(r"[1-9][0-9]*", value) or (field == "HQ Level" and len(value) > 3):
+                        fail(f"{source}: invalid {field} {value!r}")
+                    if (canonical, field) in seen:
+                        fail(f"{source}: duplicate {field} for {canonical}")
+                    seen.add((canonical, field))
+        if not seen or photos - used:
+            fail(f"{rel}: empty capture or unreferenced evidence {sorted(photos - used)}")
+
+
 def must_lock(final_weeks):
     """Files that must be locked: every raw capture (Daily Rank and Kills), every kill ID mapping, every screenshot, and the week file of every finished week."""
     out = {str(p.relative_to(ROOT)) for p in (ROOT / "rankings" / "captures").glob("*/*.csv")}
     out |= {str(p.relative_to(ROOT)) for p in (ROOT / STRENGTH_RANKING_KILLS_DIR).glob("*.csv")}
     out |= {str(p.relative_to(ROOT)) for p in (ROOT / KILL_IDENTITIES_DIR).glob("*.csv")}
+    out |= {str(p.relative_to(ROOT)) for p in (ROOT / "strength").glob("*/*") if p.is_file()}
     for ext in ("*.jpg", "*.png"):
         out |= {str(p.relative_to(ROOT)) for p in (ROOT / "screenshots").rglob(ext)}
     out |= {f"rankings/data/weeks/{w}.json" for w in final_weeks}
@@ -529,6 +585,7 @@ def main():
     alliance_train_shot_times = check_screenshots()
     check_alliance_trains(args.base, alliance_train_shot_times, names, directory)
     check_strength_ranking_kills(names, directory, args.base)
+    check_commander_strength(names, directory)
     check_player_notes()
     check_locks(final_weeks, args.base)
     if errors:

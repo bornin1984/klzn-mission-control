@@ -58,47 +58,6 @@ class CommanderIdentityTests(unittest.TestCase):
         self.assertIn(message, result.stdout)
         return result.stdout
 
-    def strength_capture(self, rows):
-        folder = self.repo / "strength" / "2026-12-29"
-        folder.mkdir(parents=True, exist_ok=True)
-        for filename, content in {
-            "readings.csv": "Player ID,Commander,Power,HQ Level,Screenshot\n" + rows,
-            "power_01.jpg": "fixture",
-            "hq_01.png": "fixture",
-        }.items():
-            path = folder / filename
-            path.write_text(content)
-            self.fingerprints[str(path.relative_to(self.repo))] = hashlib.sha256(path.read_bytes()).hexdigest()
-
-    def test_strength_separate_observations_and_rename(self):
-        self.add_week("2026-12-21", [("Old Nova", "P001")])
-        self.strength_capture("P003,Old Nova,98765432,,power_01.jpg\nP001,Nova,,30,hq_01.png\n")
-        result = self.check_identities()
-        self.assertEqual(result.returncode, 0, result.stdout)
-
-    def test_strength_invalid_readings(self):
-        for row, message in [
-            ("P099,Nova,50,,power_01.jpg", "unknown player ID"),
-            ("P002,Nova,50,,power_01.jpg", "belongs to"),
-            ("P001,Nova,12M,,power_01.jpg", "invalid Power"),
-            ("P001,Nova,,0,hq_01.png", "invalid HQ Level"),
-            ("P001,Nova,30,71234567,power_01.jpg", "invalid HQ Level"),
-            ("P001,Nova,,,power_01.jpg", "empty reading"),
-            ("P001,Nova,50,,../power_01.jpg", "invalid screenshot"),
-            ("P001,Nova,50,,power_02.jpg", "invalid screenshot"),
-            ("P001,Nova,50,,power_01.jpg\nP003,Nova,60,,power_01.jpg", "duplicate Power"),
-        ]:
-            with self.subTest(row=row):
-                self.strength_capture(row + "\n")
-                self.expect_identity_error(message)
-
-    def test_strength_locks_evidence_and_readings(self):
-        self.strength_capture("P001,Nova,10,,power_01.jpg\nP002,Moon,,31,hq_01.png\n")
-        self.fingerprints.clear()
-        output = self.expect_identity_error("not locked yet")
-        for filename in ("power_01.jpg", "hq_01.png", "readings.csv"):
-            self.assertIn("strength/2026-12-29/" + filename, output)
-
     def test_duel_strategy_can_precede_captures(self):
         self.add_week("2026-12-21", [("Nova", "P001")])
         self.assertEqual(self.check_identities().returncode, 0)

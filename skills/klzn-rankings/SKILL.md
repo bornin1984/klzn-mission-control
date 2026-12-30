@@ -1,13 +1,11 @@
 ---
 name: "klzn-rankings"
-description: "Use when Sean requests KLZN Last War rankings, Alliance Train, kills, commander power or HQ captures from iPhone Mirroring or screenshots, or a roster or cut-list review."
+description: "Capture KLZN Killzone Daily Rank data from Last War (live game or screenshots via iPhone Mirroring), Alliance Train mail, weekly kills and the weekly Alliance Members roster, and publish it through the klzn-mission-control GitHub repo."
 ---
 
 # KLZN rankings: capture and publish
 
-Use this for Last War KLZN data captures and evidence-based roster reviews. For Power or HQ only, follow Steps 1, 2 (live game only), 5, 5D, 6 and 7. Check whether weekly kills are due first.
-
-For a read-only roster review, use “When Sean asks for a roster or cut review” below. Do not start a capture or change the repo for a research-only request.
+Use this when Sean asks to capture, pull, grab or update Last War rankings, Daily Rank, KLZN or Killzone data, from the game or from screenshots.
 
 ## Where everything lives
 
@@ -24,6 +22,8 @@ Do not change the page code, layout or wording. Each capture only adds data. If 
 - Each day resets at 9 PM ET. Monday to Friday stay viewable after their reset, so capture them any time after 9 PM ET that day. That data is final.
 - Saturday cannot be captured after its 9 PM ET reset, and the game shows nothing on Sunday. Saturday is captured from screenshots Sean takes just before 9 PM ET.
 - A day's list is the alliance view: Ranking > Daily Rank, the day's tab, with "Your Alliance" checked. Every row reads [KLZN] Killzone. The green row pinned at the bottom is Sean's own row (BongoClaus69). Skip it; he also appears in the list at his real rank.
+
+**Trial runs.** When Sean asks to try the skill, use the skill from the branch he specifies. Keep screenshots and readings local, report what you found and stop before writing to the repo, backing up the skill, committing or publishing.
 
 ## Step 1: Get the repo
 
@@ -69,7 +69,7 @@ For each day:
 
 ## Step 5: Match every name to a player ID, and confirm with Sean
 
-1. Build the name-to-ID list from `data/players.json`, Duel week files, `strength/*/readings.csv`, train records and historical Kills captures paired with their same-week identity CSV by kill placement. Resolve retired IDs through `merged`. Reuse confirmed matches. Ask Sean about ambiguous names or account transfers.
+1. Build the name-to-ID list from `rankings/data/weeks/*.json` and `data/players.json`. A name used before takes that ID.
 2. List new names (never seen) and missing names (ranked earlier this week or on the last captured day, but not today).
 3. If there are new names or missing names, stop before writing anything. For each new name, look for a likely match among the missing players (similar name, same avatar, similar points). Send Sean one short message: each new name with your best match and why, or "looks new"; and each missing name with what you think happened (renamed, left the alliance, or off for IRL). Wait for his answer, even when there are no new names.
 4. A confirmed rename takes the old ID. A new player gets the highest P number plus 1, three digits.
@@ -87,7 +87,7 @@ Every capture also updates the Alliance Train list. Do it while the phone is sti
 
 The kill count is captured once per game week, after the week closes (Saturday 9 PM ET).
 
-When to run it: at the start of any KLZN capture request, check the current time (ET) and the newest file in `kills/captures/`. If no kill count has been captured since the most recent Saturday 9 PM ET, capture it now, in addition to whatever Sean asked for. Example: asked at 9:05 PM Saturday, or 2 PM Sunday, or Monday morning, and no capture exists since that Saturday's close: run it. Otherwise skip it. Never capture before Saturday 9 PM ET for that week.
+When to run it: at the start of any KLZN request, check the current time (ET) and the newest file in `kills/captures/`. If no kill count has been captured since the most recent Saturday 9 PM ET, capture it now, in addition to whatever Sean asked for. Example: asked at 9:05 PM Saturday, or 2 PM Sunday, or Monday morning, and no capture exists since that Saturday's close: run it. Otherwise skip only the kill count. Check Step 5D separately even when Kills is already done. Never capture before Saturday 9 PM ET for that week.
 
 How to reach it on the phone (aim every tap at the center of the button):
 1. From the main city screen, press Alliance.
@@ -97,37 +97,16 @@ How to reach it on the phone (aim every tap at the center of the button):
 
 Check it the same way as Step 4 (ranks 1..N, no gaps, no repeats, counts never go up as rank goes down, no commander twice). Match names to player IDs as in Step 5, and ask Sean about new names together with any other questions.
 
-## Step 5D: Commander power and Headquarters (HQ) level
+## Step 5D: Weekly Alliance Members roster
 
-Check both fields on each weekly kill run, and whenever Sean asks for a strength capture. On a roster review alone, read existing evidence first. Keep the time-sensitive Daily Rank and kill captures first. If the connection or time runs out, report gaps and resume with the missing commanders next time.
+Once a week, in the same session as the weekly Kills capture, also open **Alliance → Members**. If Kills was already captured but Members was missed, do the Members pass only. Use the same Week Of as Step 5C and note the actual capture date.
 
-**First check one screen.** The saved Kills images show the Power tab only. Neither the contents of that tab nor a roster-wide HQ source has been verified. Before scrolling, confirm which fields the game actually exposes and whether the values are exact. If neither field is available, report that and stop this step. Do not open the entire roster one profile at a time to find out.
+1. Note the alliance member count. Expand any collapsed role groups and scroll through the entire Members list. Take overlapping screenshots in order. Keep group headings visible when needed to identify alliance roles.
+2. Read each commander's exact name, power and displayed level from the roster. Match by confirmed player ID as in Step 5. The order can differ from Kills. Reuse that week's R1–R5 role if already recorded. Read missing roles from Members and flag any discrepancies. Keep one weekly role record per commander.
+3. **R5 exception.** Tap Jay's icon (JayD2, P015) to see his power. Capture the profile and read his level if visible. Count him once. If leadership changes, check the current R5 instead. Everyone else should be covered by the roster screenshots.
+4. Compare unique commanders against the member count and check overlaps. Keep missing readings unknown. Report any unreadable or abbreviated values exactly as shown. Do not guess a full number or assume an unlabeled level means HQ.
 
-1. **Commander power.** In Alliance > Strength Ranking, select Power. If it shows exact total commander power, capture the whole KLZN list with overlapping screens. Skip the pinned duplicate and check ranks 1..N, descending power and the roster count. Resolve discrepancies against the screenshots. A commander’s placement on Power can differ from Kills. Never join by rank or row position. Use total commander power only. Exclude squad power and numeric placement.
-2. **HQ level.** Look for an explicit HQ or Headquarters level beside the commander in a roster or profile. Prefer a full roster view if available. Otherwise inspect one profile to check availability. If individual lookups are the only option, report the extra work before expanding to the whole roster. Prioritize commanders under review and new arrivals. A generic “Lv.” in train mail, alliance role, VIP level or avatar badge alone cannot establish HQ. If the source is unclear, ask Sean for one labeled example before applying it across the roster.
-3. **Evidence.** For each field require the commander name and exact value on the same screen. Confirm IDs and renames as in Step 5, including new names found only on Power. Zoom, reread and compare overlapping rows. For a rounded value like 12.3M, look for the full number. If unavailable, omit that reading. Never estimate, fill gaps with zero, copy last week forward or infer HQ from power. Do not capture chat, notifications or private account details for the public repo.
-
-### Save only verified observations
-
-Use the **actual observation date in Eastern time**, even if the kill file is labeled with the previous Monday. Use the screenshot date for supplied evidence. Ask if unknown. Store in GitHub only, outside the published site.
-
-- Save original, unmodified evidence under `strength/YYYY-MM-DD/` as `power_01.jpg`, `hq_01.png`, etc. Preserve JPG or PNG format. Reuse one file for every row it supports.
-- In that folder create UTF-8 `readings.csv`. Write one row per player and supporting screenshot. Use the confirmed active player ID, exact visible name, whole numbers without separators, and the screenshot filename. A single screenshot can support both columns. Otherwise use separate rows, leaving the other field blank. Record each field at most once per commander per date. Omit rows without a verified value.
-- Before locking, reconcile coverage separately for each field against the observed roster. Check all discrepancies, including roster changes. Submit the day's batch together. Never alter a locked batch. If a later session finds more evidence for a locked date, flag it for reconciliation. Do not create empty files or block unrelated captures for unavailable fields.
-
-Example with fictional values from two screens:
-
-```csv
-Player ID,Commander,Power,HQ Level,Screenshot
-P999,Example,71234567,,power_01.jpg
-P999,Example,,30,hq_01.png
-```
-
-## When Sean asks for a roster or cut review
-
-Use the latest recorded roster and resolve each source through the canonical player ID. For each commander check Power, HQ level and Kills alongside Alliance Duel consistency. Give the latest verified value and date **separately for each field** as of the review cutoff. Mark unavailable or stale evidence clearly. Compare growth only between two dated readings of the same metric for the same ID. Explain when missing evidence makes a recommendation less certain. Do not penalize missing values or assume that higher power or HQ alone proves participation.
-
-For cut reviews exclude the entire week of each observed join or rejoin and approved IRL weeks from performance counts. Compare consecutive recorded rosters across gaps. The first roster is a baseline. An earlier join date is unknown. Skip uncaptured days and days off the roster. Count a recorded zero as one missed minimum. Honor Sean's explicit exceptions. Keep these analysis rules separate from the website's historical scores.
+For the first Members pass, show Sean the roster coverage, a sample row and the R5 result before agreeing on a permanent storage format. Keep the Members screenshots and readings local pending approval. Leave the existing Kills files and publication procedure unchanged.
 
 ## Step 6: Write the data into the repo
 
@@ -138,7 +117,6 @@ Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 3. Set current names in `data/players.json`.
    Add any new trains to the end of `trains/data/alliance-trains.csv` (oldest first) and copy their screenshots to `screenshots/klzn-trains/<YYYY-MM>/<YYYY-MM-DD>_<HHMMSS>_train-departed.jpg`.
    If a kill count was captured, write `kills/captures/<Monday>.csv` (`Rank,Commander,Kills`, UTF-8, exactly as read; Monday is the Week Of of the week that just closed) and copy its screenshots to `screenshots/klzn-kills/<Monday>/kills_NN.jpg`, numbered in the order taken. Write `kills/identities/<Monday>.csv` with header `Rank,Player ID` and one confirmed active ID per Strength Ranking kill rank in capture order. Read the R1–R5 badge next to each name and append the Monday’s player ID to alliance role mapping in `data/alliance-roles.json`. Verify every badge against the screenshots and preserve prior weeks. Commit the roles, both CSVs and the screenshots together. Follow `kills/AGENTS.md`.
-   Include Step 5D readings and their screenshots in the same verification and lock pass. For a strength-only capture skip unrelated file edits and snapshot rewrites.
 4. `python3 tools/lock.py`
 5. `python3 tools/verify.py --base origin/main` and `python3 -m unittest tests/test_verify.py` must pass.
 6. `python3 tests/test_pages.py --update`, then `git diff --stat tests/snapshots`: only the current week's and All time snapshots may change. If a finished week's snapshot changed, stop and tell Sean.
@@ -152,8 +130,8 @@ Keep it short:
 - Which days you captured, how many commanders each.
 - New players and renames as Sean confirmed them, and missing names.
 - New Alliance Trains: conductor and day for each, or that there were none.
+- Alliance Members when due: date, roster count, power and level coverage, R5 result and any missing or conflicting roles.
 - Kill count: captured for the week of <Monday> (how many commanders), or not due yet.
-- Power and HQ when due: date, verified count out of roster size for each, missing or unclear readings and any follow-up needed.
 - That the page is updated, with the link https://bornin1984.github.io/klzn-mission-control/rankings/ , or that the publish failed and why.
 - Anything you could not read or had to skip.
 

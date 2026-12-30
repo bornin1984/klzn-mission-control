@@ -8,9 +8,7 @@ Each commander's kill count from Alliance > Strength Ranking > Kills, captured o
 
 ## When to capture
 
-During a read-only review, use existing records only. For a weekly kill capture, also follow Step 5D of the [capture skill](../skills/klzn-rankings/SKILL.md) for Power and HQ.
-
-At the start of any KLZN capture request, check the current time (ET) and the newest file in `captures/`. If nothing has been captured since the most recent Saturday 9 PM ET, capture it now, in addition to the request. Never capture before Saturday 9 PM ET for that week.
+At the start of any KLZN request, check the current time (ET) and the newest file in `captures/`. If nothing has been captured since the most recent Saturday 9 PM ET, capture it now, in addition to the request. Never capture before Saturday 9 PM ET for that week.
 
 ## Files
 

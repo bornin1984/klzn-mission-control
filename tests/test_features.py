@@ -324,7 +324,9 @@ class Features(unittest.TestCase):
             top = D.players(v)[0]
             line = self.sum_lines()[0]
             if v == "all":
-                want = f"{top['name']} leads all time with {short(top['total'])}"
+                nd = len(D.day_stats(v))
+                want = f"{top['name']} leads all time with {short(top['total'])} over {nd} VS {'day' if nd == 1 else 'days'}"
+                self.assertEqual(self.page.locator("#podlead").count(), 0)
             elif D.has_gap(v):
                 self.assertFalse(any("led the alliance" in x or "leads the alliance" in x for x in self.sum_lines()))
                 continue
@@ -492,7 +494,7 @@ class Features(unittest.TestCase):
             eligible = [p for p in L if (p["days"] == count if D.has_gap(v) else not p["part"])]
             want = [[short(sum(p["total"] for p in L)), "alliance total"],
                     [str(sum(not p["former"] for p in L)), "commanders ranked"],
-                    [str(sum(1 for p in eligible if p["missed"] == 0)), f"hit {mlab or 'the '}minimum {every}"],
+                    [str(sum(1 for p in eligible if p["missed"] == 0)), "always hit minimums" if v == "all" else f"hit {mlab or 'the '}minimum {every}"],
                     [str(sum(1 for p in L if p["missed"] > 0)), "missed mins at least once"]]
             self.assertEqual(figs, want, v)
 

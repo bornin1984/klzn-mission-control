@@ -52,6 +52,74 @@ class CommanderIdentityTests(unittest.TestCase):
         (self.repo / "locks.json").write_text(json.dumps({"files": self.fingerprints}))
         return run_verify(self.repo)
 
+    def prepare_members(self):
+        self.add_week("2026-12-21", [("Nova", "P001"), ("Moon", "P002")])
+        self.assertEqual(self.check_identities().returncode, 0)
+        self.capture = self.repo / "members/captures/2026-12-21.csv"
+        self.mapping = self.repo / "members/identities/2026-12-21.json"
+        self.shot = self.repo / "screenshots/klzn-members/2026-12-21/members_01.png"
+        for path in (self.capture, self.mapping, self.shot):
+            path.parent.mkdir(parents=True)
+        self.capture.write_text('Commander,Power,HQ Level\nMoon,"12,345",30\nNova,,\n')
+        self.kills = self.repo / "kills/captures/2026-12-21.csv"
+        for name, contents in {
+            "kills/captures/2026-12-21.csv": "Rank,Commander,Kills\n1,Nova,200\n2,Moon,100\n",
+            "kills/identities/2026-12-21.csv": "Rank,Player ID\n1,P001\n2,P002\n",
+            "screenshots/klzn-kills/2026-12-21/kills_01.jpg": "original",
+            "data/alliance-roles.json": '{"2026-12-21":{"P001":"R5","P002":"R4"}}',
+        }.items():
+            path = self.repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(contents)
+        self.metadata = {"observedOn": "2026-12-30", "memberCount": 2,
+                         "playerIds": {"Nova": "P001", "Moon": "P002"}}
+        self.mapping.write_text(json.dumps(self.metadata))
+        self.shot.write_bytes(b"original")
+
+    def lock_members(self):
+        return subprocess.run([sys.executable, str(self.repo / "tools/lock.py")],
+                              capture_output=True, text=True)
+
+    def test_members_lock_and_resume(self):
+        self.prepare_members()
+        result = self.lock_members()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(run_verify(self.repo).returncode, 0)
+        for path in (self.capture, self.mapping, self.shot):
+            original = path.read_bytes()
+            path.write_bytes(original + b" ")
+            self.assertIn("locked file was changed", run_verify(self.repo).stdout)
+            path.write_bytes(original)
+
+    def test_members_inconsistent_identity_and_metadata(self):
+        self.prepare_members()
+        for change in ({"observedOn": "2026-12-25"}, {"observedOn": "2027-01-03"}, {"memberCount": 3},
+                       {"playerIds": {"Nova": "P002", "Moon": "P001"}},
+                       {"playerIds": {"Nova": "P001", "Moon": "P001"}},
+                       {"playerIds": {"Nova": "P001", "Moon": "P999"}}):
+            self.mapping.write_text(json.dumps(dict(self.metadata, **change)))
+            self.assertIn("members/", run_verify(self.repo).stdout.split("not locked yet")[0])
+            self.assertNotEqual(self.lock_members().returncode, 0)
+        self.assertEqual(json.loads((self.repo / "locks.json").read_text())["files"], self.fingerprints)
+
+    def test_members_need_matching_kills_week(self):
+        self.prepare_members()
+        self.kills.unlink()
+        self.assertIn("missing matching weekly Kills", run_verify(self.repo).stdout)
+
+    def test_members_bad_readings_or_incomplete_bundle(self):
+        self.prepare_members()
+        original = self.capture.read_text()
+        for value in ("12M,30", "0,30", "123,31", "123,0", "12,345,30"):
+            self.capture.write_text(original.replace('"12,345",30', value))
+            self.assertNotEqual(self.lock_members().returncode, 0)
+        self.capture.write_text(original)
+        for path in (self.shot, self.mapping, self.capture):
+            original = path.read_bytes()
+            path.unlink()
+            self.assertNotEqual(self.lock_members().returncode, 0)
+            path.write_bytes(original)
+
     def expect_identity_error(self, message):
         result = self.check_identities()
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)

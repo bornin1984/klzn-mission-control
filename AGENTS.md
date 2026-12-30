@@ -13,7 +13,8 @@ Sean (`bornin1984`) maintains this public repository for [KLZN] Killzone in **La
 - **Commander identity.** The permanent player ID in [the player directory](data/players.json) connects records across tools. Resolve retired IDs through `merged`. Names can change. Keep the name shown in each original capture and use the canonical ID to combine history.
 - **Alliance Duel.** Daily Rank captures in `rankings/captures/` supply the scores. The rankings page reads `rankings/data/weeks/` and the weekly minimums, IRL exceptions and declared Alliance Duel strategies in `rankings/data/index.json`. It calculates standings, streaks and roster changes.
 - **Alliance Train.** The 🚂 in the rankings footer opens train history. The page groups [mail records](trains/data/alliance-trains.csv) by conductor ID to calculate totals and latest arrivals.
-- **Strength Ranking kills.** Each weekly [capture](kills/captures/) has a [player ID file](kills/identities/) for the same Monday. The kill rank links the two rows within that week only. Use the player ID across weeks.
+- **Strength Ranking kills.** Each weekly [capture](kills/captures/) has a [player ID file](kills/identities/) for the same week. The kill rank links the two rows within that week only. Use the player ID across weeks.
+- **Alliance Members.** Daily Rank and train mail are collected daily. Collect Members power and HQ level weekly alongside Kills. Use the same closed week key as Kills even when catching up later. The week key is its start date in `rankings/data/index.json`, which owns minimums and win/save metadata. Preserve the actual roster date separately. See [capture instructions](skills/klzn-rankings/SKILL.md#step-6-write-the-data-into-the-repo).
 - **Commander profiles.** The standalone page at `rankings/commander/?id=<player ID>` combines scores and trains for one commander. Link names from rankings and train history by canonical ID using `shared/profile-links.js`. Keep unconfirmed names as text. Keep derived numbers out of permanent storage.
 - **Publication.** After a merge to `main`, [the workflow](.github/workflows/publish.yml) runs checks and copies selected files into `_site/`. The Pages builder in `tools/build_site.py` versions local scripts with the commit ID. Keep script imports as static relative paths and run `python3 -m unittest tests/test_publish.py` for publication changes. A failed check leaves the last successful site live. Files excluded from Pages are still public on GitHub. Keep private material out of this repository.
 
@@ -98,6 +99,9 @@ Outside that module, keep the event visible at the call site, for example `allia
 | `docs/player-notes.csv` | Sean's notes about a commander: `Player ID,Note` (for example, an account that changed hands). Add a note only when Sean asks |
 | `rankings/` | Alliance Rankings tool (Daily Rank points). See `rankings/AGENTS.md` |
 | `rankings/commander/` | Linked commander profiles calculated from existing records. The separate compact mockup remains unlisted |
+| `members/captures/<week>.csv` | Alliance Members evidence in roster order, Commander, Power and HQ Level. Locked |
+| `members/identities/<week>.json` | Observation date, roster count and exact captured names mapped to permanent player IDs. Locked |
+| `screenshots/klzn-members/<week>/` | Original roster and R5 screenshots in order. Locked. Members data stays off Pages |
 | `kills/` | Weekly kill count from Alliance > Strength Ranking > Kills. No page yet. See `kills/AGENTS.md` |
 | `shared/alliance-trains.js` | One mail parser and history lookup for train totals and commander profiles. Keep the Eastern arrival date as recorded. |
 | `trains/` | Alliance Train list (who conducted each train, and when). History page linked only through the rankings footer emoji. See `trains/AGENTS.md` |

@@ -878,6 +878,35 @@ class Features(unittest.TestCase):
         self.page.wait_for_selector(".trips")
         self.assertEqual(self.page.input_value("#search"), "dash potatoes")
 
+    def test_F43_profile_power_hq(self):
+        self.page.set_viewport_size({"width": 320, "height": 700})
+        url = self.base + "commander/?id=P033"
+        self.page.route("**/data/alliance-roles.json", lambda route: route.fulfill(
+            json={"2026-12-21": {"P033": "R4"}}))
+        readings = {"P033": {"power": "128.6M", "hqLevel": "30", "observedOn": "2026-12-30"}}
+        self.page.route("**/data/member-stats.json*", lambda route: route.fulfill(json=readings))
+        self.page.goto(url)
+        self.page.wait_for_selector("#dayRecord")
+        self.assertIn("Week of Dec 21, 2026", self.page.inner_text("#roleWeek"))
+        self.assertEqual(self.page.inner_text("#power"), "128.6M")
+        self.assertEqual(self.page.inner_text("#hqLevel"), "30")
+        self.assertIn("Last updated Dec 30, 2026", self.page.inner_text("#memberUpdated"))
+        self.assertEqual(self.page.locator("#memberUpdated").evaluate("e=>getComputedStyle(e).fontStyle"), "italic")
+        self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        self.page.click("#lang")
+        self.assertIn("2026. 12. 30.", self.page.inner_text("#memberUpdated"))
+        self.assertIn("본부", self.page.inner_text("#memberStats"))
+        self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        readings["P033"]["power"] = ""
+        self.page.goto(url)
+        self.page.wait_for_selector("#dayRecord")
+        self.assertEqual(self.page.inner_text("#power"), "—")
+        self.assertEqual(self.page.inner_text("#hqLevel"), "30")
+        readings.clear()
+        self.page.goto(url)
+        self.page.wait_for_selector("#dayRecord")
+        self.assertTrue(self.page.is_hidden("#memberStats"))
+
     def test_commander_profile(self):
         self.page.set_viewport_size({"width": 375, "height": 800})
         url = self.base + "commander/?id=P033"

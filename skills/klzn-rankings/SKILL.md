@@ -132,7 +132,7 @@ Write only the datasets captured. For a Members-only run, skip Daily Rank, train
 - Write `members/captures/<week>.csv` in UTF-8 with header `Commander,Power,HQ Level`. One row per member in roster order including R5 once. Preserve exact names and quote fields containing commas. Record power exactly as displayed. Members shortens it to one decimal, such as `120.3M`. Never expand it to a full number. Keep missing or unreadable numbers blank and tell Sean. Never substitute zero.
 - Write `members/identities/<week>.json` with the actual ET date observed, the count shown in Members and a mapping from exact captured names to confirmed active IDs. Example for a two-person roster: `{"observedOn":"2026-12-30","memberCount":2,"playerIds":{"Nova":"P001","Moon":"P002"}}`. Use the real roster and date. Never match by Kills order.
 - Copy all original roster and R5 screenshots unchanged into `screenshots/klzn-members/<week>/` as `members_01.jpg`, `members_02.jpg`, … in capture order. Keep PNG originals as PNG. Compare the readings to the images before locking.
-- Commit both files, all screenshots and the new locks together. Keep Members data in GitHub only. Keep local originals until the merged files are confirmed.
+- Commit both files, all screenshots and the new locks together. Keep raw Members files out of Pages. The site build automatically displays the latest power, HQ level and observation date on commander profiles. Never maintain a second copy. Keep local originals until the merged files are confirmed.
 
 **Daily Rank, trains and Kills** (only when captured):
 
@@ -161,7 +161,7 @@ Keep it short:
 - New Alliance Trains: conductor and day for each, or that there were none.
 - Alliance Members when due: date, roster count, power and HQ level coverage, R5 result and any missing or conflicting roles.
 - Kill count: captured for the week of <week> (how many commanders), or not due yet.
-- For Members alone, report the saved week, observation date and merged PR. For site changes, confirm the page is updated, with the link https://bornin1984.github.io/klzn-mission-control/rankings/ , or that the publish failed and why.
+- For Members, report the saved week, observation date and merged PR. Verify a published profile against the readings. For site changes, confirm the page is updated, with the link https://bornin1984.github.io/klzn-mission-control/rankings/ , or that the publish failed and why.
 - Anything you could not read or had to skip.
 
 Do not add analysis he did not ask for.

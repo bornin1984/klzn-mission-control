@@ -113,12 +113,25 @@ function showDetails(selector,title,count,headers,rows){
   rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody>';
 }
 
-function render({allianceRole,name,aliases:names,allianceDuel:profile,trips,throughDate,strategyByWeek}){
+function render({allianceRole,member,name,aliases:names,allianceDuel:profile,trips,throughDate,strategyByWeek}){
  const {scores,dayRecord,weekRecord,current,best,missed,zeros}=profile;
  document.documentElement.lang=t('en','ko');
  document.title=name+' · KLZN';
  $('h1').textContent=name;
- if(allianceRole)$('h1').append(allianceRoleBadge(allianceRole,korean));
+ $('#roleWeek').hidden=!allianceRole;
+ if(allianceRole){
+  $('h1').append(allianceRoleBadge(allianceRole,korean));
+  $('#roleWeek').textContent=t('Alliance role · Week of '+stamp(allianceRole.week,true),'연맹 직급 · '+stamp(allianceRole.week,true)+' 주간');
+ }
+ $('#memberStats').hidden=!member;
+ if(member){
+  $('#powerLabel').textContent=t('Power','전투력');
+  $('#hqLabel').textContent=t('HQ level','본부 레벨');
+  $('#power').textContent=member.power||'—';
+  $('#hqLevel').textContent=member.hqLevel||'—';
+  $('#memberUpdated').dateTime=member.observedOn;
+  $('#memberUpdated').textContent=t('Last updated ','최근 업데이트 ')+stamp(member.observedOn,true);
+ }
  $('#back').setAttribute('aria-label',t('Back','뒤로'));
  $('#back').href=t('../','../#/ko');
  $('#lang').textContent=t('한국어','English');
@@ -169,16 +182,17 @@ async function start(){
   read('../../trains/data/alliance-trains.csv').then(readTrainMail).catch(()=>null)
  ]);
  const commanders=commanderDirectory(directory);
- const [files,commanderAllianceRole]=await Promise.all([
+ const [files,commanderAllianceRole,memberStats]=await Promise.all([
   Promise.all(weeks.map(w=>read('../data/weeks/'+w.week+'.json'))),
-  loadAllianceRoles(commanders).catch(()=>null)
+  loadAllianceRoles(commanders).catch(()=>null),
+  read('../../data/member-stats.json'+new URL(import.meta.url).search).catch(()=>null)
  ]);
  const duel=allianceDuelHistory(weeks,files,commanders);
  const trains=trainRows ? allianceTrainHistory(trainRows,commanders) : null;
  const url=new URL(location.href);
  const id=commanders.canonicalId(url.searchParams.get('id')||'P033');
  if(!duel.ids.has(id))throw Error('Unknown commander');
- const profile=getCommanderProfile(id,{directory:commanders,duel,trains});
+ const profile=getCommanderProfile(id,{directory:commanders,duel,trains,memberStats});
  let refreshCalendar;
  function update(){
   url.searchParams.set('id',id);

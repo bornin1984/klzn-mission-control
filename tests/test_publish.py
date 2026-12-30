@@ -1,4 +1,6 @@
 """Exercise the published files with Chromium's real HTTP cache enabled."""
+import csv
+import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -21,6 +23,25 @@ class CachedFiles(SimpleHTTPRequestHandler):
 
 
 class Publication(unittest.TestCase):
+    def test_member_readings_in_build(self):
+        with TemporaryDirectory() as tmp:
+            site = Path(tmp) / "_site"
+            build_site.build(site, "a" * 40)
+            readings = json.loads((site / "data/member-stats.json").read_text())
+            self.assertFalse((site / "members").exists())
+            self.assertFalse((site / "screenshots").exists())
+            root = build_site.ROOT
+            players = json.loads((root / "data/players.json").read_text())
+            expected = {}
+            for path in sorted((root / "members/captures").glob("*.csv")):
+                meta = json.loads((root / "members/identities" / (path.stem + ".json")).read_text())
+                with path.open(newline="", encoding="utf-8") as source:
+                    for row in csv.DictReader(source):
+                        pid = meta["playerIds"][row["Commander"]]
+                        expected[players["merged"].get(pid, pid)] = {
+                            "observedOn": meta["observedOn"], "power": row["Power"], "hqLevel": row["HQ Level"]}
+            self.assertEqual(readings, expected)
+
     def test_unversioned_script_blocks_build(self):
         with TemporaryDirectory() as tmp:
             site = Path(tmp)

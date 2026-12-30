@@ -353,14 +353,14 @@ class Features(unittest.TestCase):
     def test_F10_missed_minimums_line(self):
         for v in VIEWS:
             self.open(h(v))
-            L = D.players(v)
+            L = [p for p in D.players(v) if p["rank"] is not None]
             want = f"{plural(sum(1 for p in L if p['missed']), 'commander')} missed minimums {plural(sum(p['missed'] for p in L), 'time')}"
             self.assertEqual(self.sum_lines()[1 - int(v != "all" and D.has_gap(v))], want, v)
 
     def test_F11_zero_days_line(self):
         for v in VIEWS:
             self.open(h(v))
-            L = D.players(v)
+            L = [p for p in D.players(v) if p["rank"] is not None]
             want = f"{plural(sum(p['zeros'] for p in L), 'zero day')}, from {plural(sum(1 for p in L if p['zeros']), 'commander')}"
             self.assertEqual(self.sum_lines()[2 - int(v != "all" and D.has_gap(v))], want, v)
 
@@ -503,12 +503,13 @@ class Features(unittest.TestCase):
             mins = {D.min_for(w) for w in (D.weeks if v == "all" else [v])}
             mlab = short(next(iter(mins))) + " " if len(mins) == 1 else ""
             every = "every recorded day" if D.has_gap(v) else "every day"
+            ranked = [p for p in L if p["rank"] is not None]
             count = len(D.day_stats(v))
-            eligible = [p for p in L if (p["days"] == count if D.has_gap(v) else not p["part"])]
+            eligible = [p for p in ranked if (p["days"] == count if D.has_gap(v) else not p["part"])]
             want = [[short(sum(p["total"] for p in L)), "alliance total"],
                     [str(sum(not p["former"] for p in L)), "commanders ranked"],
                     [str(sum(1 for p in eligible if p["missed"] == 0)), "always hit minimums" if v == "all" else f"hit {mlab or 'the '}minimum {every}"],
-                    [str(sum(1 for p in L if p["missed"] > 0)), "missed mins at least once"]]
+                    [str(sum(1 for p in ranked if p["missed"] > 0)), "missed mins at least once"]]
             self.assertEqual(figs, want, v)
 
     def test_F18_podium(self):

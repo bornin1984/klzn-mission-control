@@ -29,7 +29,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 ## Key figures and podium
 
-17. **F17** The four figures show alliance total, commanders ranked, who hit the minimum every day and who missed at least once. All time keeps historical contributions in the totals but counts only current commanders as ranked.
+17. **F17** The four figures show alliance total, commanders ranked, who hit the minimum every day and who missed at least once. All time keeps historical contributions in the totals but uses the ranked roster for all commander counts, missed minimums and zero days (F10–F11). Best and worst days keep the rosters recorded on those dates.
 18. **F18** The podium and leader line use only ranked commanders, ordered by total.
 
 ## Totals table

@@ -1,8 +1,10 @@
 """Assemble only the files intended for GitHub Pages."""
 if __package__:
     from .commander_attributes import load_attributes
+    from .agent_page import build_agent_page
 else:
     from commander_attributes import load_attributes
+    from agent_page import build_agent_page
 import json
 from pathlib import Path
 import re
@@ -35,7 +37,8 @@ def version_scripts(site, revision):
 
 def publish_attributes(site):
     """Publish latest profile readings only. Raw capture files stay out of Pages."""
-    index = load_attributes(ROOT)
+    observations = []
+    index = load_attributes(ROOT, observations=observations)
     stats, roles = {}, {}
     for pid in index.records:
         readings = index.get_latest_commander_attributes(pid)
@@ -57,6 +60,7 @@ def publish_attributes(site):
         history = json.loads(badges.read_text())
         history["latestMembers"] = {"observedOn": index.roster_date, "roles": roles}
         badges.write_text(json.dumps(history))
+    return observations
 
 
 def build(site, revision):
@@ -67,7 +71,8 @@ def build(site, revision):
                  "trains/index.html", "trains/data/alliance-trains.csv"):
         (site / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, site / path)
-    publish_attributes(site)
+    observations = publish_attributes(site)
+    build_agent_page(site, revision, observations)
     version_scripts(site, revision)
 
 

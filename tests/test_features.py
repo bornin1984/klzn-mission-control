@@ -1367,6 +1367,39 @@ class Features(unittest.TestCase):
         self.open("#all-time")
         self.assertEqual(self.page.locator(".alliance-role").count(), 0)
 
+    def test_F45_alliance_reference(self):
+        from tempfile import TemporaryDirectory
+        from tools.build_site import build
+        with TemporaryDirectory() as tmp:
+            site = Path(tmp) / "site"
+            build(site, "a" * 40)
+            tables = json.loads((site / "ai/alliance.json").read_text())["tables"]
+            strategies = json.loads((ROOT / "rankings/data/index.json").read_text()).get("strategyByWeek", {})
+            by_day = defaultdict(set)
+            exempt = {w: {D.canon(pid) for pid in meta.get("irl", [])} for w, meta in D.weeks_meta.items()}
+            for r in D.H:
+                by_day[r["dn"]].add(r["id"])
+            dates = sorted(by_day)
+            for before, after in zip(dates, dates[1:]):
+                week = next(r["w"] for r in D.H if r["dn"] == after)
+                exempt[week].update(by_day[after] - by_day[before])
+            self.assertEqual({r["id"] for r in tables["review"]}, by_day[dates[-1]])
+            for row in tables["review"]:
+                eligible = [r for r in D.H if r["id"] == row["id"] and row["id"] not in exempt[r["w"]]]
+                for plan in ("win", "save", "all"):
+                    rows = [r for r in eligible if plan == "all" or strategies.get(r["w"]) == plan]
+                    self.assertEqual(row[plan + "Days"], len(rows))
+                    self.assertEqual(row[plan + "Misses"], sum(r["p"] < r["min"] for r in rows))
+                    self.assertEqual(row[plan + "Zeros"], sum(r["p"] == 0 for r in rows))
+                    if rows:
+                        self.assertAlmostEqual(row[plan + "Avg"], sum(r["p"] for r in rows)/len(rows), delta=0.5)
+                    else:
+                        self.assertIsNone(row[plan + "Avg"])
+            self.page.set_viewport_size({"width": 375, "height": 800})
+            self.page.goto((site / "ai/index.html").as_uri())
+            self.assertEqual(self.page.locator("#scores tbody tr").count(), len(D.H))
+            self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+
     def test_every_feature_has_a_test(self):
         listed = set(re.findall(r"\*\*(F\d\d)\*\*", (ROOT / "rankings/FEATURES.md").read_text(encoding="utf-8")))
         tested = {m[5:8] for m in dir(self) if m.startswith("test_F")}

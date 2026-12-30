@@ -83,7 +83,7 @@ class CommanderAttributes:
                 if key != "allianceRole" or pid in self.roster}
 
 
-def load_attributes(root):
+def load_attributes(root, *, observations=None):
     def read(path):
         return json.loads((root / path).read_text(encoding="utf-8"))
 
@@ -100,6 +100,10 @@ def load_attributes(root):
             for row in csv.DictReader(f):
                 pid = ids[int(row["Rank"])]
                 rows[pid] = {"allianceRole": roles[pid], "kills": int(row["Kills"])}
+                if observations is not None:
+                    observations.append(dict(source="Kills", week=week, observed=when,
+                                             id=index.merged.get(pid, pid), name=row["Commander"],
+                                             role=roles[pid], kills=int(row["Kills"]), killRank=int(row["Rank"])))
         index.observe(week, when, rows)
     for path in (root / "members/captures").glob("*.csv"):
         week = path.stem
@@ -113,5 +117,9 @@ def load_attributes(root):
             for row in csv.DictReader(f):
                 pid = metadata["playerIds"][row["Commander"]]
                 rows[pid] = {"allianceRole": roles[pid], "power": row["Power"], "hqLevel": row["HQ Level"]}
+                if observations is not None:
+                    observations.append(dict(source="Members", week=week, observed=when,
+                                             id=index.merged.get(pid, pid), name=row["Commander"],
+                                             role=roles[pid], power=row["Power"] or None, hq=row["HQ Level"] or None))
         index.observe(week, when, rows)
     return index

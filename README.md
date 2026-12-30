@@ -1,12 +1,15 @@
 # KLZN Alliance Rankings
 
-Daily Rank tracking for the [KLZN] Killzone alliance in Last War. The repo is named for KLZN Mission Control, a future collection of alliance tools; today it holds only the rankings.
+Alliance Duel, commander profiles and train history for [KLZN] Killzone in Last War.
 
 **Live site:** https://bornin1984.github.io/klzn-mission-control/rankings/
 
 | Tool | Link |
 |---|---|
 | Alliance Rankings | https://bornin1984.github.io/klzn-mission-control/rankings/ |
+| Alliance data for AI | https://bornin1984.github.io/klzn-mission-control/ai/ |
+
+Paste the AI link into a web-enabled assistant and ask a question, such as “Which current commanders met every win-week minimum and have never conducted a recorded train?” The page includes the rules, data and coverage dates. Download the JSON there if your assistant only accepts files.
 
 ## How it works
 

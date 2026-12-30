@@ -57,6 +57,19 @@ def build(site, revision):
         (site / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, site / path)
     (site / "data/member-stats.json").write_text(json.dumps(latest_member_readings()), encoding="utf-8")
+    # A later Members pass can update current badges without rewriting the Kills snapshot.
+    badges = site / "data/alliance-roles.json"
+    history = json.loads(badges.read_text())
+    week = max(history, default="")
+    roster = ROOT / "members/roles" / f"{week}.json"
+    if roster.exists():
+        metadata = json.loads((ROOT / "members/identities" / roster.name).read_text())
+        roles = json.loads(roster.read_text())
+        if set(roles) != set(metadata["playerIds"].values()) or any(
+                role not in ("R1", "R2", "R3", "R4", "R5") for role in roles.values()):
+            raise ValueError("Invalid Members roles for " + week)
+        history["latestMembers"] = {"observedOn": metadata["observedOn"], "roles": roles}
+        badges.write_text(json.dumps(history))
     version_scripts(site, revision)
 
 

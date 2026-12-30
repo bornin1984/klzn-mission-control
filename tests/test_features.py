@@ -560,7 +560,13 @@ class Features(unittest.TestCase):
                 rows = self.table()
                 flags = [r[1] in former for r in rows]
                 self.assertEqual(flags, sorted(flags), key)
-                self.assertEqual([r[0] for r in rows], ["–" if old else str(i) for i, old in enumerate(flags, 1)])
+                active = [int(r[0]) for r in rows if r[1] not in former]
+                self.assertEqual(sorted(active), list(range(1, len(active) + 1)))
+                self.assertTrue(all(r[0] == "–" for r in rows if r[1] in former))
+                if reverse:
+                    ranks = {r[1]: r[0] for r in rows}
+                else:
+                    self.assertEqual({r[1]: r[0] for r in rows}, ranks, key)
                 if key == "zeros":
                     for group in (False, True):
                         z = [int(r[3]) for r in rows if (r[1] in former) == group]
@@ -573,22 +579,33 @@ class Features(unittest.TestCase):
         for view in ("all", D.weeks[0]):
             self.open(h(view))
             players = D.players(view)
-            positions = [str(p["rank"] or "–") for p in players]
+            count = sum(not p["former"] for p in players)
             podium = self.page.inner_text("#pod")
             for key in ("zeros", "missed", "cur", "best", "total"):
-                for direction in (-1, 1):
+                # The most misses/zeros come first on click, but earn the last rank.
+                best_first = key not in ("zeros", "missed")
+                for first_click in (True, False):
                     self.page.click(f"#head button[data-k='{key}']")
                     rows = self.table()
-                    self.assertEqual([row[0] for row in rows], positions, (view, key, direction))
-                    for a, b in zip(rows, rows[1:]):
-                        if a[0] != "–" and b[0] == "–":
-                            continue
-                        column = {"total": 2, "zeros": 3, "missed": 4, "cur": 5, "best": 6}[key]
-                        def order(row):
-                            return direction * int(row[column].replace(",", "")), -int(row[2].replace(",", ""))
-                        self.assertLessEqual(order(a), order(b), (view, key, a, b))
-            self.page.click("#head button[data-k=zeros]")
-            target = next(row for row in reversed(self.table()) if row[0] != "–")
+                    ranked = rows[:count]
+                    former = rows[count:]
+                    if first_click != best_first:
+                        ranked.reverse()
+                        former.reverse()
+                    self.assertEqual([int(r[0]) for r in ranked], list(range(1, count + 1)))
+                    self.assertTrue(all(r[0] == "–" for r in former))
+                    column = {"total": 2, "zeros": 3, "missed": 4, "cur": 5, "best": 6}[key]
+                    for group in (ranked, former):
+                        values = [((-1 if best_first else 1) * int(r[column].replace(",", "")),
+                                   -int(r[2].replace(",", ""))) for r in group]
+                        self.assertEqual(values, sorted(values), (view, key))
+                    if first_click:
+                        previous = ranked
+                    else:
+                        self.assertEqual(previous, ranked, (view, key))
+            self.page.click("#head button[data-k=missed]")
+            target = self.table()[0]
+            self.assertEqual(target[0], str(count))
             self.page.fill("#q", target[1].rstrip("*"))
             self.assertIn(target, self.table())
             self.assertEqual(self.page.inner_text("#pod"), podium)
@@ -601,8 +618,10 @@ class Features(unittest.TestCase):
                 for i, name, points, pid in [(1, "Nova", 8, "P001"), (2, "Moon", 8, "P002")]]
         self.page.route("**/weeks/*.json", lambda r: r.fulfill(json={"week": week, "rows": rows}))
         for view in (week, "all"):
-            self.open(h(view) + "/missed-desc")
+            self.open(h(view) + "/missed-asc")
             self.assertEqual([r[:2] for r in self.table()], [["1", "Moon"], ["2", "Nova"]])
+            self.page.click("#head button[data-k=missed]")
+            self.assertEqual([r[:2] for r in self.table()], [["2", "Nova"], ["1", "Moon"]])
 
     def test_F23_share_sort_links(self):
         week = h(D.weeks[0])

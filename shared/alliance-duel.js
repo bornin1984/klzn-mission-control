@@ -45,17 +45,21 @@ function summarizeDuelScores(scores) {
   return {total, missed, zeros};
 }
 
-// Assign table positions before search, without reordering the summary or podium.
+// Rank best first, then reverse the display within each roster group if requested.
+// Searching happens afterwards so each commander keeps their standing.
 export function rankDuelStandings(players, column = 'total', direction = -1) {
+  const bestDirection = ['missed', 'zeros', 'rank', 'name'].includes(column) ? 1 : -1;
+  const byName = (a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'});
   const sorted = [...players].sort((a, b) => {
     if (a.former !== b.former) return a.former ? 1 : -1;
-    const byName = () => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'});
-    // The Rank header restores or reverses the points order.
-    const primary = column === 'name' ? byName() :
+    const primary = column === 'name' ? byName(a, b) :
       column === 'rank' ? b.total - a.total : a[column] - b[column];
-    return primary * direction || b.total - a.total || byName() || a.id.localeCompare(b.id);
+    return primary * bestDirection || b.total - a.total || byName(a, b) || a.id.localeCompare(b.id);
   });
-  return sorted.map((player, i) => ({...player, duelStanding: player.former ? null : i + 1}));
+  const ranked = sorted.map((player, i) => ({...player, duelStanding: player.former ? null : i + 1}));
+  if (direction === bestDirection) return ranked;
+  const former = ranked.filter(player => player.former);
+  return ranked.filter(player => !player.former).reverse().concat(former.reverse());
 }
 
 export function allianceDuelHistory(index, files, directory) {

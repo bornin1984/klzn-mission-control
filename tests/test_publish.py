@@ -92,4 +92,18 @@ class Publication(unittest.TestCase):
             for url in scripts:
                 self.assertTrue(url.endswith("?v=" + revision), url)
             page.remove_listener("request", observe)
+        history = json.loads((site / "data/alliance-roles.json").read_text())
+        roster = history.pop("latestMembers", None)
+        if max(history) == "2026-12-21":
+            self.assertEqual(history["2026-12-21"]["P085"], "R3")
+            self.assertEqual(roster["observedOn"], "2026-12-30")
+            self.assertEqual(len(roster["roles"]), 96)
+            page.goto(base + "/rankings/#all-time")
+            page.locator("#rows .alliance-role").first.wait_for()
+            displayed = page.locator("#rows .cm:has(.alliance-role)").evaluate_all("""cells => Object.fromEntries(
+                cells.map(cell => [new URL(cell.querySelector('a').href).searchParams.get('id'),
+                                   cell.querySelector('.alliance-role').dataset.role]))""")
+            self.assertEqual(displayed, roster["roles"])
+            page.goto(base + "/rankings/commander/?id=P085")
+            self.assertEqual(page.locator(".alliance-role").first.get_attribute("data-role"), "R1")
         browser.close()

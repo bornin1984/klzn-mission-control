@@ -123,6 +123,48 @@ class Publication(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "roles"):
                 build_site.load_attributes(root)
 
+    def test_agent_page_is_self_contained(self):
+        with TemporaryDirectory() as tmp:
+            site = Path(tmp) / "site"
+            build_site.build(site, "a" * 40)
+            folder = site / "ai"
+            html = (folder / "index.html").read_text()
+            self.assertNotIn("<script", html.lower())
+            self.assertNotIn("player-notes", html)
+            self.assertNotIn("This account used to belong", html)
+            data = json.loads((folder / "alliance.json").read_text())
+            self.assertEqual(data["revision"], "a" * 40)
+            tables = data["tables"]
+            for key, rows in tables.items():
+                with (folder / (key + ".csv")).open(newline="") as source:
+                    self.assertEqual(len(list(csv.DictReader(source))), len(rows))
+                self.assertIn(f'id="{key}"', html)
+            self.assertIn("BongoClaus69", html)
+            self.assertIn("Jamkers", html)
+            self.assertIn("joining or rejoining week", html)
+            self.assertIn("save", html)
+            self.assertIn("Latest VS minimum", html)
+            root = build_site.ROOT
+            meta = json.loads((root / "rankings/data/index.json").read_text())
+            files = [json.loads((root / "rankings/data/weeks" / (w["week"] + ".json")).read_text())
+                     for w in meta["weeks"]]
+            self.assertEqual(len(tables["scores"]), sum(len(f["rows"]) for f in files))
+            with (root / "trains/data/alliance-trains.csv").open(newline="") as source:
+                self.assertEqual(len(tables["trains"]), len(list(csv.DictReader(source))))
+            weeks = {w["week"]: w for w in tables["weeks"]}
+            self.assertEqual(weeks["2026-12-21"]["status"], "incomplete")
+            self.assertEqual(weeks["2026-12-21"]["missing"], "Fri Sat")
+            self.assertTrue(any(r["id"] == "P033" and r["name"] == "BongoClaus69" for r in tables["scores"]))
+            self.assertTrue(any(r["id"] == "P085" and r["role"] == "R1" and r["source"] == "Members"
+                                for r in tables["observations"]))
+            self.assertFalse(any("Note" in r for r in tables["trains"]))
+            # Check the frozen historical period even as new weeks arrive.
+            jam = [r for r in tables["weekly"] if r["id"] == "P093" and r["strategy"] == "win"
+                   and r["week"] in ("2026-12-07", "2026-12-14")]
+            self.assertEqual(sum(r["misses"] for r in jam), 2)
+            self.assertIn("Made in Palm Coast", html)
+            self.assertIn('name="robots" content="noindex"', html)
+
     def test_unversioned_script_blocks_build(self):
         with TemporaryDirectory() as tmp:
             site = Path(tmp)

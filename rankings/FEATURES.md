@@ -79,3 +79,5 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 43. **F43** Commander profiles show the latest observed power and HQ level for the canonical player ID. Keep the displayed precision, mark unknown readings with an em dash and show the actual roster observation date in italics. A blank reading preserves the previous verified value. If the readings have different dates, mark the older field with its own date. Omit the readings if neither has been observed.
 
 44. **F44** Commander profiles show the latest verified cumulative Strength Ranking kills beside current streak. Show the actual observation date when known, otherwise the reporting week. Keep zero visible and omit the metric when no reading exists.
+
+45. **F45** The public `/ai/` reference includes all verified gameplay histories, rules, data gaps and derived results in one static page. Current roster reviews skip weeks of observed joins, rejoins and documented leave. Official standings stay unchanged. Offer the same data as JSON and CSV.

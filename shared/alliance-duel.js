@@ -35,7 +35,7 @@ export function duelWeekCalendar(week, capturedDays, throughDate, active = activ
   return {days, missingDays, status};
 }
 
-function summarizeDuelScores(scores) {
+export function summarizeDuelScores(scores) {
   let total = 0, missed = 0, zeros = 0;
   for (const score of scores) {
     total += score.points;

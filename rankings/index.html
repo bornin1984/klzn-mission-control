@@ -43,7 +43,6 @@ html[lang=ko] body{word-break:keep-all}
 .pick option{color:#1b2112;background:#f7f3e6}
 .pick:focus-visible{outline:2px solid var(--oliveInk);outline-offset:2px}
 .hero h1{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:20ch}
-.sub{margin:12px 0 0;font-size:16px;opacity:.85;max-width:62ch}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;margin-top:16px;background:rgba(243,239,223,.25);border:1px solid rgba(243,239,223,.25)}
 .fg{background:var(--olive);padding:9px 14px}
 .fg b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:clamp(26px,3vw,34px);font-weight:700;line-height:1.1}
@@ -79,7 +78,6 @@ html[lang=ko] body{word-break:keep-all}
     <h1 id="title" class="vh">KLZN Alliance Rankings</h1>
     <p id="weekStatus" hidden></p>
     <ul class="sum" id="sum"><li>Loading rankings…</li></ul>
-    <p class="sub" id="sub"></p>
    </div>
    <div>
     <p class="lead" id="podlead"></p>
@@ -338,10 +336,6 @@ function show(v){
     return [(B.length>1?tx('Best days: ','최고의 날: '):tx('Best day: ','최고의 날: '))+names(B)+', '+hl(B[0][1])+(B.length>1?tx(' each',' (각각)'):''),
      (W.length>1?tx('Worst days: ','최악의 날: '):tx('Worst day: ','최악의 날: '))+names(W)+', '+hl(W[0][1])+(W.length>1?tx(' each',' (각각)'):'')]})());
   $('sum').innerHTML=items.map(t=>'<li>'+t+'</li>').join('')}
- const lg=dt=>KO()?md(dt):dt.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})+' '+dt.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
- const yr=dateOf(cur.last.week,cur.last.day).getUTCFullYear(),span=KO()?yr+'년 '+lg(dateOf(cur.first.week,cur.first.day))+' ~ '+lg(dateOf(cur.last.week,cur.last.day)):lg(dateOf(cur.first.week,cur.first.day))+' to '+lg(dateOf(cur.last.week,cur.last.day))+', '+yr;
- $('sub').textContent=!all?'':KO()?span+' ('+cur.weeks+'주). 현재 연맹원만 순위에 표시됩니다. 합계에는 이전 연맹원도 포함되며 각 주의 최소 기준을 적용합니다.':span+' ('+cur.weeks+(cur.weeks===1?' week':' weeks')+'). Only current members are ranked. Totals include former members. Each week’s minimum applies.';
- $('sub').hidden=!all;
  $('podlead').textContent=all?tx('Top three all time','전체 기간 상위 3명'):'';$('podlead').hidden=!all;
  $('pod').innerHTML=[1,0,2].filter(i=>ranked[i]).map(i=>'<div class="pd"><div class="nm">'+esc(ranked[i].name)+'</div><div class="pts num">'+short(ranked[i].total)+'</div><div class="blk">'+(i+1)+'</div></div>').join('');
  const tot=L.reduce((a,p)=>a+p.total,0);

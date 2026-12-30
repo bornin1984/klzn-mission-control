@@ -1,4 +1,4 @@
-import {activeDuelDate,allianceDuelHistory,duelDays as days,duelDate as dayDate} from '../../shared/alliance-duel.js';
+import {activeDuelDate,allianceDuelHistory,duelDays as days,duelWeekCalendar} from '../../shared/alliance-duel.js';
 import {readTrainMail,allianceTrainHistory} from '../../shared/alliance-trains.js';
 import {loadAllianceRoles,allianceRoleBadge} from '../../shared/alliance-roles.js';
 import {commanderDirectory,getCommanderProfile} from '../../shared/commanders.js';
@@ -66,26 +66,30 @@ function showCalendar(profile,throughDate,strategyByWeek){
    enableDetails(date);
   }
   grid.append(date);
+  let calendar=duelWeekCalendar(week,capturedDays,throughDate,active);
+  const pendingCells=[];
   results.forEach((score,i)=>{
    const cell=document.createElement('button');
-   const dateKey=dayDate(week,i);
    function describeDay(){
-    // A finished day can still be captured until a later capture or the week's close.
-    const state=score?.status ?? (capturedDays.has(days[i])?'empty':
-     dateKey<throughDate||active>dayDate(week,5)?'unrecorded':'upcoming');
+    const {date:dateKey,state:capture}=calendar.days[i];
+    const state=score?.status ?? (capture==='recorded'?'empty':capture==='missing'?'unrecorded':'upcoming');
     cell.className='cell '+state;
     cell.textContent=symbols[state];
-    const label=state!=='upcoming'||dateKey>active?labels[state]:
-     dateKey===active?t('In progress','진행 중'):t('Not counted yet','아직 집계 안 됨');
+    const label=capture==='active'?t('In progress','진행 중'):
+     capture==='pending'?t('Not counted yet','아직 집계 안 됨'):labels[state];
     const info=[stamp(dateKey,true),eventName(i),label];
     if(score)info.push(points(score.points),t('Min ','최소 ')+compact(score.min));
     cell.setAttribute('aria-label',info.join(' · '));
     if(cell.getAttribute('aria-pressed')==='true')$('#info').textContent=cell.getAttribute('aria-label');
    }
    describeDay();
-   if(cell.classList.contains('upcoming'))pending.push(describeDay);
+   if(cell.classList.contains('upcoming'))pendingCells.push(describeDay);
    enableDetails(cell);
    grid.append(cell);
+  });
+  if(pendingCells.length)pending.push(()=>{
+   calendar=duelWeekCalendar(week,capturedDays,throughDate,active);
+   pendingCells.forEach(refresh=>refresh());
   });
  }
  $('#legend').innerHTML=Object.entries(labels).map(([state,label])=>'<span><i aria-hidden="true" class="'+state+'">'+symbols[state]+'</i>'+label+'</span>').join('');

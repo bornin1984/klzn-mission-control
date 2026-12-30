@@ -212,13 +212,12 @@ footer p{margin:0 0 6px}
 
 <script type="module">
 import {profileLink,rememberProfileSource} from '../shared/profile-links.js';
-import {activeDuelDate,duelDate,allianceDuelHistory, duelDays as DAYS} from '../shared/alliance-duel.js';
+import {duelWeekCalendar,duelDate,allianceDuelHistory, duelDays as DAYS} from '../shared/alliance-duel.js';
 import {loadAllianceRoles,allianceRoleBadge} from '../shared/alliance-roles.js';
 import {commanderDirectory} from '../shared/commanders.js';
 {
 const DUEL_EVENT_LABEL_EN={Mon:'Drone',Tue:'Building',Wed:'Research',Thu:'Hero',Fri:'Mobilization',Sat:'Buster'};
 const THEME={Mon:'Drone Day',Tue:'Building Day',Wed:'Research Day',Thu:'Hero Day',Fri:'Total Mobilization',Sat:'Buster Day'};
-const START=Date.UTC(2026,10,30);
 let LANG='en';const KO=()=>LANG==='ko';const tx=(en,ko)=>KO()?ko:en;const LOC=()=>KO()?'ko-KR':'en-US';
 const THEME_KO={Mon:'레이더 훈련',Tue:'기지 건설',Wed:'테크 연구',Thu:'영웅 육성',Fri:'전면 준비',Sat:'적군 토벌'};
 const DAY_KO={Mon:'월',Tue:'화',Wed:'수',Thu:'목',Fri:'금',Sat:'토'};
@@ -243,9 +242,7 @@ const linkedName=player=>profileLink(player,KO()).outerHTML;
 const byName=(a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'});
 const fmt=n=>n.toLocaleString('en-US');
 const short=n=>n>=1e9?(n/1e9).toFixed(2)+'B':(n/1e6).toFixed(1)+'M';
-const wkMs=w=>{const [y,m,d]=w.split('-').map(Number);return Date.UTC(y,m-1,d)};
-const dayNum=(w,d)=>Math.round((wkMs(w)-START)/864e5)/7*6+DAYS.indexOf(d)+1;
-const dateOf=(w,d)=>new Date(wkMs(w)+DAYS.indexOf(d)*864e5);
+const dateOf=(week,day)=>new Date(duelDate(week,DAYS.indexOf(day)));
 const md=dt=>KO()?dt.toLocaleDateString('ko-KR',{month:'long',day:'numeric',timeZone:'UTC'})+' ('+dt.toLocaleDateString('ko-KR',{weekday:'short',timeZone:'UTC'})+')':dt.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
 const mdn=dt=>dt.toLocaleDateString(LOC(),{month:KO()?'long':'short',day:'numeric',timeZone:'UTC'});
 const mdy=dt=>dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
@@ -257,23 +254,16 @@ const $=id=>document.getElementById(id);
 
 function minFor(w){let m=MINS[0]?MINS[0].min:0;for(const x of MINS)if(x.week<=w)m=x.min;return m}
 
-function weekStatus(week,days){
- if(days.size===DAYS.length)return 'complete';
- if(week!==WEEKS[0]||days.has('Sat'))return 'incomplete';
- const closed=activeDuelDate()>duelDate(week,5);
- return closed?'incomplete':'progress';
+let duel;
+function calendarFor(week){
+ return duelWeekCalendar(week,duel.capturedDays.get(week),duel.throughDate);
 }
-let duel,capturedDays;
-function hasCaptureGap(week){
- const days=capturedDays.get(week);
- return weekStatus(week,days)==='incomplete'||DAYS.slice(0,days.size).some(day=>!days.has(day));
-}
-
 function build(v){
  const standings=duel.duelStandings(v);
  const week=v==='all'?WEEKS[0]:v;
  const list=standings.list.map(p=>({...p,rank:p.duelStanding,part:p.partial,cur:p.current}));
- return {...standings,list,dayCount:standings.days.size,got:capturedDays.get(v),status:weekStatus(week,capturedDays.get(week))};
+ const calendar=calendarFor(week);
+ return {...standings,list,dayCount:standings.days.size,calendar};
 }
 
 const easternCalendarDate=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York'});
@@ -287,22 +277,17 @@ function markToday(){
  });
 }
 function refreshCalendar(){
- if(cur && cur.status==='progress' && weekStatus(WEEKS[0],capturedDays.get(WEEKS[0]))==='incomplete')show(view);
+ if(cur && cur.calendar.status==='progress' && calendarFor(WEEKS[0]).status==='incomplete')show(view);
  else markToday();
 }
 setInterval(refreshCalendar,60000);
 document.addEventListener('visibilitychange',refreshCalendar);
 
-function incompleteWeekNotice(recordedDays){
- const missing=DAYS.filter(day=>!recordedDays.has(day));
- if(KO())return DAYS.length+'일 중 '+recordedDays.size+'일 집계 · '+missing.map(day=>THEME_KO[day]).join(', ')+' 기록 없음';
+function incompleteWeekNotice(missing,recordedCount){
+ if(KO())return DAYS.length+'일 중 '+recordedCount+'일 집계 · '+missing.map(day=>THEME_KO[day]).join(', ')+' 기록 없음';
  const events=new Intl.ListFormat('en').format(missing.map(day=>DUEL_EVENT_LABEL_EN[day]));
- return recordedDays.size+' of '+DAYS.length+' days recorded · '+events+' data unavailable';
+ return recordedCount+' of '+DAYS.length+' days recorded · '+events+' data unavailable';
 }
-function missingCapture(day){
- return !cur.got.has(day)&&(cur.status==='incomplete'||DAYS.indexOf(day)<DAYS.indexOf(cur.last.day));
-}
-
 function show(v){
  view=v;cur=build(v);
  $('view').value=v;
@@ -310,10 +295,10 @@ function show(v){
  $('seg').hidden=all0(v);[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===tab));
  const L=cur.list,lead=L[0],all=v==='all';
  const ranked=L.filter(p=>!p.former);
- const incomplete=!all&&cur.status==='incomplete';
+ const incomplete=!all&&cur.calendar.status==='incomplete';
  $('weekStatus').hidden=!incomplete;
- $('weekStatus').textContent=incomplete?incompleteWeekNotice(cur.got):'';
- const gaps=all?WEEKS.some(hasCaptureGap):hasCaptureGap(v);
+ $('weekStatus').textContent=incomplete?incompleteWeekNotice(cur.calendar.missingDays,cur.dayCount):'';
+ const gaps=all?WEEKS.some(w=>calendarFor(w).missingDays.length>0):cur.calendar.missingDays.length>0;
  $('title').textContent=all?tx('KLZN all-time summary','KLZN 전체 기간 요약'):tx('KLZN summary, week of ','KLZN 주간 요약, ')+md(dateOf(v,'Mon'));
  {const dt=cur.days;
   const showDayComparisons=dt.size>=3;
@@ -326,7 +311,7 @@ function show(v){
   };
   const zd=L.reduce((a,p)=>a+p.zeros,0),zc=L.filter(p=>p.zeros).length,md2=L.reduce((a,p)=>a+p.missed,0),mc=L.filter(p=>p.missed).length;
   const pl=(n,w)=>n+' '+w+(n===1?'':'s');
-  const midwk=cur.status==='progress',nd0=dt.size;
+  const midwk=cur.calendar.status==='progress',nd0=dt.size;
   const items=KO()?[(all?'전체 기간 1위: '+linkedName(lead)+' ('+short(lead.total)+')':midwk?'현재 연맹 1위: '+linkedName(lead)+' ('+nd0+'일간 '+short(lead.total)+')':'연맹 1위: '+linkedName(lead)+' ('+short(lead.total)+')'),
    '지휘관 '+mc+'명이 최소 기준 '+md2+'회 미달',
    '지휘관 '+zc+'명, 0점 '+zd+'회']:[linkedName(lead)+(all?' leads all time with '+short(lead.total):midwk?' leads the alliance with '+short(lead.total)+' over '+nd0+(nd0===1?' day':' days'):' led the alliance with '+short(lead.total)),
@@ -346,7 +331,7 @@ function show(v){
    ...(()=>{const ir=L.filter(p=>p.irl).sort(byName).map(linkedName);if(!ir.length)return [];
     return [KO()?'개인 사정(IRL)으로 불참: '+ir.join(', '):(ir.length===1?ir[0]:ir.slice(0,-1).join(', ')+' and '+ir[ir.length-1])+(ir.length===1?' was':' were')+' off for IRL']})(),
    ...(()=>{if(!showDayComparisons)return [];
-    const hi=ds[0][1].hit,lo=ds[ds.length-1][1].hit,ord=k=>{const [w,d]=k.split('|');return dayNum(w,d)};
+    const hi=ds[0][1].hit,lo=ds[ds.length-1][1].hit,ord=k=>{const [w,d]=k.split('|');return dateOf(w,d)};
     const pick=h=>ds.filter(x=>x[1].hit===h).sort((a,b)=>ord(a[0])-ord(b[0]));
     const names=g=>{const n=g.map(x=>summaryDayLabel(x[0]));return KO()?n.join(', '):n.length===1?n[0]:n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
     const B=pick(hi),W=pick(lo);
@@ -370,8 +355,8 @@ function show(v){
   const strategy=duelStrategyByWeek[v];
   const label=strategy==='win'?tx('Win week','승리 목표 주간'):strategy==='save'?tx('Save week','저축 주간'):'';
   const strategyPrefix=label?'<strong id="duelStrategy">'+label+'</strong> · ':'';
-  dEl.innerHTML='<span class="lbl">'+strategyPrefix+tx('Days counted','집계된 날')+'</span>'+DAYS.map(d=>{
-   const on=cur.got.has(d),missing=missingCapture(d);
+  dEl.innerHTML='<span class="lbl">'+strategyPrefix+tx('Days counted','집계된 날')+'</span>'+cur.calendar.days.map(({day:d,state:capture})=>{
+   const on=capture==='recorded',missing=capture==='missing';
    const state=on?tx('counted','집계됨'):missing?tx('missing','기록 누락'):tx('not counted yet','아직 집계 안 됨');
    return '<span class="dy'+(on?' on':'')+'" title="'+esc(md(dateOf(v,d)))+': '+state+'"><i aria-hidden="true"></i>'+dayLab(d)+'<span class="sr"> '+state+'</span></span>';
   }).join('');
@@ -408,8 +393,8 @@ function render(){
  const days=tab==='days';$('roster').classList.toggle('dayv',days);
  $('q').hidden=days;$('note1').hidden=days||all0(view);if(days)$('note3').hidden=true;else $('note3').hidden=!cur.list.some(p=>p.irl);
  if(days){
-  const dr=DAYS.map((d,i)=>{const on=cur.got.has(d),e=cur.list.filter(p=>p.day&&p.day[d]!=null);let top=null;for(const p of e)if(!top||p.day[d]>top.day[d])top=p;
-   return {d,i,on,day:i,...duel.daily.get(view+'|'+d),top,topP:top?top.day[d]:-1}});
+  const dr=cur.calendar.days.map(({day:d,state},i)=>{const on=state==='recorded',e=cur.list.filter(p=>p.day&&p.day[d]!=null);let top=null;for(const p of e)if(!top||p.day[d]>top.day[d])top=p;
+   return {d,i,on,state,day:i,...duel.daily.get(view+'|'+d),top,topP:top?top.day[d]:-1}});
   const prevW=WEEKS[WEEKS.indexOf(view)+1],PV={};
   if(prevW)for(const d of DAYS)PV[d]=duel.daily.get(prevW+'|'+d);
   const pct=(a,b)=>Math.round(a/b*100);
@@ -426,7 +411,7 @@ function render(){
   });
   const lab=r=>'<b>'+allianceDuelEventName(r.d)+'</b><span class="mute dd">'+(KO()?md(dateOf(view,r.d)):r.d+' '+mdn(dateOf(view,r.d)))+'</span>';
   tbody.innerHTML=dr.map(r=>r.on?'<tr><td class="cm">'+lab(r)+'</td><td class="num" style="font-weight:700">'+short(r.total)+'</td><td class="num">'+(KO()?r.hit+'/'+r.n:r.hit+' of '+r.n)+dH(r)+'</td><td class="num'+(r.missed?' bad':'')+'">'+r.missed+'</td><td class="num"><span'+(r.zeros?' class="bad"':'')+'>'+r.zeros+'</span>'+dZ(r)+'</td><td class="topc">'+(r.top?linkedName(r.top)+' <span class="num mute">'+short(r.topP)+'</span>':'–')+'</td></tr>'
-   :'<tr><td class="cm">'+lab(r)+'</td><td colspan="5" class="empty" style="text-align:left;padding:8px">'+(missingCapture(r.d)?tx('Missing','기록 누락'):tx('Not counted yet','아직 집계 안 됨'))+'</td></tr>').join('');
+   :'<tr><td class="cm">'+lab(r)+'</td><td colspan="5" class="empty" style="text-align:left;padding:8px">'+(r.state==='missing'?tx('Missing','기록 누락'):tx('Not counted yet','아직 집계 안 됨'))+'</td></tr>').join('');
   return;
  }
  $('note4').hidden=true;
@@ -479,7 +464,6 @@ Promise.all([fetch('data/index.json').then(r=>r.json()),fetch('../data/players.j
  commanderAllianceRole=roles;
  duel=allianceDuelHistory(MINS,files,directory);
  H=duel.rows;
- capturedDays=duel.capturedDays;
  WEEKS=[...new Set(H.map(r=>r.week))].sort().reverse();
  const v0=fromHash();
  const saved=rememberProfileSource(()=>({search:$('q').value}));

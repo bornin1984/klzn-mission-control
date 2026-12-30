@@ -15,6 +15,26 @@ export function activeDuelDate(now = new Date()) {
   return new Date(Date.UTC(t.year, t.month - 1, t.day + (t.hour >= 21 ? 1 : 0))).toISOString().slice(0, 10);
 }
 
+// throughDate is the latest recorded game day across the whole alliance.
+// A reset alone doesn't lose a weekday. A later capture or week close does.
+export function duelWeekCalendar(week, capturedDays, throughDate, active = activeDuelDate()) {
+  const lastDate = duelDate(week, duelDays.length - 1);
+  const closed = throughDate >= lastDate || active > lastDate;
+  const days = duelDays.map((day, index) => {
+    const date = duelDate(week, index);
+    let state;
+    if (capturedDays.has(day)) state = 'recorded';
+    else if (closed || date < throughDate) state = 'missing';
+    else if (date < active) state = 'pending';
+    else if (date === active) state = 'active';
+    else state = 'upcoming';
+    return {day, date, state};
+  });
+  const missingDays = days.filter(d => d.state === 'missing').map(d => d.day);
+  const status = capturedDays.size === duelDays.length ? 'complete' : closed ? 'incomplete' : 'progress';
+  return {days, missingDays, status};
+}
+
 function summarizeDuelScores(scores) {
   let total = 0, missed = 0, zeros = 0;
   for (const score of scores) {

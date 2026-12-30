@@ -9,7 +9,7 @@ Alliance Duel, commander profiles and train history for [KLZN] Killzone in Last 
 | Alliance Rankings | https://bornin1984.github.io/klzn-mission-control/rankings/ |
 | Alliance data for AI | https://bornin1984.github.io/klzn-mission-control/ai/ |
 
-Paste the AI link into a web-enabled assistant and ask a question, such as “Which current commanders met every win-week minimum and have never conducted a recorded train?” The page includes the rules, data and coverage dates. Download the JSON there if your assistant only accepts files.
+Paste the AI link into a web-enabled assistant and ask a question, such as “Which current commanders met every win-week minimum and have never conducted a recorded train?” The guide includes current members, rules and coverage dates. An assistant that follows links can fetch individual commanders, weeks, score dates, Kills and Members observations or train history as needed. Download the JSON there if your assistant only accepts files.
 
 ## How it works
 

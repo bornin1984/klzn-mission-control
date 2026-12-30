@@ -3,6 +3,7 @@ import csv
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import json
+import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -123,7 +124,7 @@ class Publication(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "roles"):
                 build_site.load_attributes(root)
 
-    def test_agent_page_is_self_contained(self):
+    def test_agent_guide_and_history(self):
         with TemporaryDirectory() as tmp:
             site = Path(tmp) / "site"
             build_site.build(site, "a" * 40)
@@ -138,9 +139,23 @@ class Publication(unittest.TestCase):
             for key, rows in tables.items():
                 with (folder / (key + ".csv")).open(newline="") as source:
                     self.assertEqual(len(list(csv.DictReader(source))), len(rows))
-                self.assertIn(f'id="{key}"', html)
-            self.assertIn("BongoClaus69", html)
-            self.assertIn("Jamkers", html)
+                self.assertIn(f'href="{key}.csv"', html)
+            self.assertLess(len(html.encode()), 60000)
+            self.assertNotIn('id="scores"', html)
+            for member in tables["review"]:
+                self.assertIn(f'href="commanders/{member["id"]}/"', html)
+            self.assertIn('href="weeks/"', html[:5000])
+            self.assertIn('href="observations/"', html[:5000])
+            self.assertIn('href="trains/"', html[:5000])
+            self.assertIn('href="commanders/"', html[:5000])
+            self.assertIn('href="alliance.json"', html[:5000])
+            self.assertIn("BongoClaus69", (folder / "commanders/P033/index.html").read_text())
+            self.assertIn("incomplete", (folder / "weeks/2026-12-21/index.html").read_text())
+            self.assertIn("10694", (folder / "observations/2026-12-21/Kills/index.html").read_text())
+            self.assertIn("R1", (folder / "observations/2026-12-21/Members/index.html").read_text())
+            self.assertIn("2026-12-18", (folder / "days/2026-12-18/index.html").read_text())
+
+            self.assertIn("Jamkers", (folder / "weeks/2026-12-07/index.html").read_text())
             self.assertIn("joining or rejoining week", html)
             self.assertIn("save", html)
             self.assertIn("Latest VS minimum", html)
@@ -164,6 +179,48 @@ class Publication(unittest.TestCase):
             self.assertEqual(sum(r["misses"] for r in jam), 2)
             self.assertIn("Made in Palm Coast", html)
             self.assertIn('name="robots" content="noindex"', html)
+
+    def test_agent_history_expands_without_growing_the_guide(self):
+        from tools.agent_page import render_reference
+        with TemporaryDirectory() as tmp:
+            site = Path(tmp) / "site"
+            build_site.build(site, "a" * 40)
+            original = site / "ai"
+            data = json.loads((original / "alliance.json").read_text())
+            tables = data["tables"]
+            # Add a long archive without changing the roster or its current figures.
+            tables["trains"] += [dict(id="P999999", name="Older name", arrival=f"2020-01-01 00:{i//60:02}:{i%60:02}")
+                                 for i in range(165)]
+            tables["commanders"].append(dict(id="P999999", name="<i>test & name</i>"))
+            tables["weekly"] += [dict(tables["weekly"][0], id="P999999") for _ in range(25)]
+            target = Path(tmp) / "expanded"
+            render_reference(target, data)
+            self.assertEqual((target / "index.html").read_bytes(), (original / "index.html").read_bytes())
+            self.assertIn("&lt;i&gt;test &amp; name&lt;/i&gt;", (target / "commanders/P999999/index.html").read_text())
+            self.assertIn("2020-01-01 00:00:00", (target / "commanders/P999999/trains-4/index.html").read_text())
+            self.assertTrue((target / "trains-3/index.html").exists())
+            self.assertIn('href="../../../weeks/', (target / 'commanders/P999999/weekly-2/index.html').read_text())
+            for root in (original, target):
+                pending = [root / "index.html"]
+                visited = set()
+                while pending:
+                    path = pending.pop()
+                    if path in visited:
+                        continue
+                    visited.add(path)
+                    text = path.read_text()
+                    self.assertNotIn("<script", text.lower())
+                    self.assertNotIn("player-notes", text)
+                    self.assertNotIn("This account used to belong", text)
+                    for href in re.findall('href="([^"]+)"', text):
+                        if href.endswith("/"):
+                            linked = (path.parent / href / "index.html").resolve()
+                            self.assertTrue(linked.is_relative_to(root.resolve()))
+                            pending.append(linked)
+                        else:
+                            download = original / path.parent.relative_to(root) / href
+                            self.assertTrue(download.resolve().is_file(), download)
+                self.assertEqual(visited, set(root.rglob("index.html")))
 
     def test_unversioned_script_blocks_build(self):
         with TemporaryDirectory() as tmp:

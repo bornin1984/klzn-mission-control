@@ -1397,7 +1397,9 @@ class Features(unittest.TestCase):
                         self.assertIsNone(row[plan + "Avg"])
             self.page.set_viewport_size({"width": 375, "height": 800})
             self.page.goto((site / "ai/index.html").as_uri())
-            self.assertEqual(self.page.locator("#scores tbody tr").count(), len(D.H))
+            self.assertEqual(self.page.locator("#review tbody tr").count(), len(tables["review"]))
+            self.assertEqual(self.page.locator("#scores").count(), 0)
+            self.assertLess(len(self.page.inner_text("body")), 20000)
             self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
 
     def test_every_feature_has_a_test(self):

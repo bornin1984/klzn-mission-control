@@ -553,7 +553,8 @@ def check_alliance_members(names, directory):
                 fail(f"{source}: expected three fields")
                 continue
             name, power, hq = row
-            if power and not re.fullmatch(r"[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+", power):
+            # The Members list shows power shortened to one decimal, such as 120.3M. Keep it as displayed.
+            if power and not re.fullmatch(r"[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{0,2}\.[0-9]M", power):
                 fail(f"{source}: invalid commander power")
             if hq and not re.fullmatch(r"[1-9]|[12][0-9]|30", hq):
                 fail(f"{source}: invalid HQ level")

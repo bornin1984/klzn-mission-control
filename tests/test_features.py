@@ -985,6 +985,29 @@ class Features(unittest.TestCase):
         self.page.wait_for_selector("#dayRecord")
         self.assertTrue(self.page.is_hidden("#memberStats"))
 
+    def test_F44_commander_total_kills(self):
+        url = self.base + "commander/?id=P033"
+        member = {"kills": {"total": 6012027, "week": "2026-12-21"}}
+        self.page.route("**/data/member-stats.json*", lambda r: r.fulfill(json={"P033": member}))
+        self.page.set_viewport_size({"width": 320, "height": 720})
+        self.page.goto(url)
+        self.page.wait_for_selector("#dayRecord")
+        self.assertEqual(self.page.locator("#totalKills").all_text_contents(), ["6,012,027"])
+        self.assertIn("Week of Dec 21", self.page.inner_text("#killsNote"))
+        self.assertTrue(self.page.is_hidden("#memberStats"))
+        self.page.click("#lang")
+        self.assertIn("총 처치 수", self.page.inner_text("#killsLabel"))
+        self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        member["kills"] = {"total": 0, "observedOn": "2027-01-03"}
+        self.page.goto(url)
+        self.page.wait_for_selector("#dayRecord")
+        self.assertEqual(self.page.inner_text("#totalKills"), "0")
+        self.assertIn("Jan 3, 2027", self.page.inner_text("#killsNote"))
+        member.clear()
+        self.page.goto(url)
+        self.page.wait_for_selector("#dayRecord")
+        self.assertTrue(self.page.is_hidden("#killsMetric"))
+
     def test_commander_profile(self):
         self.page.set_viewport_size({"width": 375, "height": 800})
         url = self.base + "commander/?id=P033"

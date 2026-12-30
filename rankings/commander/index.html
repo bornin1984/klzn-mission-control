@@ -31,12 +31,13 @@ h1{font-size:clamp(38px,6vw,62px);max-width:65%;margin:5px 0 0;overflow-wrap:any
 .readings{display:flex;align-items:baseline;color:#e0e2cb;font-size:15px}
 .readings span+span{border-left:1px solid #ffffff45;padding-left:14px;margin-left:14px}
 .readings b{font:600 23px/1 'Barlow Condensed',sans-serif;color:var(--cream);margin-left:5px}
-#memberStats:not([hidden])+.streak{margin-top:18px}
+#memberStats:not([hidden])+.highlights{margin-top:18px}
 .alliance-role{display:inline-block;vertical-align:middle;margin-left:.5em;padding:.25em .4em;color:var(--gold);border:1px solid currentColor;border-radius:4px;font:700 15px/1 Barlow,sans-serif;white-space:nowrap}
 .alliance-role::before{content:attr(data-role)}
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--gold);text-transform:uppercase}
 .subtitle{color:#e0e2cb;font-size:15px;margin:8px 0 0}
-.streak{display:flex;align-items:center;margin-top:28px;gap:14px}
+.highlights{display:flex;align-items:center;margin-top:28px}
+.streak{display:flex;align-items:center;gap:14px}
 #current{font-size:90px;color:var(--gold);line-height:.9}
 .streak b{font:600 25px/1.1 'Barlow Condensed',sans-serif}
 .streak small{display:block;margin-top:4px;color:#eeeada;font-size:15px}
@@ -97,7 +98,8 @@ footer{color:var(--muted);font-size:13px;margin-top:18px}
  .identity{padding:22px 0}
  h1{max-width:100%}
  #mountain{width:min(55%,310px);right:0}
- .streak{margin-top:22px;gap:10px}
+ .highlights{margin-top:22px}
+ .streak{gap:10px}
  #current{font-size:73px}
  .streak b{font-size:21px}
  .streak small{font-size:14px}
@@ -124,6 +126,15 @@ footer{color:var(--muted);font-size:13px;margin-top:18px}
  .headline b{font-size:13px}
 }
 @media(max-width:360px){#mountain{right:-14px;width:179px}.brand{font-size:14px}.stats small{font-size:12px}.records b{font-size:13px}}
+/* Pair the two headline readings when a kill count is available. */
+.paired{align-items:stretch;gap:clamp(12px,3vw,32px);text-shadow:0 1px 4px #26351b}
+.paired .streak,.paired #killsMetric{display:grid;gap:5px;align-content:start;width:auto}
+.paired .streak div{display:contents}
+.paired .streak b{grid-row:1}
+.paired #killsMetric{padding-right:clamp(12px,3vw,32px);border-right:1px solid #ffffff45}
+.paired strong,.paired #current{font-size:clamp(29px,8vw,52px);line-height:1;color:var(--gold)}
+.paired b{font:600 clamp(18px,4vw,22px)/1.1 'Barlow Condensed',sans-serif}
+.paired small{font-size:clamp(12px,3vw,15px);margin:0;color:#eeeada}
 </style>
 </head>
 <body>
@@ -138,7 +149,9 @@ footer{color:var(--muted);font-size:13px;margin-top:18px}
  <div class="readings"><span><span id="powerLabel"></span><b id="power"></b></span><span><span id="hqLabel"></span><b id="hqLevel"></b></span></div>
  <time id="memberUpdated"></time>
 </div>
-<div class="streak"><strong id="current">–</strong><div><b id="streakLabel"></b><small id="streakNote"></small></div></div></div>
+<div class="highlights">
+<div id="killsMetric" hidden><b id="killsLabel"></b><strong id="totalKills"></strong><small id="killsNote"></small></div>
+<div class="streak"><strong id="current">–</strong><div><b id="streakLabel"></b><small id="streakNote"></small></div></div></div></div>
 </div>
 <svg id="mountain" viewBox="0 0 480 280" aria-hidden="true">
 <defs>

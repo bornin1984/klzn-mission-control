@@ -1,6 +1,6 @@
 # Weekly kill count: instructions
 
-Read the root `AGENTS.md` first. This file covers only the weekly kill count. There is no page for it yet. Do not build one unless Sean asks.
+Read the root `AGENTS.md` first. This file covers only the weekly kill count. Commander profiles show the latest verified cumulative kill count and its observation date or legacy reporting week. Keep the original captures off Pages.
 
 ## What it records
 

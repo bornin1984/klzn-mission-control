@@ -25,9 +25,8 @@ button{border:none;background:none;padding:0}
 #mountain{position:absolute;bottom:0;width:min(52%,445px);right:0;z-index:-1}
 .identity{padding:30px 0}
 h1,h2,strong,.number{font-family:'Barlow Condensed',sans-serif;line-height:1;font-weight:700}
-.nameRow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:5px}
-h1{font-size:clamp(38px,6vw,62px);max-width:65%;margin:0;overflow-wrap:anywhere}
-#roleWeek,#memberUpdated{font-size:13px;font-style:italic;color:#e0e2cb}
+h1{font-size:clamp(38px,6vw,62px);max-width:65%;margin:5px 0 0;overflow-wrap:anywhere}
+#memberUpdated{font-size:13px;font-style:italic;color:#e0e2cb}
 #memberStats:not([hidden]){display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 16px;margin-top:10px}
 .readings{display:flex;align-items:baseline;color:#e0e2cb;font-size:15px}
 .readings span+span{border-left:1px solid #ffffff45;padding-left:14px;margin-left:14px}
@@ -133,7 +132,7 @@ footer{color:var(--muted);font-size:13px;margin-top:18px}
 <div class="wrap">
 <nav><a id="back" href="../" aria-label="Back"></a><span class="brand">[KLZN] Killzone</span><button id="lang">한국어</button></nav>
 <div class="identity"><div id="title" class="eyebrow">Commander profile</div>
-<div class="nameRow"><h1>…</h1><small id="roleWeek" hidden></small></div>
+<h1>…</h1>
 <div class="subtitle" id="alias"></div>
 <div id="memberStats" hidden>
  <div class="readings"><span><span id="powerLabel"></span><b id="power"></b></span><span><span id="hqLabel"></span><b id="hqLevel"></b></span></div>

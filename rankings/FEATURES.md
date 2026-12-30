@@ -8,7 +8,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 ## Header and navigation
 
 1. **F01** The header shows "[KLZN] Killzone".
-2. **F02** The week picker lists every captured week, newest first, labeled with the full week ("Week of Dec 14–19"), followed by All time.
+2. **F02** The week picker lists every captured week, newest first, labeled with the full week ("Week of Dec 14–19"), followed by All time and Train History. Train History opens the train page in the selected language. Browser Back restores the rankings view.
 3. **F03** With no link options, the page opens on the newest week.
 4. **F04** Choosing a week or All time in the picker switches the view and updates the link (`#week-YYYY-MM-DD` or `#all-time`).
 5. **F05** Links open a view directly: `#week-YYYY-MM-DD`, `#week-YYYY-MM-DD/by-day`, `#all-time`, each with optional `/ko`. An unknown week falls back to the newest week.

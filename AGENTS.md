@@ -101,7 +101,7 @@ Outside that module, keep the event visible at the call site, for example `allia
 | `rankings/commander/` | Linked commander profiles calculated from existing records. The separate compact mockup remains unlisted |
 | `members/captures/<week>.csv` | Alliance Members evidence in roster order, Commander, Power and HQ Level. Locked |
 | `members/identities/<week>.json` | Observation date, roster count and exact captured names mapped to permanent player IDs. Locked |
-| `screenshots/klzn-members/<week>/` | Original roster and R5 screenshots in order. Locked. Members data stays off Pages |
+| `screenshots/klzn-members/<week>/` | Original roster and R5 screenshots in order. Locked. Raw Members files stay off Pages. The build generates `data/member-stats.json` with only the latest power, HQ level and observation date per canonical ID for profiles |
 | `kills/` | Weekly kill count from Alliance > Strength Ranking > Kills. No page yet. See `kills/AGENTS.md` |
 | `shared/alliance-trains.js` | One mail parser and history lookup for train totals and commander profiles. Keep the Eastern arrival date as recorded. |
 | `trains/` | Alliance Train list (who conducted each train, and when). History page linked only through the rankings footer emoji. See `trains/AGENTS.md` |

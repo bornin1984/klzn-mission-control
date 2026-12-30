@@ -32,6 +32,12 @@ Do not change the page code, layout or wording. Each capture only adds data. If 
 
 ## Step 2: Connect to the phone
 
+**No-go zone: the blue Manage button (Alliance → Members).** Never tap it. It opens a box with Remove and Promote/Demote, and nothing in this skill needs it.
+- Expand or collapse R4, R3, R2 and R1 by tapping the group's name on the left of its heading (x about 130 in the 344×764 frame). Avoid the arrow on the right: it sits in the same column as the Manage buttons.
+- The list bounces back after a scroll, most of all at the end. Before every tap on this screen, wait 2 s, take a fresh `app_screenshot` and aim from that one. Never tap in the same batch as a scroll.
+- Start scroll drags at x about 150, away from the buttons.
+- If a Manage box opens anyway, press only the X at its top right. Never press Remove, Promote/Demote or Chat. Take a screenshot to confirm the box is closed and the commander is still listed in the same group, then tell Sean.
+
 1. Load the computer-use skill. Resolve and request access to "iPhone Mirroring" (bundle `com.apple.ScreenContinuity`). Do not request access to "ChatGPT Computer Use".
 2. Sean prefers background mode. Use the `app_` tools on the phone window (`app_list_windows` gives its window_id; pick the tall phone-shaped one, not "Welcome to iPhone Mirroring"). Its coordinate frame has been about 344×764.
 3. If background drags are refused (for example the window is on another desktop), Sean is fine with you taking over the screen: call `request_full_control`, then `open_application` for iPhone Mirroring and take a full `screenshot` to read the real phone position. The first click after taking control may only focus the window; if nothing changes, click once on a neutral spot in the phone screen.

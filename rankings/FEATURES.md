@@ -18,7 +18,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 ## Summary
 
-9. **F09** Omit the leader line for weeks with missing records. Otherwise the first line names the leader: "X leads the alliance with N over D days" while the week is in progress, "X led the alliance with N" for a finished week, "X leads all time with N" on All time.
+9. **F09** Omit the leader line for weeks with missing records. Otherwise the first line names the leader: "X leads the alliance with N over D days" while the week is in progress, "X led the alliance with N" for a finished week, "X leads all time with N over D VS days" on All time. Count each recorded Alliance Duel day once, including recorded days from partial weeks.
 10. **F10** "N commanders missed minimums M times".
 11. **F11** "N zero days, from M commanders".
 12. **F12** From three recorded days onward, "A, B and C missed minimums every day": only commanders ranked every counted day who missed every day, never anyone off for IRL.

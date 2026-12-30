@@ -56,7 +56,6 @@ html[lang=ko] body{word-break:keep-all}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .top{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:end}
 @media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
-.lead{font-size:14px;opacity:.85;margin:0 0 12px}
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
 .pd{background:var(--card);color:var(--ink);padding:12px 14px 0;text-align:center}
 .pd .nm{font-weight:700;font-size:16px;overflow-wrap:anywhere;line-height:1.2}
@@ -80,7 +79,6 @@ html[lang=ko] body{word-break:keep-all}
     <ul class="sum" id="sum"><li>Loading rankings…</li></ul>
    </div>
    <div>
-    <p class="lead" id="podlead"></p>
     <div class="pod" id="pod"></div>
    </div>
   </div>
@@ -309,9 +307,9 @@ function show(v){
   const zd=L.reduce((a,p)=>a+p.zeros,0),zc=L.filter(p=>p.zeros).length,md2=L.reduce((a,p)=>a+p.missed,0),mc=L.filter(p=>p.missed).length;
   const pl=(n,w)=>n+' '+w+(n===1?'':'s');
   const midwk=cur.calendar.status==='progress',nd0=dt.size;
-  const items=KO()?[(all?'전체 기간 1위: '+linkedName(lead)+' ('+short(lead.total)+')':midwk?'현재 연맹 1위: '+linkedName(lead)+' ('+nd0+'일간 '+short(lead.total)+')':'연맹 1위: '+linkedName(lead)+' ('+short(lead.total)+')'),
+  const items=KO()?[(all?'전체 기간 1위: '+linkedName(lead)+' (VS '+nd0+'일간 '+short(lead.total)+')':midwk?'현재 연맹 1위: '+linkedName(lead)+' ('+nd0+'일간 '+short(lead.total)+')':'연맹 1위: '+linkedName(lead)+' ('+short(lead.total)+')'),
    '지휘관 '+mc+'명이 최소 기준 '+md2+'회 미달',
-   '지휘관 '+zc+'명, 0점 '+zd+'회']:[linkedName(lead)+(all?' leads all time with '+short(lead.total):midwk?' leads the alliance with '+short(lead.total)+' over '+nd0+(nd0===1?' day':' days'):' led the alliance with '+short(lead.total)),
+   '지휘관 '+zc+'명, 0점 '+zd+'회']:[linkedName(lead)+(all?' leads all time with '+short(lead.total)+' over '+pl(nd0,'VS day'):midwk?' leads the alliance with '+short(lead.total)+' over '+nd0+(nd0===1?' day':' days'):' led the alliance with '+short(lead.total)),
    pl(mc,'commander')+' missed minimums '+pl(md2,'time'),
    pl(zd,'zero day')+', from '+pl(zc,'commander')];
   if(!all&&gaps)items.shift(); // A partial total cannot establish the weekly leader.
@@ -336,12 +334,14 @@ function show(v){
     return [(B.length>1?tx('Best days: ','최고의 날: '):tx('Best day: ','최고의 날: '))+names(B)+', '+hl(B[0][1])+(B.length>1?tx(' each',' (각각)'):''),
      (W.length>1?tx('Worst days: ','최악의 날: '):tx('Worst day: ','최악의 날: '))+names(W)+', '+hl(W[0][1])+(W.length>1?tx(' each',' (각각)'):'')]})());
   $('sum').innerHTML=items.map(t=>'<li>'+t+'</li>').join('')}
- $('podlead').textContent=all?tx('Top three all time','전체 기간 상위 3명'):'';$('podlead').hidden=!all;
  $('pod').innerHTML=[1,0,2].filter(i=>ranked[i]).map(i=>'<div class="pd"><div class="nm">'+esc(ranked[i].name)+'</div><div class="pts num">'+short(ranked[i].total)+'</div><div class="blk">'+(i+1)+'</div></div>').join('');
  const tot=L.reduce((a,p)=>a+p.total,0);
  const clean=L.filter(p=>(gaps?p.days===cur.dayCount:!p.partial)&&p.missed===0).length,miss=L.filter(p=>p.missed>0).length;
- const mins=[...new Set((all?WEEKS:[v]).map(minFor))],mlab=mins.length===1?short(mins[0]):'';
- const figs=KO()?[[short(tot),'연맹 합계'],[ranked.length,'랭킹 지휘관 수'],[clean,(gaps?'기록된 모든 날 ':'매일 ')+(mlab?mlab+' ':'')+'최소 기준 달성'],[miss,'하루 이상 미달']]:[[short(tot),'alliance total'],[ranked.length,'commanders ranked'],[clean,'hit '+(mlab?mlab+' ':'the ')+(gaps?'minimum every recorded day':'minimum every day')],[miss,'missed mins at least once']];
+ const mlab=all?'':short(minFor(v));
+ const cleanLabel=all?tx('always hit minimums','항상 최소 기준 달성'):
+  tx('hit '+mlab+(gaps?' minimum every recorded day':' minimum every day'),
+     (gaps?'기록된 모든 날 ':'매일 ')+mlab+' 최소 기준 달성');
+ const figs=KO()?[[short(tot),'연맹 합계'],[ranked.length,'랭킹 지휘관 수'],[clean,cleanLabel],[miss,'하루 이상 미달']]:[[short(tot),'alliance total'],[ranked.length,'commanders ranked'],[clean,cleanLabel],[miss,'missed mins at least once']];
  $('figs').innerHTML=figs.map(f=>'<div class="fg"><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>').join('');
  const dEl=$('days');dEl.hidden=all;
  if(!all){

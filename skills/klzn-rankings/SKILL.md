@@ -1,11 +1,13 @@
 ---
 name: "klzn-rankings"
-description: "Capture KLZN Killzone Daily Rank data from Last War (live game or screenshots via iPhone Mirroring), the Alliance Train mail and the weekly kill count, and publish it through the klzn-mission-control GitHub repo."
+description: "Capture KLZN Killzone Daily Rank data from Last War (live game or screenshots via iPhone Mirroring), Alliance Train mail, weekly kills and the weekly Alliance Members roster, and publish it through the klzn-mission-control GitHub repo."
 ---
 
 # KLZN rankings: capture and publish
 
 Use this when Sean asks to capture, pull, grab or update Last War rankings, Daily Rank, KLZN or Killzone data, from the game or from screenshots.
+
+Use your judgment to run independent work in parallel with sub-agents or other available tools when it saves time without increasing overall token use or compromising accuracy.
 
 ## Where everything lives
 
@@ -23,6 +25,8 @@ Do not change the page code, layout or wording. Each capture only adds data. If 
 - Saturday cannot be captured after its 9 PM ET reset, and the game shows nothing on Sunday. Saturday is captured from screenshots Sean takes just before 9 PM ET.
 - A day's list is the alliance view: Ranking > Daily Rank, the day's tab, with "Your Alliance" checked. Every row reads [KLZN] Killzone. The green row pinned at the bottom is Sean's own row (BongoClaus69). Skip it; he also appears in the list at his real rank.
 
+**Trial runs.** When Sean asks to try the skill, use the skill from the branch he specifies. Keep screenshots and readings local, report what you found and stop before writing to the repo, backing up the skill, committing or publishing.
+
 ## Step 1: Get the repo
 
 1. Attach the repo with `add_repo` (owner `bornin1984`, repo `klzn-mission-control`, access `push`), then clone it as that tool's answer says. If already cloned, fetch origin/main without modifying the shared checkout.
@@ -37,9 +41,12 @@ Do not change the page code, layout or wording. Each capture only adds data. If 
 3. If background drags are refused (for example the window is on another desktop), Sean is fine with you taking over the screen: call `request_full_control`, then `open_application` for iPhone Mirroring and take a full `screenshot` to read the real phone position. The first click after taking control may only focus the window; if nothing changes, click once on a neutral spot in the phone screen.
 4. If a click lands on another app's invisible window (for example "ChatGPT Computer Use"), do not request access to that app. Ask Sean to quit it, then try again.
 5. If the screen shows "iPhone in Use", Sean picked up the phone. Stop and ask him to lock it and click Connect.
-6. When done with the phone, call `app_release` (and `release_full_control` if you took full control).
 
-## Step 3A: Capture from the live game
+## Step 3: Capture data
+
+### Step 3A: Daily Rank
+
+#### Capture from the live game
 
 1. If needed, ask Sean to open Ranking > Daily Rank with "Your Alliance" checked.
 2. Tap the day's tab. In the 344×764 frame the tabs sit at y 163: Mon x 41, Tue 93, Wed 145, Thu 197, Fri 249, Sat about 300. Wait about 1.5 s, then zoom on the list (first view: region [0,140,344,680], scale 0.5).
@@ -48,7 +55,7 @@ Do not change the page code, layout or wording. Each capture only adds data. If 
 5. Record every row: rank, commander exactly as shown, points. Save to a local CSV after each batch. Each screenshot and zoom result names the file it was saved to ("Image source: …"). Keep a list of those files in the order taken, including the first full-window screenshot; they are saved to the repo in Step 6.
 6. The list has ended when a drag shows the same last rank as before. The last ranks are often 0 points.
 
-## Step 3B: Capture from screenshots
+#### Capture from screenshots
 
 Saturday comes from Sean's screenshots. He may send them as images in the chat, or open them in Photos on the phone.
 
@@ -57,7 +64,35 @@ Saturday comes from Sean's screenshots. He may send them as images in the chat, 
 
 Either way, check each screenshot's first rank follows the previous one's last rank. If a rank is missing, look in the neighbouring screenshot or ask Sean.
 
-## Step 4: Check the capture before writing anything
+### Step 3B: Check the Alliance Train mail
+
+Every capture also updates the Alliance Train list. Do it while the phone is still connected, after the Daily Rank capture. Follow "How to reach the train mail" and "Adding new trains" in `trains/AGENTS.md`:
+1. From Daily Rank: back arrow (bottom left), back arrow again, Mail (right side, near the bottom), Event, then search `train has departed` typed one key at a time. Aim every tap at the center of the button.
+2. Open each mail newer than the last train in `trains/data/alliance-trains.csv`, one at a time, and read the conductor and arrival time from the opened mail. Keep the header zoom of each as its screenshot.
+
+### Step 3C: Weekly kill count
+
+The kill count is captured once per game week, after the week closes (Saturday 9 PM ET).
+
+When to run it: at the start of any KLZN request, check the current time (ET) and the newest file in `kills/captures/`. If no kill count has been captured since the most recent Saturday 9 PM ET, capture it now, in addition to whatever Sean asked for. Example: asked at 9:05 PM Saturday, or 2 PM Sunday, or Monday morning, and no capture exists since that Saturday's close: run it. Otherwise skip only the kill count. Check Step 3D separately even when Kills is already done. Never capture before Saturday 9 PM ET for that week.
+
+How to reach it on the phone (aim every tap at the center of the button):
+1. From the main city screen, press Alliance.
+2. Press the button that says Strength Ranking.
+3. Near the top, press the tab that says Kills.
+4. Read the list the same way as Daily Rank (Step 3A, steps 4 to 6): rank, commander exactly as shown, kill count. Read the R1–R5 badge next to each name. Keep every screenshot in order.
+
+### Step 3D: Weekly Alliance Members roster
+
+Once a week, in the same session as the weekly Kills capture, also open **Alliance → Members**. If Kills was already captured but Members was missed, do the Members pass only. Use the same Week Of as Step 3C and note the actual capture date.
+
+1. Note the alliance member count. Expand any collapsed role groups and scroll through the entire Members list. Take overlapping screenshots in order. Keep group headings visible when needed to identify alliance roles.
+2. Read each commander's exact name, power and HQ level (the separate 1–30 number) from the roster. Reuse that week's R1–R5 role if already recorded. Read missing roles from Members and flag any discrepancies. Keep one weekly role record per commander.
+3. **R5 exception.** Tap Jay's icon (JayD2, P015) to see his power. Capture the profile and read his HQ level if visible. Count him once. If leadership changes, check the current R5 instead. Everyone else should be covered by the roster screenshots.
+
+When done with the phone, call `app_release` (and `release_full_control` if you took full control).
+
+## Step 4: Check the captures before writing anything
 
 For each day:
 - Ranks run 1..N with no gaps and no repeats.
@@ -65,37 +100,25 @@ For each day:
 - No commander appears twice.
 - Copy each name exactly as it appears in earlier data when it is the same player, special characters included (for example DärkBïtchcräft, Hatüey, ROSIÉ, 붕어빵123, Jas0n79 with a zero). Zoom in closer if unsure. Never guess a value.
 
+**Weekly kills.** Check the list the same way (ranks 1..N, no gaps, no repeats, counts never go up as rank goes down, no commander twice).
+
+**Alliance Members.** Compare unique commanders against the member count and check overlaps. Keep missing readings unknown. Report any unreadable or abbreviated values exactly as shown. Do not guess a full number.
+
 ## Step 5: Match every name to a player ID, and confirm with Sean
 
 1. Build the name-to-ID list from `rankings/data/weeks/*.json` and `data/players.json`. A name used before takes that ID.
 2. List new names (never seen) and missing names (ranked earlier this week or on the last captured day, but not today).
+   - Match each conductor to a player ID; ask Sean about any name not seen before, together with the Daily Rank questions.
+   - For Members, match by confirmed player ID. The order can differ from Kills.
+   - Match Kills names to player IDs, and ask Sean about new names together with any other questions.
 3. If there are new names or missing names, stop before writing anything. For each new name, look for a likely match among the missing players (similar name, same avatar, similar points). Send Sean one short message: each new name with your best match and why, or "looks new"; and each missing name with what you think happened (renamed, left the alliance, or off for IRL). Wait for his answer, even when there are no new names.
 4. A confirmed rename takes the old ID. A new player gets the highest P number plus 1, three digits.
 5. If Sean says someone is off for IRL this week, record their ID in that week's `irl` list in `rankings/data/index.json`.
 6. If Sean later says an already published new player was really a rename, follow "Late rename" in `rankings/AGENTS.md` (add to `merged`; never edit a week file).
 
-## Step 5B: Check the Alliance Train mail
-
-Every capture also updates the Alliance Train list. Do it while the phone is still connected, after the Daily Rank capture. Follow "How to reach the train mail" and "Adding new trains" in `trains/AGENTS.md`:
-1. From Daily Rank: back arrow (bottom left), back arrow again, Mail (right side, near the bottom), Event, then search `train has departed` typed one key at a time. Aim every tap at the center of the button.
-2. Open each mail newer than the last train in `trains/data/alliance-trains.csv`, one at a time, and read the conductor and arrival time from the opened mail. Keep the header zoom of each as its screenshot.
-3. Match each conductor to a player ID; ask Sean about any name not seen before, together with the Daily Rank questions.
-
-## Step 5C: Weekly kill count
-
-The kill count is captured once per game week, after the week closes (Saturday 9 PM ET).
-
-When to run it: at the start of any KLZN request, check the current time (ET) and the newest file in `kills/captures/`. If no kill count has been captured since the most recent Saturday 9 PM ET, capture it now, in addition to whatever Sean asked for. Example: asked at 9:05 PM Saturday, or 2 PM Sunday, or Monday morning, and no capture exists since that Saturday's close: run it. Otherwise skip it. Never capture before Saturday 9 PM ET for that week.
-
-How to reach it on the phone (aim every tap at the center of the button):
-1. From the main city screen, press Alliance.
-2. Press the button that says Strength Ranking.
-3. Near the top, press the tab that says Kills.
-4. Read the list the same way as Daily Rank (Step 3A, steps 4 to 6): rank, commander exactly as shown, kill count. Keep every screenshot in order.
-
-Check it the same way as Step 4 (ranks 1..N, no gaps, no repeats, counts never go up as rank goes down, no commander twice). Match names to player IDs as in Step 5, and ask Sean about new names together with any other questions.
-
 ## Step 6: Write the data into the repo
+
+For normal weekly Members captures, follow the same verification and locking rules as other captures. Save the original screenshots and record power and HQ level separately against each confirmed commander ID, with the Week Of and observation date. Reuse the existing alliance role record. Trial runs remain local.
 
 Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 1. Write `rankings/captures/<Monday>/<day>.csv` (`Rank,Commander,Points`, UTF-8, exactly as read).
@@ -103,7 +126,7 @@ Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 2. Add that day's rows to `rankings/data/weeks/<Monday>.json` with IDs, Mon..Sat order, one row per line. New week: create the file and add `{"week":"<Monday>","min":<minimum>}` to `rankings/data/index.json` (minimum carries over from the last week unless Sean set a new one). Preserve `strategyByWeek` in that file, including upcoming Mondays. Only enter `win` or `save` when Sean specifies the plan.
 3. Set current names in `data/players.json`.
    Add any new trains to the end of `trains/data/alliance-trains.csv` (oldest first) and copy their screenshots to `screenshots/klzn-trains/<YYYY-MM>/<YYYY-MM-DD>_<HHMMSS>_train-departed.jpg`.
-   If a kill count was captured, write `kills/captures/<Monday>.csv` (`Rank,Commander,Kills`, UTF-8, exactly as read; Monday is the Week Of of the week that just closed) and copy its screenshots to `screenshots/klzn-kills/<Monday>/kills_NN.jpg`, numbered in the order taken. Write `kills/identities/<Monday>.csv` with header `Rank,Player ID` and one confirmed active ID per Strength Ranking kill rank in capture order. Read the R1–R5 badge next to each name and append the Monday’s player ID to alliance role mapping in `data/alliance-roles.json`. Verify every badge against the screenshots and preserve prior weeks. Commit the roles, both CSVs and the screenshots together. Follow `kills/AGENTS.md`.
+   If a kill count was captured, write `kills/captures/<Monday>.csv` (`Rank,Commander,Kills`, UTF-8, exactly as read; Monday is the Week Of of the week that just closed) and copy its screenshots to `screenshots/klzn-kills/<Monday>/kills_NN.jpg`, numbered in the order taken. Write `kills/identities/<Monday>.csv` with header `Rank,Player ID` and one confirmed active ID per Strength Ranking kill rank in capture order. Append the Monday’s player ID to alliance role mapping in `data/alliance-roles.json`. Verify every badge against the screenshots and preserve prior weeks. Commit the roles, both CSVs and the screenshots together. Follow `kills/AGENTS.md`.
 4. `python3 tools/lock.py`
 5. `python3 tools/verify.py --base origin/main` and `python3 -m unittest tests/test_verify.py` must pass.
 6. `python3 tests/test_pages.py --update`, then `git diff --stat tests/snapshots`: only the current week's and All time snapshots may change. If a finished week's snapshot changed, stop and tell Sean.
@@ -117,6 +140,7 @@ Keep it short:
 - Which days you captured, how many commanders each.
 - New players and renames as Sean confirmed them, and missing names.
 - New Alliance Trains: conductor and day for each, or that there were none.
+- Alliance Members when due: date, roster count, power and HQ level coverage, R5 result and any missing or conflicting roles.
 - Kill count: captured for the week of <Monday> (how many commanders), or not due yet.
 - That the page is updated, with the link https://bornin1984.github.io/klzn-mission-control/rankings/ , or that the publish failed and why.
 - Anything you could not read or had to skip.

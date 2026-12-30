@@ -118,11 +118,7 @@ function render({allianceRole,member,name,aliases:names,allianceDuel:profile,tri
  document.documentElement.lang=t('en','ko');
  document.title=name+' · KLZN';
  $('h1').textContent=name;
- $('#roleWeek').hidden=!allianceRole;
- if(allianceRole){
-  $('h1').append(allianceRoleBadge(allianceRole,korean));
-  $('#roleWeek').textContent=t('Alliance role · Week of '+stamp(allianceRole.week,true),'연맹 직급 · '+stamp(allianceRole.week,true)+' 주간');
- }
+ if(allianceRole)$('h1').append(allianceRoleBadge(allianceRole,korean));
  $('#memberStats').hidden=!member;
  if(member){
   $('#powerLabel').textContent=t('Power','전투력');

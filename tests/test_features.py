@@ -887,7 +887,7 @@ class Features(unittest.TestCase):
         self.page.route("**/data/member-stats.json*", lambda route: route.fulfill(json=readings))
         self.page.goto(url)
         self.page.wait_for_selector("#dayRecord")
-        self.assertIn("Week of Dec 21, 2026", self.page.inner_text("#roleWeek"))
+        self.assertNotIn("Week of Dec 21", self.page.inner_text(".identity"))
         self.assertEqual(self.page.inner_text("#power"), "128.6M")
         self.assertEqual(self.page.inner_text("#hqLevel"), "30")
         self.assertIn("Last updated Dec 30, 2026", self.page.inner_text("#memberUpdated"))

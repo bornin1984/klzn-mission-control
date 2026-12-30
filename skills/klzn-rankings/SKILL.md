@@ -7,6 +7,8 @@ description: "Capture KLZN Killzone Daily Rank data from Last War (live game or 
 
 Use this when Sean asks to capture, pull, grab or update Last War rankings, Daily Rank, KLZN or Killzone data, from the game or from screenshots.
 
+Use your judgment to run independent work in parallel with sub-agents or other available tools when it saves time without increasing overall token use or compromising accuracy.
+
 ## Where everything lives
 
 - Master copy of all code and data: GitHub repo `bornin1984/klzn-mission-control` (public), branch `main`.
@@ -116,7 +118,7 @@ For each day:
 
 ## Step 6: Write the data into the repo
 
-For the first Members pass, show Sean the roster coverage, a sample row and the R5 result before agreeing on a permanent storage format. Keep the Members screenshots and readings local pending approval. Leave the existing Kills files and publication procedure unchanged.
+For normal weekly Members captures, follow the same verification and locking rules as other captures. Save the original screenshots and record power and HQ level separately against each confirmed commander ID, with the Week Of and observation date. Reuse the existing alliance role record. Trial runs remain local.
 
 Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 1. Write `rankings/captures/<Monday>/<day>.csv` (`Rank,Commander,Points`, UTF-8, exactly as read).

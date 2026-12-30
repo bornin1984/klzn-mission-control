@@ -969,6 +969,12 @@ class Features(unittest.TestCase):
         self.assertIn("2026. 12. 30.", self.page.inner_text("#memberUpdated"))
         self.assertIn("본부", self.page.inner_text("#memberStats"))
         self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        readings["P033"]["dates"] = {"power": "2026-12-23", "hqLevel": "2026-12-30"}
+        self.page.goto(url)
+        self.page.wait_for_selector("#dayRecord")
+        self.assertIn("Dec 23", self.page.inner_text("#powerLabel"))
+        self.assertNotIn("Dec 23", self.page.inner_text("#hqLabel"))
+        del readings["P033"]["dates"]
         readings["P033"]["power"] = ""
         self.page.goto(url)
         self.page.wait_for_selector("#dayRecord")

@@ -1,5 +1,7 @@
 """Exercise the published files with Chromium's real HTTP cache enabled."""
 import csv
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import json
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -23,6 +25,30 @@ class CachedFiles(SimpleHTTPRequestHandler):
 
 
 class Publication(unittest.TestCase):
+    def test_latest_attributes_are_independent_of_import_order(self):
+        from tools.commander_attributes import CommanderAttributes
+        captures = [
+            ("2027-01-03T10:00:00-05:00", {"P003": {"allianceRole": "R3", "kills": 10694}}),
+            ("2027-01-03T15:30:00+00:00", {"P085": {"allianceRole": "R1", "power": "51.1M", "hqLevel": "28"}}),
+            ("2027-01-04T09:00:00-05:00", {"P085": {"allianceRole": "R1", "power": "", "hqLevel": "29"}}),
+        ]
+        for order in (captures, reversed(captures)):
+            index = CommanderAttributes({"P003": "P085"})
+            for when, rows in order:
+                index.observe("2026-12-28", when, rows)
+            values = index.get_latest_commander_attributes("P003")
+            self.assertEqual(values["allianceRole"].value, "R1")
+            self.assertEqual(values["power"].value, "51.1M")
+            self.assertEqual(values["power"].observed_at, captures[1][0])
+            self.assertEqual(values["hqLevel"].value, "29")
+            self.assertEqual(values["kills"].value, 10694)
+            self.assertEqual(values["kills"].observed_at, captures[0][0])
+            index.observe("2026-12-28", "2027-01-05T10:00:00-05:00",
+                          {"P085": {"allianceRole": "R2", "kills": 10700}})
+            self.assertEqual(index.get_latest_commander_attributes("P085")["allianceRole"].value, "R2")
+            with self.assertRaises(ValueError):
+                index.observe("2026-12-28", "2027-01-05T15:00:00+00:00", {"P085": {"allianceRole": "R4"}})
+
     def test_member_readings_in_build(self):
         with TemporaryDirectory() as tmp:
             site = Path(tmp) / "_site"
@@ -32,15 +58,59 @@ class Publication(unittest.TestCase):
             self.assertFalse((site / "screenshots").exists())
             root = build_site.ROOT
             players = json.loads((root / "data/players.json").read_text())
+            self.assertFalse((site / "kills").exists())
             expected = {}
             for path in sorted((root / "members/captures").glob("*.csv")):
                 meta = json.loads((root / "members/identities" / (path.stem + ".json")).read_text())
+                day = meta.get("observedOn")
+                if not day:
+                    day = datetime.fromisoformat(meta["observedAt"]).astimezone(ZoneInfo("America/New_York")).date().isoformat()
                 with path.open(newline="", encoding="utf-8") as source:
                     for row in csv.DictReader(source):
                         pid = meta["playerIds"][row["Commander"]]
-                        expected[players["merged"].get(pid, pid)] = {
-                            "observedOn": meta["observedOn"], "power": row["Power"], "hqLevel": row["HQ Level"]}
-            self.assertEqual(readings, expected)
+                        for key, col in [("power", "Power"), ("hqLevel", "HQ Level")]:
+                            if row[col]:
+                                expected.setdefault(players["merged"].get(pid, pid), {})[key] = (row[col], day)
+            self.assertEqual(set(readings), set(expected))
+            for pid, fields in expected.items():
+                stats = readings[pid]
+                self.assertFalse(set(stats) - {"power", "hqLevel", "observedOn", "dates"})
+                for key, (value, day) in fields.items():
+                    self.assertEqual(stats[key], value)
+                    self.assertEqual(stats.get("dates", {}).get(key, stats["observedOn"]), day)
+
+    def test_later_kills_or_members_and_historical_badge(self):
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp, patch.object(build_site, "ROOT", Path(tmp)):
+            root = Path(tmp)
+            def put(name, content):
+                path = root / name
+                path.parent.mkdir(exist_ok=True, parents=True)
+                path.write_text(content if isinstance(content, str) else json.dumps(content))
+            put("data/players.json", {"merged": {}})
+            history = {"2026-12-28": {"P085": "R3", "P099": "R5"}}
+            put("data/alliance-roles.json", history)
+            put("kills/captures/2026-12-28.csv", "Rank,Commander,Kills\n1,Other,20000\n02,Consider1234,10694\n")
+            put("kills/identities/2026-12-28.csv", "Rank,Player ID\n1,P099\n2,P085\n")
+            put("members/captures/2026-12-28.csv", "Commander,Power,HQ Level\nConsider1234,51.1M,28\nJay,99.9M,30\n")
+            put("members/identities/2026-12-28.json", {"observedAt": "2027-01-04T02:00:00Z", "memberCount": 2,
+                                                     "playerIds": {"Consider1234": "P085", "Jay": "P015"}})
+            put("members/roles/2026-12-28.json", {"P085": "R1", "P015": "R5"})
+            for hour, expected in [(20, {"P085": "R1", "P015": "R5"}), (22, history["2026-12-28"])]:
+                put("kills/observations/2026-12-28.json", {"observedAt": f"2027-01-03T{hour}:00:00-05:00"})
+                site = root / str(hour)
+                put(f"{hour}/data/alliance-roles.json", history)
+                build_site.publish_attributes(site)
+                badges = json.loads((site / "data/alliance-roles.json").read_text())
+                self.assertEqual(badges.pop("latestMembers"), {"roles": expected, "observedOn": "2027-01-03"})
+                self.assertEqual(badges, history)
+                attrs = build_site.load_attributes(root).get_latest_commander_attributes("P085")
+                self.assertEqual(attrs["kills"].value, 10694)
+                self.assertEqual(attrs["power"].value, "51.1M")
+
+            put("members/roles/2026-12-28.json", {"P085": "R7", "P015": "R5"})
+            with self.assertRaisesRegex(ValueError, "roles"):
+                build_site.load_attributes(root)
 
     def test_unversioned_script_blocks_build(self):
         with TemporaryDirectory() as tmp:

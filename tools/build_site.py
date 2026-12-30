@@ -1,5 +1,8 @@
 """Assemble only the files intended for GitHub Pages."""
-import csv
+if __package__:
+    from .commander_attributes import load_attributes
+else:
+    from commander_attributes import load_attributes
 import json
 from pathlib import Path
 import re
@@ -30,22 +33,26 @@ def version_scripts(site, revision):
             path.write_text(output, encoding="utf-8")
 
 
-def latest_member_readings():
-    """Publish just the last observed roster row per commander, including its actual date."""
-    merged = json.loads((ROOT / "data/players.json").read_text(encoding="utf-8"))["merged"]
-    readings = {}
-    for path in sorted((ROOT / "members/captures").glob("*.csv")):
-        identity_file = ROOT / "members/identities" / f"{path.stem}.json"
-        metadata = json.loads(identity_file.read_text(encoding="utf-8"))
-        with path.open(encoding="utf-8", newline="") as capture:
-            rows = csv.reader(capture)
-            next(rows)  # Verified Commander, Power, HQ Level header
-            for name, power, hq_level in rows:
-                player_id = metadata["playerIds"][name]
-                readings[merged.get(player_id, player_id)] = {
-                    "power": power, "hqLevel": hq_level, "observedOn": metadata["observedOn"]
-                }
-    return readings
+def publish_attributes(site):
+    """Project verified observations onto the existing public fields. Keep kills private to the repo."""
+    index = load_attributes(ROOT)
+    stats, roles = {}, {}
+    for pid in index.records:
+        readings = index.get_latest_commander_attributes(pid)
+        if "allianceRole" in readings:
+            roles[pid] = readings["allianceRole"].value
+        dates = {field: readings[field].observed_on for field in ("power", "hqLevel") if field in readings}
+        if dates:
+            stats[pid] = {field: readings[field].value if field in dates else "" for field in ("power", "hqLevel")}
+            stats[pid]["observedOn"] = max(dates.values())
+            if len(set(dates.values())) > 1:
+                stats[pid]["dates"] = dates
+    (site / "data/member-stats.json").write_text(json.dumps(stats), encoding="utf-8")
+    if roles and index.roster_date:
+        badges = site / "data/alliance-roles.json"
+        history = json.loads(badges.read_text())
+        history["latestMembers"] = {"observedOn": index.roster_date, "roles": roles}
+        badges.write_text(json.dumps(history))
 
 
 def build(site, revision):
@@ -56,20 +63,7 @@ def build(site, revision):
                  "trains/index.html", "trains/data/alliance-trains.csv"):
         (site / path).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, site / path)
-    (site / "data/member-stats.json").write_text(json.dumps(latest_member_readings()), encoding="utf-8")
-    # A later Members pass can update current badges without rewriting the Kills snapshot.
-    badges = site / "data/alliance-roles.json"
-    history = json.loads(badges.read_text())
-    week = max(history, default="")
-    roster = ROOT / "members/roles" / f"{week}.json"
-    if roster.exists():
-        metadata = json.loads((ROOT / "members/identities" / roster.name).read_text())
-        roles = json.loads(roster.read_text())
-        if set(roles) != set(metadata["playerIds"].values()) or any(
-                role not in ("R1", "R2", "R3", "R4", "R5") for role in roles.values()):
-            raise ValueError("Invalid Members roles for " + week)
-        history["latestMembers"] = {"observedOn": metadata["observedOn"], "roles": roles}
-        badges.write_text(json.dumps(history))
+    publish_attributes(site)
     version_scripts(site, revision)
 
 

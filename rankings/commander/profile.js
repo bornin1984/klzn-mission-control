@@ -121,8 +121,9 @@ function render({allianceRole,member,name,aliases:names,allianceDuel:profile,tri
  if(allianceRole)$('h1').append(allianceRoleBadge(allianceRole,korean));
  $('#memberStats').hidden=!member;
  if(member){
-  $('#powerLabel').textContent=t('Power','전투력');
-  $('#hqLabel').textContent=t('HQ level','본부 레벨');
+  const olderDate=key=>member.dates?.[key]&&member.dates[key]!==member.observedOn?' · '+stamp(member.dates[key],true):'';
+  $('#powerLabel').textContent=t('Power','전투력')+olderDate('power');
+  $('#hqLabel').textContent=t('HQ level','본부 레벨')+olderDate('hqLevel');
   $('#power').textContent=member.power||'—';
   $('#hqLevel').textContent=member.hqLevel||'—';
   $('#memberUpdated').dateTime=member.observedOn;

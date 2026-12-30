@@ -38,7 +38,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 20. **F20** Each commander's total, zero days and missed minimums equal the data.
 21. **F21** Current and best streaks equal the data: consecutive days at or above the minimum, from Nov 30, 2026, Sundays and uncaptured dates skipped.
 22. **F22** Rows start sorted by total, highest first, with ranks 1 to N. On All time only, rank the latest recorded roster by canonical ID. Keep former members searchable in gray rows with a dash for rank after all ranked members.
-23. **F23** Clicking a column heading sorts by it. Clicking again reverses the order within each group. Shared links preserve the column and direction before any /ko suffix, e.g. #all-time/missed-desc. Default sorts keep the original short links.
+23. **F23** Clicking a column heading sorts by it. Clicking again reverses the order within each group. Number weekly and All time rows consecutively in the selected order before filtering by name. Break ties by higher total, then alphabetically. Rank restores or reverses points order. Shared links preserve the column and direction before any /ko suffix, e.g. #all-time/missed-desc. Default sorts keep the original short links.
 24. **F24** Search filters by name, ignoring case. No match shows "No commander matches that name."
 25. **F25** On weekly views only, `*` marks commanders with fewer days than most (joined or left mid-period), with a note explaining it.
 26. **F26** `**` marks commanders off for IRL, with a note. The note shows only when someone is marked.

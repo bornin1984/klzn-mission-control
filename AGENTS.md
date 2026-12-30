@@ -14,7 +14,7 @@ Sean (`bornin1984`) maintains this public repository for [KLZN] Killzone in **La
 - **Alliance Duel.** Daily Rank captures in `rankings/captures/` supply the scores. The rankings page reads `rankings/data/weeks/` and the weekly minimums, IRL exceptions and declared Alliance Duel strategies in `rankings/data/index.json`. It calculates standings, streaks and roster changes.
 - **Alliance Train.** The 🚂 in the rankings footer opens train history. The page groups [mail records](trains/data/alliance-trains.csv) by conductor ID to calculate totals and latest arrivals.
 - **Strength Ranking kills.** Each weekly [capture](kills/captures/) has a [player ID file](kills/identities/) for the same week. The kill rank links the two rows within that week only. Use the player ID across weeks.
-- **Alliance Members.** Daily Rank and train mail are collected daily. Collect Members power and HQ level weekly alongside Kills. Use the same closed week key as Kills even when catching up later. The week key is its start date in `rankings/data/index.json`, which owns minimums and win/save metadata. Preserve the actual roster date separately. See [capture instructions](skills/klzn-rankings/SKILL.md#step-6-write-the-data-into-the-repo).
+- **Alliance Members.** Daily Rank and train mail are collected daily. Collect Members power, HQ level and R1–R5 roles weekly alongside Kills. Read roles independently on both screens. Use the same closed week key as Kills even when catching up later. The week key is its start date in `rankings/data/index.json`, which owns minimums and win/save metadata. Record each pass’s actual screenshot time separately as ISO 8601 `observedAt` with seconds and UTC offset. Never substitute upload time or copy a badge between passes. See [capture instructions](skills/klzn-rankings/SKILL.md#step-6-write-the-data-into-the-repo).
 - **Commander profiles.** The standalone page at `rankings/commander/?id=<player ID>` combines scores and trains for one commander. Link names from rankings and train history by canonical ID using `shared/profile-links.js`. Keep unconfirmed names as text. Keep derived numbers out of permanent storage.
 - **Publication.** After a merge to `main`, [the workflow](.github/workflows/publish.yml) runs checks and copies selected files into `_site/`. The Pages builder in `tools/build_site.py` versions local scripts with the commit ID. Keep script imports as static relative paths and run `python3 -m unittest tests/test_publish.py` for publication changes. A failed check leaves the last successful site live. Files excluded from Pages are still public on GitHub. Keep private material out of this repository.
 
@@ -99,8 +99,11 @@ Outside that module, keep the event visible at the call site, for example `allia
 | `docs/player-notes.csv` | Sean's notes about a commander: `Player ID,Note` (for example, an account that changed hands). Add a note only when Sean asks |
 | `rankings/` | Alliance Rankings tool (Daily Rank points). See `rankings/AGENTS.md` |
 | `rankings/commander/` | Linked commander profiles calculated from existing records. The separate compact mockup remains unlisted |
+| `tools/commander_attributes.py` | Call `load_attributes(root).get_latest_commander_attributes(commander_id)` for current verified readings by canonical ID. Each field keeps its own observation time. Blank readings cannot erase known values. A current role requires presence on the latest complete roster. Keep historical weekly badges tied to their original Kills capture. Never sort by import time. |
+| `kills/observations/<week>.json` | Locked Kills screenshot timestamp for new captures. Only the two original Kills weeks lack exact times. The Dec 30 Members pass is known to follow both. Preserve legacy precision. |
+| `members/roles/<week>.json` | Locked map of every Members player ID to the R1–R5 role seen in the group headings, including one R5. Stop on missing evidence or ambiguous capture order. |
 | `members/captures/<week>.csv` | Alliance Members evidence in roster order, Commander, Power and HQ Level. Locked |
-| `members/identities/<week>.json` | Observation date, roster count and exact captured names mapped to permanent player IDs. Locked |
+| `members/identities/<week>.json` | Members screenshot timestamp (date only for the Dec 30 legacy capture), roster count and exact captured names mapped to permanent player IDs. Locked |
 | `screenshots/klzn-members/<week>/` | Original roster and R5 screenshots in order. Locked. Raw Members files stay off Pages. The build generates `data/member-stats.json` with only the latest power, HQ level and observation date per canonical ID for profiles |
 | `kills/` | Weekly kill count from Alliance > Strength Ranking > Kills. No page yet. See `kills/AGENTS.md` |
 | `shared/alliance-trains.js` | One mail parser and history lookup for train totals and commander profiles. Keep the Eastern arrival date as recorded. |
@@ -142,7 +145,7 @@ The feature suite includes snapshots (F36) and integrity tests (F37), so the fir
 python3 tools/verify.py --base origin/main      # data: locks, captures, page data
 python3 -m unittest tests/test_verify.py        # proves the data check catches tampering
 python3 tests/test_pages.py                     # every view matches its saved text snapshot
-python3 -m unittest tests/test_features.py      # one test per feature in rankings/FEATURES.md
+python3 -m unittest tests/test_features.py tests/test_publish.py   # features and published build
 ```
 
 One-time setup for the browser tests: `pip install playwright` then `python3 -m playwright install chromium`.

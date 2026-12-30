@@ -63,6 +63,7 @@ class CommanderIdentityTests(unittest.TestCase):
         self.capture.write_text('Commander,Power,HQ Level\nMoon,"12,345",30\nNova,,\n')
         self.kills = self.repo / "kills/captures/2026-12-21.csv"
         for name, contents in {
+            "members/roles/2026-12-21.json": '{"P001":"R5","P002":"R1"}',
             "kills/captures/2026-12-21.csv": "Rank,Commander,Kills\n1,Nova,200\n2,Moon,100\n",
             "kills/identities/2026-12-21.csv": "Rank,Player ID\n1,P001\n2,P002\n",
             "screenshots/klzn-kills/2026-12-21/kills_01.jpg": "original",
@@ -80,12 +81,46 @@ class CommanderIdentityTests(unittest.TestCase):
         return subprocess.run([sys.executable, str(self.repo / "tools/lock.py")],
                               capture_output=True, text=True)
 
+    def test_members_require_independent_roles(self):
+        self.prepare_members()
+        roles = self.repo / "members/roles/2026-12-21.json"
+        roles.unlink()
+        self.assertNotEqual(self.lock_members().returncode, 0)
+        for data in ['{"P001":"R5"}', '{"P001":"R5","P099":"R1"}',
+                     '{"P001":"R5","P002":"R6"}', '{"P001":"R5","P002":"R5"}',
+                     '{"P001":"R5","P002":"R3","P002":"R1"}']:
+            roles.write_text(data)
+            self.assertNotEqual(self.lock_members().returncode, 0, data)
+
+    def test_new_members_timestamp_required_and_locked(self):
+        self.prepare_members()
+        for folder in ["kills/captures", "kills/identities", "members/captures", "members/identities",
+                       "members/roles", "screenshots/klzn-kills", "screenshots/klzn-members"]:
+            path = next((self.repo / folder).iterdir())
+            path.rename(path.with_name("2026-12-28" + path.suffix))
+        badges = self.repo / "data/alliance-roles.json"
+        badges.write_text(badges.read_text().replace("2026-12-21", "2026-12-28"))
+        stamp = self.repo / "kills/observations/2026-12-28.json"
+        stamp.parent.mkdir()
+        stamp.write_text('{"observedAt":"2027-01-03T08:00:00-05:00"}')
+        mapping = self.repo / "members/identities/2026-12-28.json"
+        self.assertNotEqual(self.lock_members().returncode, 0)
+        del self.metadata["observedOn"]
+        for bad in ["2027-01-03", "2027-01-03T13:00:00Z", "2027-01-09T21:00:00-05:00"]:
+            mapping.write_text(json.dumps(dict(self.metadata, observedAt=bad)))
+            self.assertNotEqual(self.lock_members().returncode, 0)
+        mapping.write_text(json.dumps(dict(self.metadata, observedAt="2027-01-03T13:05:00Z")))
+        result = self.lock_members()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        stamp.write_text('{"observedAt":"2027-01-03T09:00:00-05:00"}')
+        self.assertIn("locked file was changed", run_verify(self.repo).stdout)
+
     def test_members_lock_and_resume(self):
         self.prepare_members()
         result = self.lock_members()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(run_verify(self.repo).returncode, 0)
-        for path in (self.capture, self.mapping, self.shot):
+        for path in (self.capture, self.mapping, self.shot, self.repo / "members/roles/2026-12-21.json"):
             original = path.read_bytes()
             path.write_bytes(original + b" ")
             self.assertIn("locked file was changed", run_verify(self.repo).stdout)
@@ -470,9 +505,20 @@ class StrengthRankingKillsTampering(unittest.TestCase):
         self.ids.write_text("Rank,Player ID\n1,P001\n2,P002\n3,P003\n")
         self.roles = self.repo / "data/alliance-roles.json"
         self.history = json.loads(self.roles.read_text()) if self.roles.exists() else {}
-        self.history[self.MONDAY] = {"P001": "R4", "P002": "R2", "P003": "R1"}
+        self.history[self.MONDAY] = {"P001": "R4", "P002": "R2", "P003": "R5"}
         self.roles.write_text(json.dumps(self.history))
         self.add_shot("kills_01.jpg")
+        self.stamp = self.repo / "kills/observations" / f"{self.MONDAY}.json"
+        self.stamp.parent.mkdir(exist_ok=True)
+        self.stamp.write_text('{"observedAt":"2099-01-11T10:00:00-05:00"}')
+        self.lock(self.stamp)
+
+    def test_new_kills_require_capture_time(self):
+        self.stamp.unlink()
+        self.expect_fail("kills/observations")
+        for bad in ["2099-01-11", "2099-01-11T10:00:00", "2099-01-10T20:59:59-05:00"]:
+            self.stamp.write_text(json.dumps({"observedAt": bad}))
+            self.expect_fail("invalid observedAt")
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
@@ -511,6 +557,14 @@ class StrengthRankingKillsTampering(unittest.TestCase):
         del self.history[self.MONDAY]
         self.roles.write_text(json.dumps(self.history))
         self.expect_fail("alliance-roles.json")
+
+    def test_kills_need_one_leader(self):
+        self.lock_all()
+        for roles in ({"P001": "R3", "P002": "R2", "P003": "R1"},
+                      {"P001": "R5", "P002": "R2", "P003": "R5"}):
+            self.history[self.MONDAY] = roles
+            self.roles.write_text(json.dumps(self.history))
+            self.expect_fail("exactly one R5")
 
     def test_duplicate_alliance_role_rejected(self):
         self.lock_all()

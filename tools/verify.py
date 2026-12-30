@@ -10,6 +10,10 @@ Uses only the Python standard library, so any machine with Python 3 can run it.
 """
 import argparse
 from datetime import date
+if __package__:
+    from .commander_attributes import LEGACY_KILLS, LEGACY_MEMBERS, capture_time, valid_alliance_roles
+else:
+    from commander_attributes import LEGACY_KILLS, LEGACY_MEMBERS, capture_time, valid_alliance_roles
 import csv
 import hashlib
 import io
@@ -384,8 +388,8 @@ def check_alliance_roles(ids_by_week, base_ref):
     for week, roles in history.items():
         if not isinstance(roles, dict) or set(roles) != ids_by_week[week]:
             fail(f"{ALLIANCE_ROLES} {week}: player IDs must match the kill identities")
-        elif any(role not in ("R1", "R2", "R3", "R4", "R5") for role in roles.values()):
-            fail(f"{ALLIANCE_ROLES} {week}: expected R1 through R5")
+        elif not valid_alliance_roles(roles):
+            fail(f"{ALLIANCE_ROLES} {week}: expected R1 through R5 and exactly one R5")
     if base_ref:
         previous = subprocess.run(["git", "show", f"{base_ref}:{ALLIANCE_ROLES}"], cwd=ROOT, capture_output=True)
         if previous.returncode == 0:
@@ -447,6 +451,18 @@ def check_strength_ranking_kills(commander_ids_by_name, directory, base_ref=None
         if not (shots.exists() and any(p.is_file() for p in shots.iterdir())):
             fail(f"{rel}: no screenshots in screenshots/klzn-kills/{week}/")
     check_alliance_roles(ids_by_week, base_ref)
+    stamps = ROOT / "kills/observations"
+    for week in captured_weeks - LEGACY_KILLS:
+        record = load_json(stamps / f"{week}.json", object_pairs_hook=unique_member_keys)
+        try:
+            if not isinstance(record, dict) or set(record) != {"observedAt"}:
+                raise ValueError
+            capture_time(week, record["observedAt"])
+        except (ValueError, OverflowError):
+            fail(f"kills/observations/{week}.json: invalid observedAt")
+    for stamp in stamps.glob("*"):
+        if stamp.name not in {f"{week}.json" for week in captured_weeks - LEGACY_KILLS}:
+            fail(f"{stamp.relative_to(ROOT)}: unexpected capture time")
     for path in sorted((ROOT / KILL_IDENTITIES_DIR).glob("*")):
         if path.suffix != ".csv" or path.stem not in captured_weeks:
             fail(f"{path.relative_to(ROOT)} has no capture")
@@ -500,7 +516,8 @@ def unique_member_keys(pairs):
 def check_alliance_members(names, directory):
     """Check one Members roster per week independently of kill rank or roster order."""
     weeks = set()
-    for folder, suffix in ((MEMBERS_CAPTURE_DIR, ".csv"), (MEMBERS_IDS_DIR, ".json"), (MEMBERS_SHOTS, "")):
+    for folder, suffix in ((MEMBERS_CAPTURE_DIR, ".csv"), (MEMBERS_IDS_DIR, ".json"), (MEMBERS_SHOTS, ""),
+                           ("members/roles", ".json")):
         for path in (ROOT / folder).glob("*"):
             if (not WEEK_RE.fullmatch(path.stem) or path.suffix != suffix
                     or not (path.is_file() if suffix else path.is_dir())):
@@ -518,24 +535,31 @@ def check_alliance_members(names, directory):
         if not numbers or numbers != list(range(1, len(numbers) + 1)):
             fail(f"{label}: expected consecutive Members screenshots from members_01")
         metadata = load_json(ROOT / MEMBERS_IDS_DIR / f"{week}.json", object_pairs_hook=unique_member_keys)
-        if not isinstance(metadata, dict) or set(metadata) != {"observedOn", "memberCount", "playerIds"}:
-            fail(f"{label}: expected observedOn, memberCount and playerIds")
+        key = "observedOn" if week == LEGACY_MEMBERS else "observedAt"
+        if not isinstance(metadata, dict) or set(metadata) != {key, "memberCount", "playerIds"}:
+            fail(f"{label}: expected {key}, memberCount and playerIds")
             continue
-        day = metadata["observedOn"]
         try:
-            start = date.fromisoformat(week)
-            # Saturday close through the next Saturday before reset (ET dates only).
-            elapsed = (date.fromisoformat(day) - start).days
-            if not WEEK_RE.fullmatch(day) or start.weekday() or not 5 <= elapsed <= 12:
-                raise ValueError
-        except (TypeError, ValueError):
-            fail(f"{label}: invalid observation date {day} or week {week}")
+            if week == LEGACY_MEMBERS:
+                if metadata[key] != "2026-12-30":
+                    raise ValueError
+            else:
+                instant = capture_time(week, metadata[key])
+                stamp = load_json(ROOT / "kills/observations" / f"{week}.json")
+                if isinstance(stamp, dict) and instant == capture_time(week, stamp.get("observedAt")):
+                    fail(f"{label}: verify capture order, identical Kills and Members timestamps")
+        except (ValueError, OverflowError):
+            fail(f"{label}: invalid {key} for week {week}")
             continue
         ids = metadata["playerIds"]
         count = metadata["memberCount"]
         if not isinstance(ids, dict) or type(count) is not int or count < 1 or len(ids) != count:
             fail(f"{label}: memberCount must match the playerIds mapping")
             continue
+        roles = load_json(ROOT / "members/roles" / f"{week}.json", object_pairs_hook=unique_member_keys)
+        if (not valid_alliance_roles(roles) or not all(isinstance(pid, str) for pid in ids.values())
+                or set(roles) != set(ids.values())):
+            fail(f"{label}: need one R1–R5 role per Members ID and exactly one R5")
         try:
             with (ROOT / label).open(encoding="utf-8", newline="") as f:
                 reader = csv.reader(f, strict=True)
@@ -578,6 +602,8 @@ def must_lock(final_weeks):
     out |= {str(p.relative_to(ROOT)) for p in (ROOT / KILL_IDENTITIES_DIR).glob("*.csv")}
     out |= {str(p.relative_to(ROOT)) for p in (ROOT / MEMBERS_CAPTURE_DIR).glob("*.csv")}
     out |= {str(p.relative_to(ROOT)) for p in (ROOT / MEMBERS_IDS_DIR).glob("*.json")}
+    for folder in ("members/roles", "kills/observations"):
+        out |= {str(p.relative_to(ROOT)) for p in (ROOT / folder).glob("*.json")}
     for ext in ("*.jpg", "*.png"):
         out |= {str(p.relative_to(ROOT)) for p in (ROOT / "screenshots").rglob(ext)}
     out |= {f"rankings/data/weeks/{w}.json" for w in final_weeks}

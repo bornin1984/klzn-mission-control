@@ -533,14 +533,15 @@ class Features(unittest.TestCase):
     def test_F22_former_leader(self):
         week = "2026-12-07"
         self.gap_page({week: ["Mon", "Tue"]}, "2026-12-09T12:00:00Z")
-        rows = [["Mon", 1, "Moon", 100, "P002"], ["Mon", 2, "Nova", 10, "P001"],
+        rows = [["Mon", 1, "Moon", 1000000, "P002"], ["Mon", 2, "Nova", 100000, "P001"],
                 ["Tue", 1, "Nova", 0, "P001"]]
         self.page.route("**/weeks/*.json", lambda r: r.fulfill(json={"week": week, "rows": rows}))
         self.open("#all-time")
         self.assertEqual([r[:2] for r in self.table()], [["1", "Nova"], ["–", "Moon"]])
         self.assertEqual(self.page.locator("#pod .nm").all_text_contents(), ["Nova"])
         self.assertIn("Nova leads all time", self.sum_lines()[0])
-        self.assertIn("Totals include former members", self.page.inner_text("#sub"))
+        self.assertEqual(self.page.locator("#sub").count(), 0)
+        self.assertEqual(self.page.locator("#figs b").first.inner_text(), "1.1M")
         self.assertEqual(self.page.locator("#figs b").nth(1).inner_text(), "1")
         self.page.fill("#q", "Moon")
         self.assertEqual(self.table()[0][:2], ["–", "Moon"])

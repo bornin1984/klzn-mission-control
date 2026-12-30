@@ -107,6 +107,15 @@ class CommanderIdentityTests(unittest.TestCase):
         self.kills.unlink()
         self.assertIn("missing matching weekly Kills", run_verify(self.repo).stdout)
 
+    def test_members_power_as_displayed(self):
+        self.prepare_members()
+        original = self.capture.read_text()
+        for value in ("0.5M", "1234.5M", "12.34M", "12.3", "12.3m", "012.3M", "12.3M "):
+            self.capture.write_text(original.replace('"12,345"', value))
+            self.assertIn("invalid commander power", run_verify(self.repo).stdout)
+        self.capture.write_text(original.replace('"12,345"', "120.3M"))
+        self.assertEqual(self.lock_members().returncode, 0)
+
     def test_members_bad_readings_or_incomplete_bundle(self):
         self.prepare_members()
         original = self.capture.read_text()

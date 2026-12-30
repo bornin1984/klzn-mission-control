@@ -961,6 +961,26 @@ class Features(unittest.TestCase):
         self.assertIn("진행 중", cells.nth(3).get_attribute("aria-label"))
         self.assertIn("예정", cells.nth(4).get_attribute("aria-label"))
 
+    def test_F42_shared_duel_calendar(self):
+        self.open("#all-time")
+        def calendar(captured, through, active):
+            return self.page.evaluate("""async ([captured, through, active]) => {
+                const {duelWeekCalendar} = await import('/shared/alliance-duel.js');
+                const result = duelWeekCalendar('2026-12-28', new Set(captured), through, active);
+                return [result.status, result.missingDays, result.days.map(d => [d.date, d.state])];
+            }""", [captured, through, active])
+
+        status, missing, days = calendar(["Mon", "Wed"], "2026-12-30", "2027-01-01")
+        self.assertEqual((status, missing), ("progress", ["Tue"]))
+        self.assertEqual(days, [["2026-12-28", "recorded"], ["2026-12-29", "missing"],
+                                ["2026-12-30", "recorded"], ["2026-12-31", "pending"],
+                                ["2027-01-01", "active"], ["2027-01-02", "upcoming"]])
+        self.assertEqual(calendar(DAYS, "2027-01-02", "2027-01-03")[:2], ["complete", []])
+        for through, active in [("2026-12-31", "2027-01-03"), ("2027-01-04", "2027-01-01")]:
+            self.assertEqual(calendar(DAYS[:4], through, active)[:2], ["incomplete", ["Fri", "Sat"]])
+        self.assertEqual(calendar(["Mon", "Sat"], "2027-01-02", "2027-01-02")[:2],
+                         ["incomplete", ["Tue", "Wed", "Thu", "Fri"]])
+
     def test_F42_pending_days_match_rankings(self):
         # Monday to Friday stay viewable in game after the 9 PM reset, so a day
         # is only lost once a later day is captured or the week closes.

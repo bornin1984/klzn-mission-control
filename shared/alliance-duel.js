@@ -197,7 +197,9 @@ export function allianceDuelHistory(index, files, directory) {
     const sequences = [...new Set(selected.map(score => score.sequence))].sort((a, b) => a - b);
     const first = selected.find(score => score.sequence === sequences[0]);
     const last = selected.find(score => score.sequence === sequences.at(-1));
-    return {list: rankDuelStandings(list), first, last, days, weeks: new Set(selected.map(score => score.week)).size};
+    const standings = rankDuelStandings(list);
+    const ranked = standings.filter(player => player.duelStanding !== null);
+    return {list: standings, ranked, first, last, days, weeks: new Set(selected.map(score => score.week)).size};
   }
 
   const lastWeek = weeks.at(-1);

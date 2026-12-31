@@ -325,28 +325,38 @@ function show(v){
  $('weekStatus').textContent=incomplete?incompleteWeekNotice(cur.calendar.missingDays,cur.dayCount):'';
  const gaps=all?WEEKS.some(w=>calendarFor(w).missingDays.length>0):cur.calendar.missingDays.length>0;
  $('title').textContent=all?tx('KLZN all-time summary','KLZN 전체 기간 요약'):tx('KLZN summary, week of ','KLZN 주간 요약, ')+md(dateOf(v,'Mon'));
- {const dt=cur.days;
+ if(all){
+  const rates=duel.recentDailyDuelRates(ranked,4);
+  const leader=KO()?'전체 기간 1위: '+linkedName(lead)+' (VS '+cur.dayCount+'일간 '+short(lead.total)+')':
+   linkedName(lead)+' leads all time with '+short(lead.total)+' over '+cur.dayCount+' VS '+(cur.dayCount===1?'day':'days');
+  const pct=rate=>(rate*100).toFixed(1)+'%';
+  const recent=rates&&tx(
+   'On an average VS day '+(rates.weeks===1?'this week':'over the last '+rates.weeks+' weeks')+', '+pct(rates.hitRate)+' of current members met minimums and '+pct(rates.zeroRate)+' scored zero',
+   '최근 '+rates.weeks+'주간 VS 일평균 기준으로 현재 연맹원 중 '+pct(rates.hitRate)+'가 최소 기준 달성, '+pct(rates.zeroRate)+'가 0점');
+  $('sum').innerHTML='<li>'+leader+'</li>'+(recent?'<li>'+recent+'</li>':'');
+ }else{
+  const dt=cur.days;
   const showDayComparisons=dt.size>=3;
   const ds=[...dt.entries()].sort((a,b)=>b[1].hit-a[1].hit||b[1].total-a[1].total);
   const hl=o=>KO()?o.n+'명 중 '+o.hit+'명 최소 기준 달성':o.hit+' of '+o.n+' hit the minimum';
   const summaryDayLabel=key=>{
    const [week,day]=key.split('|'),date=dateOf(week,day);
    const weekday=KO()?date.toLocaleDateString(LOC(),{weekday:'long',timeZone:'UTC'}):day;
-   return allianceDuelEventName(day)+' ('+weekday+(all?', '+mdn(date):'')+')';
+   return allianceDuelEventName(day)+' ('+weekday+')';
   };
   const zd=ranked.reduce((a,p)=>a+p.zeros,0),zc=ranked.filter(p=>p.zeros).length,md2=ranked.reduce((a,p)=>a+p.missed,0);
   const pl=(n,w)=>n+' '+w+(n===1?'':'s');
   const midwk=cur.calendar.status==='progress',nd0=dt.size;
-  const items=KO()?[(all?'전체 기간 1위: '+linkedName(lead)+' (VS '+nd0+'일간 '+short(lead.total)+')':midwk?'현재 연맹 1위: '+linkedName(lead)+' ('+nd0+'일간 '+short(lead.total)+')':'연맹 1위: '+linkedName(lead)+' ('+short(lead.total)+')'),
+  const items=KO()?[(midwk?'현재 연맹 1위: '+linkedName(lead)+' ('+nd0+'일간 '+short(lead.total)+')':'연맹 1위: '+linkedName(lead)+' ('+short(lead.total)+')'),
    '지휘관 '+miss+'명이 최소 기준 '+md2+'회 미달',
-   '지휘관 '+zc+'명, 0점 '+zd+'회']:[linkedName(lead)+(all?' leads all time with '+short(lead.total)+' over '+pl(nd0,'VS day'):midwk?' leads the alliance with '+short(lead.total)+' over '+nd0+(nd0===1?' day':' days'):' led the alliance with '+short(lead.total)),
+   '지휘관 '+zc+'명, 0점 '+zd+'회']:[linkedName(lead)+(midwk?' leads the alliance with '+short(lead.total)+' over '+nd0+(nd0===1?' day':' days'):' led the alliance with '+short(lead.total)),
    pl(miss,'commander')+' missed minimums '+pl(md2,'time'),
    pl(zd,'zero day')+', from '+pl(zc,'commander')];
-  if(!all&&gaps)items.shift(); // A partial total cannot establish the weekly leader.
+  if(gaps)items.shift(); // A partial total cannot establish the weekly leader.
   items.push(
    ...(()=>{if(!showDayComparisons)return [];
     const ev=ranked.filter(p=>p.days===nd0&&p.missed===nd0&&!p.irl).sort(byName).map(linkedName);if(!ev.length)return [];if(KO())return [ev.join(', ')+(gaps?': 기록된 모든 날 최소 기준 미달':': 매일 최소 기준 미달')];const j=ev.length===1?ev[0]:ev.slice(0,-1).join(', ')+' and '+ev[ev.length-1];return [j+(gaps?' missed minimums every recorded day':' missed minimums every day')]})(),
-   ...(()=>{if(all)return [];
+   ...(()=>{
     const changes=duel.allianceRosterChangesForWeek(v);
     const came=changes.joined.sort(byName).map(linkedName),gone=changes.left.sort(byName).map(linkedName);
     const jn=a=>a.length===1?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];const out=[];

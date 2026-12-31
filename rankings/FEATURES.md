@@ -19,17 +19,17 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 ## Summary
 
 9. **F09** Omit the leader line for weeks with missing records. Otherwise the first line names the leader: "X leads the alliance with N over D days" while the week is in progress, "X led the alliance with N" for a finished week, "X leads all time with N over D VS days" on All time. Count each recorded Alliance Duel day once, including recorded days from partial weeks.
-10. **F10** "N commanders missed minimums M times".
-11. **F11** "N zero days, from M commanders".
-12. **F12** From three recorded days onward, "A, B and C missed minimums every day": only commanders ranked every counted day who missed every day, never anyone off for IRL.
+10. **F10** Weekly only. "N commanders missed minimums M times".
+11. **F11** Weekly only. "N zero days, from M commanders".
+12. **F12** Weekly only. From three recorded days onward, "A, B and C missed minimums every day": only commanders ranked every counted day who missed every day, never anyone off for IRL.
 13. **F13** "X joined the alliance" and "Y left the alliance", by comparing player IDs with the previous recorded Alliance Duel roster, including across missing days and week boundaries. Report changes in the week first observed. The first ever capture establishes the baseline. Show each commander once per list under their latest observed name through that week. A commander can appear on both lists. Hidden on All time.
 14. **F14** English summary uses "was off for IRL" for one commander and "were off for IRL" for multiple commanders in any week.
-15. **F15** Best and worst day by how many hit the minimum. Use the By day event name followed by the weekday in parentheses (three letters in English), including the date on All time. Ties name every tied day. If every day ties: "Drone Day (Mon) and Building Day (Tue) tied, …". Hide best, worst and tied days until the selected period has at least three recorded days.
-16. **F16** Summary order: leader, missed minimums, zero days, missed every day, joined, left, off for IRL, best day, worst day. Lines with nothing to report are left out.
+15. **F15** Weekly only. Best and worst day by how many hit the minimum. Use the By day event name followed by the weekday in parentheses (three letters in English). Ties name every tied day. If every day ties: "Drone Day (Mon) and Building Day (Tue) tied, …". Hide best, worst and tied days until the selected period has at least three recorded days.
+16. **F16** All time shows the leader and the average daily percentages of current members meeting minimums and scoring zero over the latest four VS weeks, including partial weeks. Use each week’s minimum. Count only current members with recorded scores on each day and weight each qualifying day equally. Weekly summary order: leader, missed minimums, zero days, missed every day, joined, left, off for IRL, best day, worst day. Lines with nothing to report are left out.
 
 ## Key figures and podium
 
-17. **F17** The four figures show alliance total, commanders ranked, who hit the minimum every day and who missed at least once. All time keeps historical contributions in the totals but uses the ranked roster for all commander counts, missed minimums and zero days (F10–F11). Best and worst days keep the rosters recorded on those dates.
+17. **F17** The four figures show alliance total, commanders ranked, who hit the minimum every day and who missed at least once. All time keeps historical contributions in the totals but uses the ranked roster for all commander counts.
 18. **F18** The podium and leader line use only ranked commanders, ordered by total.
 
 ## Totals table

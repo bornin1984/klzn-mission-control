@@ -183,6 +183,25 @@ export function allianceDuelHistory(index, files, directory) {
     return {...result, calendar, consistency, dayRecord, weekRecord};
   }
 
+  // Give every recorded VS day equal weight, even when roster sizes differ.
+  function recentDailyDuelRates(ranked, weekCount) {
+    const recent = weeks.slice(-weekCount);
+    const members = new Set(ranked.map(player => player.id));
+    let days = 0, hitSum = 0, zeroSum = 0;
+    for (const week of recent) {
+      for (const roster of week.days) {
+        if (!roster) continue;
+        const scores = [...roster.values()].filter(score => members.has(score.id));
+        if (!scores.length) continue;
+        const {missed, zeros} = summarizeDuelScores(scores);
+        hitSum += (scores.length - missed) / scores.length;
+        zeroSum += zeros / scores.length;
+        days++;
+      }
+    }
+    return days ? {weeks: recent.length, hitRate: hitSum / days, zeroRate: zeroSum / days} : null;
+  }
+
   function duelStandings(period) {
     const all = period === 'all';
     const selected = all ? rows : rows.filter(score => score.week === period);
@@ -214,5 +233,5 @@ export function allianceDuelHistory(index, files, directory) {
 
   const lastWeek = weeks.at(-1);
   const throughDate = duelDate(lastWeek.week, lastWeek.days.findLastIndex(Boolean));
-  return {weeks, rows, ids, daily, capturedDays, allianceRosterChangesForWeek, duelStandings, commanderHistory, throughDate};
+  return {weeks, rows, ids, daily, capturedDays, allianceRosterChangesForWeek, duelStandings, recentDailyDuelRates, commanderHistory, throughDate};
 }

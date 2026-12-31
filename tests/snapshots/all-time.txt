@@ -1,10 +1,7 @@
 VIEW All time
 SUMMARY
 Jatixx leads all time with 586.3M over 25 VS days
-45 commanders missed minimums 287 times
-50 zero days, from 18 commanders
-Best day: Hero Day (Thu, Dec 10), 92 of 100 hit the minimum
-Worst day: Buster Day (Sat, Dec 19), 66 of 97 hit the minimum
+On an average VS day over the last 4 weeks, 87.4% of current members met minimums and 2.3% scored zero
 FIGURES
 26.23B
 alliance total

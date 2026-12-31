@@ -1,7 +1,13 @@
 VIEW All time
 SUMMARY
 Jatixx leads all time with 586.3M over 25 VS days
-On an average VS day over the last 4 weeks, 87.4% of current members met minimums and 2.3% scored zero
+LAST 4 VS WEEKS
+On an average VS day in save weeks:
+84 current members met minimums
+2 current members scored zero
+On an average VS day in win weeks:
+79 current members met minimums
+2 current members scored zero
 FIGURES
 26.23B
 alliance total

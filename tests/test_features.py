@@ -55,6 +55,7 @@ class Data:
         idx = json.loads((ROOT / "rankings/data/index.json").read_text(encoding="utf-8"))
         pl = json.loads((ROOT / "data/players.json").read_text(encoding="utf-8"))
         self.merged, self.current = pl.get("merged", {}), pl.get("players", {})
+        self.strategy = idx["strategyByWeek"]
         self.weeks_meta = {w["week"]: w for w in idx["weeks"]}
         self.weeks = sorted(self.weeks_meta, reverse=True)  # newest first
         self.H = []
@@ -208,7 +209,7 @@ class Features(unittest.TestCase):
         self.page.wait_for_timeout(250)
 
     def sum_lines(self):
-        return self.page.eval_on_selector_all("#sum li", "e=>e.map(x=>x.innerText.trim())")
+        return self.page.eval_on_selector_all("#sum > li", "e=>e.map(x=>x.innerText.trim())")
 
     def table(self):
         return self.page.eval_on_selector_all("#rows tr", "rs=>rs.map(r=>[...r.cells].map(c=>c.innerText.trim()))")
@@ -379,32 +380,42 @@ class Features(unittest.TestCase):
             irl_names = {p["name"] for p in D.players(v) if p["irl"]}
             self.assertFalse(got & irl_names, v)
 
-    def test_F16_recent_all_time_rates(self):
+    def test_F16_recent_all_time_counts(self):
         self.open("#all-time")
         latest = max(r["dn"] for r in D.H)
         current = {r["id"] for r in D.H if r["dn"] == latest}
-        days = defaultdict(list)
-        for r in D.H:
-            if r["id"] in current and r["w"] in D.weeks[:4]:
-                days[r["dn"]].append(r)
-        hits = sum(sum(r["p"] >= r["min"] for r in day) / len(day) for day in days.values()) / len(days)
-        zeros = sum(sum(r["p"] == 0 for r in day) / len(day) for day in days.values()) / len(days)
-        self.assertEqual(self.sum_lines()[1:], [
-            f"On an average VS day over the last 4 weeks, {hits:.1%} of current members met minimums and {zeros:.1%} scored zero"])
+        expected = []
+        for strategy in ("save", "win"):
+            days = defaultdict(list)
+            for r in D.H:
+                if r["id"] in current and r["w"] in D.weeks[:4] and D.strategy.get(r["w"]) == strategy:
+                    days[r["dn"]].append(r)
+            if days:
+                for field in ("hit", "zero"):
+                    count = sum((r["p"] >= r["min"] if field == "hit" else r["p"] == 0)
+                                for day in days.values() for r in day)
+                    expected.append(str(math.floor(count / len(days) + 0.5)))
+        self.assertEqual(self.page.locator("#sum .detail b").all_text_contents(), expected)
         self.page.click("#lang")
-        self.assertEqual(self.sum_lines()[1:], [
-            f"최근 4주간 VS 일평균 기준으로 현재 연맹원 중 {hits:.1%}가 최소 기준 달성, {zeros:.1%}가 0점"])
+        self.assertEqual(self.page.locator("#sum .detail b").all_text_contents(), expected)
+        if expected:
+            self.assertIn("최근 4주", self.sum_lines()[1])
 
     def test_F16_equal_day_weight(self):
         week = "2026-12-07"
         self.gap_page({week: ["Mon", "Wed"]}, "2026-12-10T12:00:00Z")
+        self.page.route("**/rankings/data/index.json", lambda route: route.fulfill(
+            json={"weeks": [{"week": week, "min": 10}], "strategyByWeek": {week: "save"}}))
         # Monday's only current member hit exactly the minimum. On Wednesday
         # one of two hit and one scored zero. Tuesday has no capture.
         rows = [["Mon", 1, "Nova", 10, "P001"], ["Mon", 2, "Former", 0, "P003"],
                 ["Wed", 1, "Moon", 15, "P002"], ["Wed", 2, "Nova", 0, "P001"]]
         self.page.route("**/weeks/*.json", lambda r: r.fulfill(json={"week": week, "rows": rows}))
         self.open("#all-time")
-        self.assertIn("75.0% of current members met minimums and 25.0% scored zero", self.sum_lines()[1])
+        self.assertEqual(self.page.locator("#sum .detail").count(), 1)
+        self.assertIn("save weeks", self.sum_lines()[2])
+        self.assertEqual(self.page.locator("#sum .detail li").all_text_contents(),
+                         ["1 current member met minimums", "1 current member scored zero"])
 
     def test_F13_joined_left(self):
         for v in VIEWS:
@@ -517,9 +528,11 @@ class Features(unittest.TestCase):
         for v in VIEWS:
             self.open(h(v))
             if v == "all":
-                self.assertEqual(len(self.sum_lines()), 2)
+                strategies = {D.strategy.get(w) for w in D.weeks[:4]} & {"save", "win"}
+                self.assertEqual(len(self.sum_lines()), 2 + len(strategies) if strategies else 1)
                 self.assertIn("leads all time", self.sum_lines()[0])
-                self.assertTrue(self.sum_lines()[1].startswith("On an average VS day over the last 4 weeks"))
+                if strategies:
+                    self.assertEqual(self.sum_lines()[1], "LAST 4 VS WEEKS")
                 continue
             ks = [kind(x) for x in self.sum_lines()]
             self.assertNotIn(99, ks, (v, self.sum_lines()))
@@ -614,8 +627,7 @@ class Features(unittest.TestCase):
         self.assertEqual([r[:2] for r in self.table()], [["1", "Nova"], ["–", "Moon"]])
         self.assertEqual(self.page.locator("#pod .nm").all_text_contents(), ["Nova"])
         self.assertIn("Nova leads all time", self.sum_lines()[0])
-        self.assertEqual(self.sum_lines()[1],
-                         "On an average VS day this week, 50.0% of current members met minimums and 50.0% scored zero")
+        self.assertEqual(len(self.sum_lines()), 1)  # No strategy recorded in this fixture.
         self.assertEqual(self.page.locator("#sub").count(), 0)
         self.assertEqual(self.page.locator("#figs b").first.inner_text(), "1.1M")
         self.assertEqual(self.page.locator("#figs b").nth(1).inner_text(), "1")

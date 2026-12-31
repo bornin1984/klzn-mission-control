@@ -75,7 +75,7 @@ def table(page):
 
 def text_of(page):
     return page.evaluate("""()=>{const t=s=>[...document.querySelectorAll(s)].map(e=>e.innerText.trim()).filter(Boolean).join('\\n');
-      return ['VIEW '+document.querySelector('#view').selectedOptions[0].text,'SUMMARY',t('#sum li'),'FIGURES',t('#figs .fg'),
+      return ['VIEW '+document.querySelector('#view').selectedOptions[0].text,'SUMMARY',t('#sum > li'),'FIGURES',t('#figs .fg'),
               'HEAD',t('#head th'),'ROWS',[...document.querySelectorAll('#rows tr')].map(r=>[...r.cells].map(c=>c.innerText.trim().replace(/\\s+/g,' ')).join(' | ')).join('\\n'),
               'NOTES',t('#note1:not([hidden]),#note3:not([hidden]),#note4:not([hidden]),#note2')].join('\\n')}""")
 

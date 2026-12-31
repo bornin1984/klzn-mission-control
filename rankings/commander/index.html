@@ -135,6 +135,17 @@ footer{color:var(--muted);font-size:13px;margin-top:18px}
 .paired strong,.paired #current{font-size:clamp(29px,8vw,52px);line-height:1;color:var(--gold)}
 .paired b{font:600 clamp(18px,4vw,22px)/1.1 'Barlow Condensed',sans-serif}
 .paired small{font-size:clamp(12px,3vw,15px);margin:0;color:#eeeada}
+#standings:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #ffffff30;padding:10px 0}
+#standings[hidden]{display:none}
+#standings button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+#standings button+button{border-left:1px solid #ffffff30}
+#standings strong{color:var(--gold);font-size:26px}
+#standings small{margin:0}
+#standings button:disabled{cursor:default;opacity:.65}
+#standings button:enabled:hover,#standings button[aria-pressed=true]{background:#ffffff0e}
+#standings button:focus-visible{outline:2px solid var(--gold)}
+#standingInfo:not(:empty){display:block;text-align:center;padding:0 8px 10px;font-size:14px;color:var(--cream)}
+@media(max-width:700px){#standings button{flex-direction:column;gap:2px}#standings strong{font-size:24px}}
 </style>
 </head>
 <body>
@@ -172,7 +183,9 @@ footer{color:var(--muted);font-size:13px;margin-top:18px}
 <path fill="url(#fade)" d="M0 0h480v280H0z"/>
 </svg>
 </div>
-<div class="stats"><div class="wrap" id="stats"></div></div>
+<div class="stats"><div class="wrap" id="stats"></div>
+<section class="wrap" id="standings" hidden></section>
+<output id="standingInfo" aria-live="polite"></output></div>
 </header>
 <main><div id="error" role="alert"></div><div class="grid">
 <section><div class="headline"><h2 id="consistency"></h2><b id="rate"></b></div>

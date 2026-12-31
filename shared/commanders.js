@@ -1,3 +1,5 @@
+import {rankDuelStandings} from './alliance-duel.js';
+
 // The verified directory maps retired IDs directly to a current player ID.
 // A historical display name is evidence, never an identity key.
 export function commanderDirectory({players = {}, merged = {}}) {
@@ -19,4 +21,30 @@ export function getCommanderProfile(id, {directory, duel, trains, memberStats}) 
   for (const trip of trips ?? []) aliases.add(trip.name);
   aliases.delete(name);
   return {commanderId, name, aliases, allianceDuel, trips, member: memberStats?.[commanderId], throughDate: duel.throughDate};
+}
+
+function commanderPower(value) {
+  if (!value) return null;
+  return value.endsWith('M') ? Math.round(parseFloat(value) * 1e6) : Number(value.replaceAll(',', ''));
+}
+
+// Compare the latest known readings within the current VS roster only.
+export function commanderAllianceStandings(id, duel, memberStats) {
+  const {ranked} = duel.duelStandings('all');
+  const commander = ranked.find(p => p.id === id);
+  if (!commander) return null;
+  const members = ranked.map(p => {
+    const stats = memberStats?.[p.id];
+    return {...p, power: commanderPower(stats?.power), kills: stats?.kills?.total};
+  });
+  function standing(metric) {
+    const eligible = members.filter(p => Number.isFinite(p[metric]));
+    const player = rankDuelStandings(eligible, metric).find(p => p.id === id);
+    return player ? {position: player.duelStanding, count: eligible.length, value: player[metric]} : null;
+  }
+  return {
+    power: standing('power'), kills: standing('kills'),
+    total: {position: commander.duelStanding, count: ranked.length, value: commander.total},
+    avg: standing('avg')
+  };
 }

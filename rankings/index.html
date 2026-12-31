@@ -119,6 +119,22 @@ td.topc{text-align:right;font-weight:600;overflow-wrap:anywhere}
 .tools .grow{flex:1 1 auto}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .scroll{overflow-x:clip}
+.narrowVS{display:none}
+@media(max-width:360px){.scroll:has(#roster.alltime){margin-inline:-9px}#roster.alltime th button[data-k]{font-size:10px}}
+@media(max-width:920px){
+ #roster.alltime th button{white-space:normal;padding:8px 2px;font-size:12px;line-height:1.2;width:auto;max-width:5em;margin-left:auto}
+ #roster.alltime th:nth-child(2) button{margin-left:0}
+ #roster.alltime td{padding:7px 2px}
+ #roster.alltime .tot{min-width:0;width:auto}
+ #roster.alltime td.rk{width:1.6em}
+}
+@media(max-width:600px){
+ #roster.alltime th button{font-size:11px;max-width:4em}
+ #roster.alltime .fullVS{display:none}
+ #roster.alltime .narrowVS{display:inline}
+ #roster.alltime .cm{width:32%}
+ #roster.alltime th button[aria-sort]::after{display:block;font-size:9px}
+}
 table{width:100%;border-collapse:collapse;font-size:15px}
 thead th{position:sticky;top:var(--barh,0px);background:var(--bg);z-index:1;border-bottom:2px solid var(--ink);text-align:right;padding:0}
 thead th:nth-child(2){text-align:left}
@@ -377,12 +393,25 @@ function setHash(){
 const COLS_EN={totals:[['rank','Rank'],['name','Name'],['total','Total'],['zeros','Zero days'],['missed','Missed minimums'],['cur','Current streak'],['best','Best streak']],days:[['day','Day'],['total','Alliance total'],['hit','Hit minimum'],['missed','Missed'],['zeros','Zeros'],['top','Top commander']]};
 const COLS_KO={totals:[['rank','순위'],['name','이름'],['total','합계'],['zeros','0점 일수'],['missed','최소 기준 미달'],['cur','현재 연속'],['best','최고 연속']],days:[['day','요일'],['total','연맹 합계'],['hit','기준 달성'],['missed','미달'],['zeros','0점'],['top','1위 지휘관']]};
 const val=(r,k)=>k==='top'?r.topP:r[k];
+function compactVsText(full,brief){
+ return '<span class="fullVS">'+full+'</span><span class="narrowVS" title="'+full+'">'+brief+'</span>';
+}
+function vsColumnLabel([key,label]){
+ if(!all0(view))return label;
+ const brief={rank:'#',zeros:tx('Zeros','0점'),missed:tx('Missed mins','미달'),cur:tx('Streak','연속'),best:tx('Best streak','최고 연속')}[key];
+ return brief?compactVsText(label,brief):label;
+}
+function tableColumns(allTime){
+ const cols=(KO()?COLS_KO:COLS_EN)[tab];
+ return allTime ? [...cols.slice(0,3),['avg',tx('Avg VS','평균 VS')],...cols.slice(3)] : cols;
+}
 function render(){
  if(!cur)return;
- const cols=(KO()?COLS_KO:COLS_EN)[tab];
+ const cols=tableColumns(all0(view));
+ $('roster').classList.toggle('alltime',all0(view));
  if(!cols.some(c=>c[0]===sortK))resetSort();
  setHash();
- $('head').innerHTML='<tr>'+cols.map(c=>'<th><button type="button" data-k="'+c[0]+'"'+(c[0]===sortK?' aria-sort="'+(dir<0?'descending':'ascending')+'"':'')+'>'+c[1]+'</button></th>').join('')+'</tr>';
+ $('head').innerHTML='<tr>'+cols.map(c=>'<th><button type="button" data-k="'+c[0]+'"'+(c[0]===sortK?' aria-sort="'+(dir<0?'descending':'ascending')+'"':'')+'>'+vsColumnLabel(c)+'</button></th>').join('')+'</tr>';
  const days=tab==='days';$('roster').classList.toggle('dayv',days);
  $('q').hidden=days;$('note1').hidden=days||all0(view);if(days)$('note3').hidden=true;else $('note3').hidden=!cur.list.some(p=>p.irl);
  if(days){
@@ -416,7 +445,9 @@ function render(){
   return observation?allianceRoleBadge(observation,KO()).outerHTML:'';
  };
  const nm=r=>'<td class="rk num">'+(r.duelStanding??'–')+'</td><td class="cm">'+linkedName(r)+badgeFor(r.id)+(!all0(view)&&r.partial?'<span class="ast">*</span>':'')+(r.irl?'<span class="ast">**</span>':'')+'</td>';
- const row=r=>(r.former?'<tr class="former" title="'+tx('Former member','이전 연맹원')+'">':'<tr>')+nm(r)+'<td class="tot"><span class="num">'+fmt(r.total)+'</span><div class="track"><i style="width:'+(r.total/max*100).toFixed(1)+'%"></i></div></td><td class="num'+(r.zeros?' bad':'')+'">'+r.zeros+'</td><td class="num'+(r.missed?' bad':'')+'">'+r.missed+'</td><td class="num">'+r.current+'</td><td class="num">'+r.best+'</td></tr>';
+ const vsPoints=value=>all0(view)&&value>=1e6?compactVsText(fmt(value),short(value)):fmt(value);
+ const averageCell=r=>all0(view)?'<td class="num avg">'+vsPoints(r.avg)+'</td>':'';
+ const row=r=>(r.former?'<tr class="former" title="'+tx('Former member','이전 연맹원')+'">':'<tr>')+nm(r)+'<td class="tot"><span class="num">'+vsPoints(r.total)+'</span><div class="track"><i style="width:'+(r.total/max*100).toFixed(1)+'%"></i></div></td>'+averageCell(r)+'<td class="num'+(r.zeros?' bad':'')+'">'+r.zeros+'</td><td class="num'+(r.missed?' bad':'')+'">'+r.missed+'</td><td class="num">'+r.current+'</td><td class="num">'+r.best+'</td></tr>';
  tbody.innerHTML=list.length?list.map(row).join(''):'<tr><td colspan="'+cols.length+'" class="empty">'+tx('No commander matches that name.','일치하는 지휘관이 없습니다.')+'</td></tr>';
 }
 $('head').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;if(sortK===k)dir=-dir;else{sortK=k;dir=(k==='rank'||k==='name'||k==='day')?1:-1}render()});
@@ -439,7 +470,7 @@ function fromHash(){
  if(tab==='days')parts.shift();
  resetSort();
  const sort=parts.length===1&&parts[0].match(/^([a-z]+)-(asc|desc)$/);
- if((week||base==='all-time')&&sort&&COLS_EN[tab].some(([key])=>key===sort[1])){
+ if((week||base==='all-time')&&sort&&tableColumns(base==='all-time').some(([key])=>key===sort[1])){
   sortK=sort[1];
   dir=sort[2]==='asc'?1:-1;
  }

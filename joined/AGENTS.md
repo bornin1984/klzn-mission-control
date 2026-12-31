@@ -36,6 +36,10 @@ The numbers above only show the format.
 
 The build subtracts the days from the observation date. The result is approximate because the game shows whole days. Never save it in a source file. The latest reading for each commander wins and keeps its own observation date. An unavailable reading does not erase an earlier known one.
 
+## Provisional estimates
+
+Keep owner-approved estimates separate from locked captures in `joined/estimates.json`, keyed by commander ID with `asOf` (YYYY-MM-DD) and `daysAgo` (whole days). Publish them as `estimate` only when no screenshot or manual reading exists for that ID. Never infer a roster change from an estimated date or keep accounts linked because their dates match.
+
 ## Adding a capture
 
 Finish all files, including the manual readings, before running `python3 tools/lock.py`. Locked files cannot be edited later. Then run `python3 tools/verify.py --base origin/main`.

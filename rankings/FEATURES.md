@@ -34,7 +34,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 ## Totals table
 
-19. **F19** Columns: Rank, Name, Total, Zero days, Missed minimums, Current streak, Best streak.
+19. **F19** Columns: Rank, Name, Total, Joined, Zero days, Missed minimums, Current streak, Best streak. Weekly and All Time show the latest approximate alliance join date. Sort oldest first, keeping unknown dates unranked at the end of each roster group.
 20. **F20** Each commander's total, zero days and missed minimums equal the data.
 21. **F21** Current and best streaks equal the data: consecutive days at or above the minimum, from Nov 30, 2026, Sundays and uncaptured dates skipped.
 22. **F22** Rows start sorted by total, highest first, with ranks 1 to N. On All time only, rank the latest recorded roster by canonical ID. Keep former members searchable in gray rows with a dash for rank after all ranked members.
@@ -76,9 +76,9 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 42. **F42** The consistency legend spells out Met minimums, Missed minimums, Zero points and Data not recorded. Commander consistency distinguishes a commander absent from a captured roster (beige dash), a missing capture (gray question mark), and pending results (empty outline). Tapping the current open day shows In progress until the 9 PM Eastern reset, then Not counted yet until that day is captured. A day counts as missing once a later day is captured or the week closes, matching “Missing” in F28. Only actual scores count toward consistency.
 
-43. **F43** Commander profiles show the latest observed power and HQ level for the canonical player ID. Keep the displayed precision, mark unknown readings with an em dash and show the actual roster observation date in italics. A blank reading preserves the previous verified value. If the readings have different dates, mark the older field with its own date. Omit the readings if neither has been observed.
+43. **F43** Commander profiles show the latest observed power and HQ level for the canonical player ID. Keep the displayed precision, mark unknown readings with an em dash and show the actual roster observation date in italics. A blank reading preserves the previous verified value. If the readings have different dates, mark the older field with its own date. Omit the readings if neither has been observed. Show Joined independently when an approximate alliance join date is available. Tap to see the observed tenure and its own date.
 
 44. **F44** Commander profiles show the latest verified cumulative Strength Ranking kills beside current streak. Show the actual observation date when known, otherwise the reporting week. Keep zero visible and omit the metric when no reading exists.
 
 45. **F45** The public `/ai/` reference starts with a compact static guide, coverage, rules, source directory and current roster. Link to generated commander, VS week, daily rank, train and observation pages. Paginate long histories and keep the guide independent of archive length. Current roster reviews skip weeks of observed joins, rejoins and documented leave. Show recorded and eligible days side by side. Official misses, zeros, streaks and VS rank match the unfiltered all-time records. Offer the same data as JSON and CSV.
-46. **F46** All Time adds sortable Avg VS after Total. Average daily VS points use all recorded scores for each commander, including zeros, rounded to the nearest point. Current profiles show tappable alliance standings for Power, Kills, Total VS and Avg VS with values and ranked counts. Exclude missing readings per metric and preserve the existing VS tie rules.
+46. **F46** All Time adds sortable Avg VS after Joined. Average daily VS points use all recorded scores for each commander, including zeros, rounded to the nearest point. Current profiles show tappable alliance standings for Power, Kills, Total VS and Avg VS with values and ranked counts. Exclude missing readings per metric and preserve the existing VS tie rules.

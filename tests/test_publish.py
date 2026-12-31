@@ -91,6 +91,12 @@ class Publication(unittest.TestCase):
                     joined[players["merged"].get(pid, pid)] = {
                         "daysAgo": value, "observedOn": path.stem, "source": source,
                         "approximateJoinDate": (date.fromisoformat(path.stem) - timedelta(days=value)).isoformat()}
+            estimates = json.loads((root / "joined/estimates.json").read_text())
+            for pid, estimate in estimates.items():
+                day, value = estimate["asOf"], estimate["daysAgo"]
+                joined.setdefault(players["merged"].get(pid, pid), {
+                    "daysAgo": value, "observedOn": day, "source": "estimate",
+                    "approximateJoinDate": (date.fromisoformat(day) - timedelta(days=value)).isoformat()})
             self.assertEqual({pid: data["joined"] for pid, data in readings.items() if "joined" in data}, joined)
             self.assertEqual(set(readings), set(expected) | set(kills) | set(joined))
             self.assertEqual({pid: data["kills"]["total"] for pid, data in readings.items() if "kills" in data}, kills)
@@ -174,6 +180,9 @@ class Publication(unittest.TestCase):
                 (root / "joined/identities/2026-12-31.json").write_text(json.dumps({
                     "observedAt": "2026-12-31T14:00:00-05:00", "memberCount": 3,
                     "playerIds": {"Consider1234": "P085"}, "manualDaysAgo": {"P033": 500}, "unavailable": ["P015"]}))
+                (root / "joined/estimates.json").write_text(json.dumps({
+                    "P033": {"asOf": "2027-01-01", "daysAgo": 263},
+                    "P085": {"asOf": "2027-01-01", "daysAgo": 100}}))
                 build_site.build(Path(tmp) / "after", "a" * 40)
             before, after = (json.loads((Path(tmp) / name / "ai/alliance.json").read_text())
                              for name in ("before", "after"))
@@ -366,6 +375,12 @@ class Publication(unittest.TestCase):
                 cells.map(cell => [new URL(cell.querySelector('a').href).searchParams.get('id'),
                                    cell.querySelector('.alliance-role').dataset.role]))""")
             self.assertEqual(displayed, roster["roles"])
+            stats = json.loads((site / "data/member-stats.json").read_text())
+            dates = page.locator("#rows tr:has(.alliance-role)").evaluate_all("""rows => Object.fromEntries(
+                rows.map(row => [new URL(row.querySelector('.cm a').href).searchParams.get('id'),
+                                 row.querySelector('.joined time')?.dateTime ?? null]))""")
+            self.assertEqual(dates, {pid: stats.get(pid, {}).get("joined", {}).get("approximateJoinDate")
+                                     for pid in roster["roles"]})
             page.goto(base + "/rankings/commander/?id=P085")
             self.assertEqual(page.locator(".alliance-role").first.get_attribute("data-role"), "R1")
         browser.close()

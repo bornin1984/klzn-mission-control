@@ -1,7 +1,7 @@
 import {activeDuelDate,allianceDuelHistory,duelDays as days,duelWeekCalendar} from '../../shared/alliance-duel.js';
 import {readTrainMail,allianceTrainHistory} from '../../shared/alliance-trains.js';
 import {loadAllianceRoles,allianceRoleBadge} from '../../shared/alliance-roles.js';
-import {commanderAllianceStandings,commanderDirectory,getCommanderProfile} from '../../shared/commanders.js';
+import {loadMemberStats,commanderAllianceStandings,commanderDirectory,getCommanderProfile} from '../../shared/commanders.js';
 const $=selector=>document.querySelector(selector);
 
 const duelEvents=['Drone Day','Building Day','Research Day','Hero Day','Total Mobilization','Buster Day'];
@@ -159,11 +159,30 @@ function render({standings,allianceRole,member,name,aliases:names,allianceDuel:p
   $('#killsNote').textContent=kills.observedOn?stamp(kills.observedOn,true):
    t('Week of '+stamp(kills.week,true),stamp(kills.week,true)+' 주간');
  }
- $('#memberStats').hidden=!member?.observedOn;
+ const joined=member?.joined;
+ $('#memberStats').hidden=!member?.observedOn&&!joined?.approximateJoinDate;
+ $('.readings').hidden=$('#memberUpdated').hidden=!member?.observedOn;
+ $('#joined').hidden=!joined?.approximateJoinDate;
+ $('#joinedNote').hidden=true;
+ $('#joined').setAttribute('aria-expanded','false');
+ if(joined?.approximateJoinDate){
+  $('#joinedLabel').textContent=joined.source==='estimate'?t('Joined ~','가입일 약'):t('Joined','가입일');
+  $('#joinedDate').dateTime=joined.approximateJoinDate;
+  $('#joinedDate').textContent=stamp(joined.approximateJoinDate,true);
+  const asOf=stamp(joined.observedOn,true);
+  $('#joinedNote').textContent=joined.source==='estimate'
+   ?t('Provisional alliance join date','연맹 가입일 임시 추정치'):t(
+   'Approximate alliance join date · '+joined.daysAgo+(joined.daysAgo===1?' day':' days')+' as of '+asOf,
+   '연맹 가입일 추정치 · '+asOf+' 기준 가입 '+joined.daysAgo+'일');
+  $('#joined').onclick=()=>{
+   $('#joinedNote').hidden=!$('#joinedNote').hidden;
+   $('#joined').setAttribute('aria-expanded',String(!$('#joinedNote').hidden));
+  };
+ }
  if(member?.observedOn){
   const olderDate=key=>member.dates?.[key]&&member.dates[key]!==member.observedOn?' · '+stamp(member.dates[key],true):'';
   $('#powerLabel').textContent=t('Power','전투력')+olderDate('power');
-  $('#hqLabel').textContent=t('HQ level','본부 레벨')+olderDate('hqLevel');
+  $('#hqLabel').textContent=t('HQ','본부')+olderDate('hqLevel');
   $('#power').textContent=member.power||'—';
   $('#hqLevel').textContent=member.hqLevel||'—';
   $('#memberUpdated').dateTime=member.observedOn;
@@ -223,7 +242,7 @@ async function start(){
  const [files,commanderAllianceRole,memberStats]=await Promise.all([
   Promise.all(weeks.map(w=>read('../data/weeks/'+w.week+'.json'))),
   loadAllianceRoles(commanders).catch(()=>null),
-  read('../../data/member-stats.json'+new URL(import.meta.url).search).catch(()=>null)
+  loadMemberStats().catch(()=>null)
  ]);
  const duel=allianceDuelHistory(weeks,files,commanders);
  const trains=trainRows ? allianceTrainHistory(trainRows,commanders) : null;

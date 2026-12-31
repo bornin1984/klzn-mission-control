@@ -37,9 +37,9 @@ tbody tr{background:#fffdf6}footer{margin:26px 0;font-size:13px;overflow-wrap:an
 
 
 JOINED_DAYS_GUIDE = (
-    "For time in the alliance, open an ID or use commanders.csv. joinedDaysAgo is the whole number of days the game showed "
+    "For time in the alliance, open an ID or use commanders.csv. joinedDaysAgo is alliance tenure in whole days "
     "on joinedAsOf. approximateJoinDate is that date minus the days and can be off by a day. joinedSource is screenshot, "
-    "or manual when Sean supplied the number. A dash means unavailable, never zero days. "
+    "manual for a supplied reading, or estimate for a provisional value that may be less precise. A dash means unavailable, never zero days. "
     "These dates are separate from the joins observed between Daily Rank captures.")
 
 

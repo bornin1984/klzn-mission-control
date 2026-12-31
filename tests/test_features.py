@@ -522,7 +522,30 @@ class Features(unittest.TestCase):
 
     def test_F19_totals_columns(self):
         self.open()
-        self.assertEqual(self.heads(), ["Rank", "Name", "Total", "Zero days", "Missed minimums", "Current streak", "Best streak"])
+        self.assertEqual(self.heads(), ["Rank", "Name", "Total", "Joined", "Zero days", "Missed minimums", "Current streak", "Best streak"])
+
+    def test_F19_joined_dates(self):
+        for view in ("all", D.weeks[0]):
+            players = [p for p in D.players(view) if not p["former"]]
+            a, b, c = players[:3]
+            stats = {p["id"]: {"joined": {"approximateJoinDate": day}} for p, day in
+                     [(a, "2026-04-27"), (b, "2025-12-25"), (c, "2026-04-27")]}
+            self.page.route("**/data/member-stats.json*", lambda r: r.fulfill(json=stats))
+            # Each view uses different mocked IDs, so force a fresh metadata load.
+            self.page.goto("about:blank")
+            self.open(h(view))
+            self.assertEqual(self.heads()[3], "Joined")
+            self.assertEqual([r[3] for r in self.table()[:4]], ["Apr 27, 2026", "Dec 25, 2025", "Apr 27, 2026", "—"])
+            self.page.click("[data-k=joined]")
+            self.assertEqual([[r[0], r[1].rstrip("*")] for r in self.table()[:3]],
+                             [["1", b["name"]], ["2", a["name"]], ["3", c["name"]]])
+            self.assertEqual(self.table()[3][0], "–")
+            self.page.click("[data-k=joined]")
+            self.assertEqual([r[0] for r in self.table()[:4]], ["3", "2", "1", "–"])
+            self.page.click("#lang")
+            self.assertEqual(self.heads()[3], "가입일")
+            self.assertTrue(self.page.url.endswith("/joined-desc/ko"))
+            self.assertIn("2026. 4. 27.", self.table()[0][3])
 
     def test_F20_totals_match_data(self):
         for v in VIEWS:
@@ -985,6 +1008,39 @@ class Features(unittest.TestCase):
         self.page.wait_for_selector("#dayRecord")
         self.assertTrue(self.page.is_hidden("#memberStats"))
 
+    def test_F43_profile_joined(self):
+        self.page.set_viewport_size({"width": 320, "height": 700})
+        url = self.base + "commander/?id=P079"
+        member = {"power": "72.6M", "hqLevel": "30", "observedOn": "2026-12-30"}
+        self.page.route("**/data/member-stats.json*", lambda route: route.fulfill(json={"P079": member}))
+        def load():
+            self.page.goto(url)
+            self.page.wait_for_selector("#dayRecord")
+        load()
+        self.assertEqual(self.page.inner_text("#hqLabel"), "HQ")
+        self.assertTrue(self.page.is_hidden("#joined"))
+        member["joined"] = {"approximateJoinDate": "2026-04-27", "daysAgo": 248,
+                            "observedOn": "2026-12-31", "source": "screenshot"}
+        load()
+        self.assertIn("Apr 27, 2026", self.page.inner_text("#joined"))
+        self.assertIn("Dec 30, 2026", self.page.inner_text("#memberUpdated"))
+        self.page.click("#joined")
+        self.assertIn("248", self.page.inner_text("#joinedNote"))
+        self.assertIn("Dec 31, 2026", self.page.inner_text("#joinedNote"))
+        self.page.click("#joined")
+        self.assertTrue(self.page.is_hidden("#joinedNote"))
+        self.page.click("#lang")
+        self.assertIn("가입", self.page.inner_text("#joined"))
+        self.assertIn("2026. 4. 27.", self.page.inner_text("#joined"))
+        self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        member.clear()
+        member["joined"] = {"approximateJoinDate": "2026-12-31", "daysAgo": 0,
+                            "observedOn": "2026-12-31", "source": "manual"}
+        load()
+        self.assertIn("Dec 31, 2026", self.page.inner_text("#joined"))
+        self.assertTrue(self.page.is_hidden("#memberUpdated"))
+        self.assertTrue(self.page.is_hidden("#power"))
+
     def test_F44_commander_total_kills(self):
         url = self.base + "commander/?id=P033"
         member = {"kills": {"total": 6012027, "week": "2026-12-21"}}
@@ -1153,7 +1209,7 @@ class Features(unittest.TestCase):
             "2026-12-15 11:00:00,Nova,P001,\n2026-12-16 12:00:00,Moon,,Unknown ID")))
         self.open("#all-time")
         self.assertEqual(len(self.table()), 2)
-        self.assertEqual(self.table()[0][2:], ["35", "18", "0", "0", "2", "2"])
+        self.assertEqual(self.table()[0][2:], ["35", "—", "18", "0", "0", "2", "2"])
         self.page.goto(self.base + "commander/?id=P002")
         self.page.wait_for_selector("#dayRecord")
         self.assertEqual(self.page.inner_text("h1"), "Nova")
@@ -1182,11 +1238,11 @@ class Features(unittest.TestCase):
             route.fulfill(json={"week": week, "rows": fixtures[week]})
         self.page.route("**/weeks/*.json", serve_week)
         self.open(h(first))
-        self.assertEqual(self.table()[0][2:], ["20", "0", "0", "2", "2"])
+        self.assertEqual(self.table()[0][2:], ["20", "—", "0", "0", "2", "2"])
         self.go(h(second))
-        self.assertEqual(self.table()[0][2:], ["56", "0", "1", "1", "2"])
+        self.assertEqual(self.table()[0][2:], ["56", "—", "0", "1", "1", "2"])
         self.go("#all-time")
-        self.assertEqual(self.table()[0][2:], ["76", "15", "0", "1", "1", "2"])
+        self.assertEqual(self.table()[0][2:], ["76", "—", "15", "0", "1", "1", "2"])
         self.page.goto(self.base + "commander/?id=P001")
         self.page.wait_for_selector("#dayRecord")
         self.assertEqual([self.page.inner_text("#" + k) for k in ("missed", "current", "best")], ["1", "1", "2"])
@@ -1231,8 +1287,8 @@ class Features(unittest.TestCase):
         self.gap_page({week: ["Mon", "Tue", "Thu", "Fri", "Sat"], following: ["Mon"]},
                       "2026-12-14T20:00:00Z")
         self.open(h(week))
-        self.assertEqual(self.table()[0][2:], ["100", "0", "0", "5", "5"])
-        self.assertEqual(self.table()[1][2:], ["40", "1", "1", "2", "2"])
+        self.assertEqual(self.table()[0][2:], ["100", "—", "0", "0", "5", "5"])
+        self.assertEqual(self.table()[1][2:], ["40", "—", "1", "1", "2", "2"])
         self.assertEqual(self.page.inner_text("#weekStatus"), "5 of 6 days recorded · Research data unavailable")
         self.assertIn("recorded day", self.page.inner_text("#figs"))
         self.go(h(week) + "/by-day")
@@ -1246,7 +1302,7 @@ class Features(unittest.TestCase):
         self.assertTrue(self.page.is_hidden("#weekStatus"))
         self.assertEqual(self.table()[0][-2:], ["6", "6"])
         self.go("#all-time")
-        self.assertEqual(self.table()[0][2:], ["120", "20", "0", "0", "6", "6"])
+        self.assertEqual(self.table()[0][2:], ["120", "—", "20", "0", "0", "6", "6"])
 
     def test_F38_unavailable_events_on_phone(self):
         self.page.set_viewport_size({"width": 375, "height": 800})
@@ -1419,14 +1475,14 @@ class Features(unittest.TestCase):
 
     def test_F46_profile_standings(self):
         self.open("#all-time/avg-desc")
-        self.assertEqual(self.heads()[3], "Avg VS")
+        self.assertEqual(self.heads()[4], "Avg VS")
         players = D.players("all")
         current = [p for p in players if not p["former"]]
         def average(p):
             return int(p["total"] / p["days"] + 0.5)
         ordered = sorted(players, key=lambda p: (p["former"], -average(p), -p["total"], p["name"].casefold()))
         rows = self.table()
-        self.assertEqual([(r[1], r[3]) for r in rows], [(p["name"], f'{average(p):,}') for p in ordered])
+        self.assertEqual([(r[1], r[4]) for r in rows], [(p["name"], f'{average(p):,}') for p in ordered])
         positions = {r[1]: r[0] for r in rows}
         self.assertEqual([r[0] for r in rows[:len(current)]], [str(i+1) for i in range(len(current))])
         self.page.click("[data-k=avg]")

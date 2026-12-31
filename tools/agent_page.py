@@ -36,6 +36,13 @@ tbody tr{background:#fffdf6}footer{margin:26px 0;font-size:13px;overflow-wrap:an
 """
 
 
+JOINED_DAYS_GUIDE = (
+    "For time in the alliance, open an ID or use commanders.csv. joinedDaysAgo is the whole number of days the game showed "
+    "on joinedAsOf. approximateJoinDate is that date minus the days and can be off by a day. joinedSource is screenshot, "
+    "or manual when Sean supplied the number. A dash means unavailable, never zero days. "
+    "These dates are separate from the joins observed between Daily Rank captures.")
+
+
 def guide(data):
     weeks = data["tables"]["weeks"]
     latest = next(w for w in weeks if w.get("min") is not None)
@@ -45,7 +52,7 @@ def guide(data):
     day_count = sum(r["state"] == "recorded" for r in data["tables"]["daily"])
     kill_stamp = next((o["observed"] for o in data["tables"]["observations"]
                        if o["source"] == "Kills" and o["week"] == kills[0]), None)
-    return [
+    lines = [
         f"Last War: Survival Game • [KLZN] Killzone. VS through {data['through']}. "
         f"{len(data['tables']['review'])} current commanders. History covers {day_count} recorded VS days. Latest VS minimum {latest['min']:,} points per day.",
         f"Members observed {member_stamp}. Current roles as of {data.get('roleDate') or 'unknown'}. "
@@ -77,6 +84,9 @@ def guide(data):
         "Report capture dates when known. Otherwise give reporting weeks and say the exact interval is unknown. Never assume seven days. Never sum snapshots. No recorded train means none since tracking began. "
         "For train rotation compare current commanders by count and latest arrival, with never-recorded conductors separate.",
     ]
+    if any(r.get("joinedDaysAgo") is not None for r in data["tables"]["commanders"]):
+        lines.append(JOINED_DAYS_GUIDE)
+    return lines
 
 
 def build_agent_page(site, revision, observations):

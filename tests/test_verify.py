@@ -238,6 +238,177 @@ class CommanderIdentityTests(unittest.TestCase):
         self.expect_identity_error("merged ID P003 must be removed from players")
 
 
+class JoinedDaysTests(unittest.TestCase):
+    """joined/captures/<date>.csv: "Joined N day(s) ago" from Alliance > Members > Manage."""
+
+    DAY = "2026-12-31"
+    add_week = CommanderIdentityTests.add_week
+    check_identities = CommanderIdentityTests.check_identities
+    lock = CommanderIdentityTests.lock_members
+
+    def setUp(self):
+        CommanderIdentityTests.setUp(self)
+        self.players["players"].update({"P004": "Star", "P005": "Jay"})
+        self.add_week("2026-12-21", [("Nova", "P001"), ("Moon", "P002")])
+        result = self.check_identities()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.capture = self.repo / f"joined/captures/{self.DAY}.csv"
+        self.mapping = self.repo / f"joined/identities/{self.DAY}.json"
+        self.shots = self.repo / f"screenshots/klzn-joined/{self.DAY}"
+        for folder in (self.capture.parent, self.mapping.parent, self.shots):
+            folder.mkdir(parents=True)
+        self.write("Moon,412", "Nova,0")
+        self.metadata = {"observedAt": "2026-12-31T14:05:09-05:00", "memberCount": 4,
+                         "playerIds": {"Moon": "P002", "Nova": "P001"},
+                         "manualDaysAgo": {"P004": 500}, "unavailable": ["P005"]}
+        self.write_metadata()
+        self.shot(1)
+        self.shot(2)
+
+    def write(self, *rows, header="Commander,Joined Days Ago"):
+        self.capture.write_text("\n".join([header, *rows]) + "\n", encoding="utf-8")
+
+    def write_metadata(self, **changes):
+        self.mapping.write_text(json.dumps(dict(self.metadata, **changes)), encoding="utf-8")
+
+    def shot(self, number, name="joined_{:02d}.jpg"):
+        path = self.shots / name.format(number)
+        path.write_bytes(b"original")
+        return path
+
+    def assert_rejected(self, message):
+        result = run_verify(self.repo)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn(message, result.stdout.split("not locked yet")[0])
+        before = (self.repo / "locks.json").read_bytes()
+        self.assertNotEqual(self.lock().returncode, 0)
+        self.assertEqual((self.repo / "locks.json").read_bytes(), before)
+
+    def test_complete_capture_locks_every_file(self):
+        self.assertIn(f"not locked yet: joined/captures/{self.DAY}.csv", run_verify(self.repo).stdout)
+        result = self.lock()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for path in (self.capture, self.mapping, self.shots / "joined_01.jpg"):
+            original = path.read_bytes()
+            path.write_bytes(original + b" ")
+            self.assertIn(f"locked file was changed: {path.relative_to(self.repo)}", run_verify(self.repo).stdout)
+            path.write_bytes(original)
+
+    def test_days_must_be_whole_numbers(self):
+        for value in ("-1", "", "1.5", "007", "12 days", "99999", "\u0661"):
+            with self.subTest(value=value):
+                self.write(f"Moon,{value}", "Nova,0")
+                self.assert_rejected("invalid Joined Days Ago")
+
+    def test_capture_format(self):
+        self.write("Moon,412", "Nova,0", header="Commander,Days")
+        self.assert_rejected("expected Commander,Joined Days Ago")
+        self.write("Moon,412,1", "Nova,0")
+        self.assert_rejected("expected two fields")
+
+    def test_manual_days_must_be_whole_numbers(self):
+        for value in (-1, True, "500", 1.5, None, 99999):
+            with self.subTest(value=value):
+                self.write_metadata(manualDaysAgo={"P004": value})
+                self.assert_rejected("manualDaysAgo")
+
+    def test_every_member_accounted_for_once(self):
+        for change in ({"memberCount": 5}, {"unavailable": []}, {"manualDaysAgo": {}},
+                       {"memberCount": True}, {"memberCount": "4"}):
+            with self.subTest(change=change):
+                self.write_metadata(**change)
+                self.assert_rejected("memberCount")
+        for change in ({"unavailable": ["P004"]}, {"unavailable": ["P001"]}, {"manualDaysAgo": {"P003": 5}},
+                       {"playerIds": {"Moon": "P001", "Nova": "P001"}}):
+            with self.subTest(change=change):
+                self.write_metadata(**change)
+                self.assert_rejected("duplicate player ID")
+
+    def test_unknown_ids(self):
+        for change in ({"unavailable": ["P999"]}, {"manualDaysAgo": {"P999": 5}},
+                       {"playerIds": {"Moon": "P999", "Nova": "P001"}}, {"unavailable": [None]},
+                       {"playerIds": {"Moon": ["P002"], "Nova": "P001"}}):
+            with self.subTest(change=change):
+                self.write_metadata(**change)
+                self.assert_rejected("unknown player ID")
+
+    def test_names_match_the_mapping_and_known_identity(self):
+        self.write_metadata(playerIds={"Moon": "P001", "Nova": "P002"})
+        self.assert_rejected("belongs to P002, got P001")
+        self.write_metadata(playerIds={"Moon": "P002", "Nove": "P001"})
+        self.assert_rejected("playerIds must name exactly the captured commanders")
+        self.write_metadata()
+        self.write("Moon,412", "Moon,412")
+        self.assert_rejected("playerIds must name exactly the captured commanders")
+
+    def test_metadata_shape(self):
+        for broken in ({}, [], {k: v for k, v in self.metadata.items() if k != "unavailable"},
+                       dict(self.metadata, joinedOn="2025-01-01"), dict(self.metadata, unavailable={"P005": 0}),
+                       dict(self.metadata, manualDaysAgo=["P004"]), dict(self.metadata, playerIds=[])):
+            with self.subTest(broken=broken):
+                self.mapping.write_text(json.dumps(broken))
+                self.assert_rejected(f"joined/identities/{self.DAY}.json")
+        self.mapping.write_text(json.dumps(self.metadata).replace('"P004": 500', '"P004": 5, "P004": 500'))
+        self.assert_rejected("duplicate")
+
+    def test_timestamp_must_agree_with_eastern_date(self):
+        for bad in ("2026-12-31", "2026-12-31T14:05:09", "2026-12-31T14:05-05:00", "2027-01-01T00:00:00-05:00",
+                    "2026-12-31T04:59:59Z", "2026-13-31T14:05:09-05:00", None):
+            with self.subTest(observedAt=bad):
+                self.write_metadata(observedAt=bad)
+                self.assert_rejected("invalid observedAt")
+        self.write_metadata(observedAt="2027-01-01T04:59:59Z")
+        self.assertEqual(self.lock().returncode, 0)
+
+    def test_one_screenshot_per_row(self):
+        extra = self.shot(3)
+        self.assert_rejected("expected 2 screenshots")
+        extra.unlink()
+        (self.shots / "joined_02.jpg").rename(self.shots / "joined_03.jpg")
+        self.assert_rejected("expected 2 screenshots")
+        self.shot(1, "joined_01.png")
+        (self.shots / "joined_03.jpg").unlink()
+        self.assert_rejected("expected 2 screenshots")
+
+    def test_screenshot_names(self):
+        for name in ("joined_2.jpg", "joined_002.jpg", "joined-02.jpg", "joined_02.jpeg"):
+            with self.subTest(name=name):
+                shot = self.shot(2, name)
+                self.assert_rejected("joined_01.jpg")
+                shot.unlink()
+        self.shot(1).write_bytes(b"")
+        self.assert_rejected("joined_01.jpg")
+
+    def test_more_than_99_rows(self):
+        names = [f"Member {i}" for i in range(1, 102)]
+        ids = [f"P{i + 100}" for i in range(1, 102)]
+        self.players["players"].update(zip(ids, names))
+        self.assertIn("not locked yet", self.check_identities().stdout)
+        self.write(*(f"{name},{i}" for i, name in enumerate(names)))
+        self.write_metadata(playerIds=dict(zip(names, ids)), memberCount=103)
+        for i in range(1, 102):
+            self.shot(i)
+        result = self.lock()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_incomplete_bundle(self):
+        for path in (self.capture, self.mapping):
+            original = path.read_bytes()
+            path.unlink()
+            self.assert_rejected(self.DAY)
+            path.write_bytes(original)
+        shutil.rmtree(self.shots)
+        self.assert_rejected("expected 2 screenshots")
+
+    def test_file_name_must_be_a_real_date(self):
+        for name in ("2026-02-30.csv", "today.csv", "2026-12-30.txt"):
+            with self.subTest(name=name):
+                stray = self.capture.with_name(name)
+                stray.write_text("")
+                self.assert_rejected(f"joined/captures/{name}: expected a capture date")
+                stray.unlink()
+
+
 class VerifyCatchesTampering(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())

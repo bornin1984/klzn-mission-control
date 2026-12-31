@@ -58,7 +58,9 @@ for (const p of standings.list) {
     bestWeek:profile.weekRecord?.date, weekPoints:profile.weekRecord?.points, ...attributes,
     killAsOf:member.kills?.observedOn ?? (member.kills ? 'week '+member.kills.week : null),
     powerAsOf:member.power ? member.dates?.power ?? member.observedOn : null,
-    hqAsOf:member.hqLevel ? member.dates?.hqLevel ?? member.observedOn : null});
+    hqAsOf:member.hqLevel ? member.dates?.hqLevel ?? member.observedOn : null,
+    joinedDaysAgo:member.joined?.daysAgo, joinedAsOf:member.joined?.observedOn,
+    joinedSource:member.joined?.source, approximateJoinDate:member.joined?.approximateJoinDate});
 }
 const ids = set => [...set].join(' ');
 for (const {week,min} of [...duel.weeks].reverse()) {

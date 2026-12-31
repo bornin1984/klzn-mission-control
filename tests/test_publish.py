@@ -1,6 +1,6 @@
 """Exercise the published files with Chromium's real HTTP cache enabled."""
 import csv
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 import json
 import re
@@ -80,11 +80,23 @@ class Publication(unittest.TestCase):
                     for row in csv.DictReader(f):
                         pid = ids[int(row["Rank"])]
                         kills[players["merged"].get(pid, pid)] = int(row["Kills"])
-            self.assertEqual(set(readings), set(expected) | set(kills))
+            joined = {}
+            for path in sorted((root / "joined/captures").glob("*.csv")):
+                meta = json.loads((root / "joined/identities" / (path.stem + ".json")).read_text())
+                with path.open(newline="", encoding="utf-8") as source:
+                    days = {meta["playerIds"][r["Commander"]]: (int(r["Joined Days Ago"]), "screenshot")
+                            for r in csv.DictReader(source)}
+                days.update({pid: (value, "manual") for pid, value in meta["manualDaysAgo"].items()})
+                for pid, (value, source) in days.items():
+                    joined[players["merged"].get(pid, pid)] = {
+                        "daysAgo": value, "observedOn": path.stem, "source": source,
+                        "approximateJoinDate": (date.fromisoformat(path.stem) - timedelta(days=value)).isoformat()}
+            self.assertEqual({pid: data["joined"] for pid, data in readings.items() if "joined" in data}, joined)
+            self.assertEqual(set(readings), set(expected) | set(kills) | set(joined))
             self.assertEqual({pid: data["kills"]["total"] for pid, data in readings.items() if "kills" in data}, kills)
             for pid, fields in expected.items():
                 stats = readings[pid]
-                self.assertFalse(set(stats) - {"power", "hqLevel", "observedOn", "dates", "kills"})
+                self.assertFalse(set(stats) - {"power", "hqLevel", "observedOn", "dates", "kills", "joined"})
                 for key, (value, day) in fields.items():
                     self.assertEqual(stats[key], value)
                     self.assertEqual(stats.get("dates", {}).get(key, stats["observedOn"]), day)
@@ -123,6 +135,76 @@ class Publication(unittest.TestCase):
             put("members/roles/2026-12-28.json", {"P085": "R7", "P015": "R5"})
             with self.assertRaisesRegex(ValueError, "roles"):
                 build_site.load_attributes(root)
+
+    def test_joined_days_latest_reading_without_changing_roster(self):
+        from tools.commander_attributes import CommanderAttributes, calculate_approximate_join_date
+        captures = [("2026-12-31T14:00:00-05:00", {"P003": 400}, {"P033": 500}),
+                    ("2027-01-31T23:30:00-05:00", {"P085": 3}, {})]
+        for order in (captures, captures[::-1]):
+            index = CommanderAttributes({"P003": "P085"})
+            index.observe("2026-12-21", "2026-12-30", {"P085": {"allianceRole": "R1"}})
+            for when, captured, manual in order:
+                index.observe_joined_days(when, captured, manual)
+            attributes = index.get_latest_commander_attributes("P003")
+            reading = attributes["joinedDaysAgo"]
+            self.assertEqual((reading.value, reading.observed_on, reading.source), (3, "2027-01-31", "screenshot"))
+            self.assertEqual(calculate_approximate_join_date(reading), "2027-01-28")
+            self.assertEqual(attributes["allianceRole"].value, "R1")
+            manual = index.get_latest_commander_attributes("P033")["joinedDaysAgo"]
+            self.assertEqual((manual.value, manual.source), (500, "manual"))
+            self.assertEqual(calculate_approximate_join_date(manual), "2025-08-18")
+            self.assertEqual(index.roster, {"P085"})
+            self.assertEqual(index.roster_date, "2026-12-30")
+        with self.assertRaisesRegex(ValueError, "Conflicting"):
+            index.observe_joined_days("2027-02-01T04:30:00Z", {"P085": 4}, {})
+
+    def test_joined_days_in_published_data(self):
+        """Build a copy of the site before and after a joined capture is added."""
+        import shutil
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            shutil.copytree(build_site.ROOT, root, ignore=shutil.ignore_patterns(
+                ".git", "__pycache__", "screenshots", "joined", "_site"))
+            with patch.object(build_site, "ROOT", root):
+                build_site.build(Path(tmp) / "before", "a" * 40)
+                for folder in ("captures", "identities"):
+                    (root / "joined" / folder).mkdir(parents=True)
+                (root / "joined/captures/2026-12-31.csv").write_text("Commander,Joined Days Ago\nConsider1234,0\n")
+                (root / "joined/identities/2026-12-31.json").write_text(json.dumps({
+                    "observedAt": "2026-12-31T14:00:00-05:00", "memberCount": 3,
+                    "playerIds": {"Consider1234": "P085"}, "manualDaysAgo": {"P033": 500}, "unavailable": ["P015"]}))
+                build_site.build(Path(tmp) / "after", "a" * 40)
+            before, after = (json.loads((Path(tmp) / name / "ai/alliance.json").read_text())
+                             for name in ("before", "after"))
+            self.assertNotIn("joined", json.loads((Path(tmp) / "before/data/member-stats.json").read_text())["P085"])
+            stats = json.loads((Path(tmp) / "after/data/member-stats.json").read_text())
+            self.assertEqual(stats["P085"]["joined"], {"daysAgo": 0, "observedOn": "2026-12-31",
+                                                       "source": "screenshot", "approximateJoinDate": "2026-12-31"})
+            self.assertEqual(stats["P033"]["joined"], {"daysAgo": 500, "observedOn": "2026-12-31",
+                                                       "source": "manual", "approximateJoinDate": "2025-08-18"})
+            self.assertNotIn("joined", stats["P015"])
+            self.assertFalse((Path(tmp) / "after/joined").exists())
+            fields = ("joinedDaysAgo", "joinedAsOf", "joinedSource", "approximateJoinDate")
+            people = {r["id"]: r for r in after["tables"]["commanders"]}
+            self.assertEqual([people["P085"][f] for f in fields], [0, "2026-12-31", "screenshot", "2026-12-31"])
+            self.assertEqual([people["P033"][f] for f in fields], [500, "2026-12-31", "manual", "2025-08-18"])
+            self.assertFalse(set(fields) & set(people["P015"]))
+            for row in people.values():
+                for field in fields:
+                    row.pop(field, None)
+            self.assertEqual(after["tables"], before["tables"])
+            for data in (before, after):  # The publication time differs between the two builds.
+                data["guide"] = [line.replace(data["generatedAt"], "") for line in data["guide"]]
+            self.assertEqual(after["guide"][:-1], before["guide"])
+            self.assertIn("approximateJoinDate", after["guide"][-1])
+            guide = (Path(tmp) / "after/ai/index.html").read_text()
+            self.assertIn("approximateJoinDate", guide)
+            self.assertLess(len(guide.encode()), 60000)
+            self.assertIn("2025-08-18", (Path(tmp) / "after/ai/commanders/P033/index.html").read_text())
+            badges = [json.loads((Path(tmp) / name / "data/alliance-roles.json").read_text())
+                      for name in ("before", "after")]
+            self.assertEqual(*badges)
 
     def test_agent_guide_and_history(self):
         with TemporaryDirectory() as tmp:

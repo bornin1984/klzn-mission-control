@@ -38,7 +38,7 @@ Do not change the page code, layout or wording. Each capture only adds data. If 
 
 ## Step 2: Connect to the phone
 
-**No-go zone: the blue Manage button (Alliance → Members).** Never tap it. It opens a box with Remove and Promote/Demote, and nothing in this skill needs it.
+**No-go zone: the blue Manage button (Alliance → Members).** Never tap it. It opens a box with Remove and Promote/Demote, and nothing in this skill needs it. The only exception is reading joined days when Sean asks for them, following the `klzn-joined-days` skill (`skills/klzn-joined-days/SKILL.md` in the repo).
 - Expand or collapse R4, R3, R2 and R1 by tapping the group's name on the left of its heading (x about 130 in the 344×764 frame). Avoid the arrow on the right: it sits in the same column as the Manage buttons.
 - The list bounces back after a scroll, most of all at the end. Before every tap on this screen, wait 2 s, take a fresh `app_screenshot` and aim from that one. Never tap in the same batch as a scroll.
 - Start scroll drags at x about 150, away from the buttons.

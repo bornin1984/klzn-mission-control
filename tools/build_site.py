@@ -1,9 +1,9 @@
 """Assemble only the files intended for GitHub Pages."""
 if __package__:
-    from .commander_attributes import load_attributes
+    from .commander_attributes import calculate_approximate_join_date, load_attributes
     from .agent_page import build_agent_page
 else:
-    from commander_attributes import load_attributes
+    from commander_attributes import calculate_approximate_join_date, load_attributes
     from agent_page import build_agent_page
 import json
 from pathlib import Path
@@ -54,6 +54,11 @@ def publish_attributes(site):
             kills = readings["kills"]
             period = {"observedOn": kills.observed_on} if kills.observed_on else {"week": kills.week}
             stats.setdefault(pid, {})["kills"] = {"total": kills.value, **period}
+        if "joinedDaysAgo" in readings:
+            joined = readings["joinedDaysAgo"]
+            stats.setdefault(pid, {})["joined"] = {
+                "daysAgo": joined.value, "observedOn": joined.observed_on, "source": joined.source,
+                "approximateJoinDate": calculate_approximate_join_date(joined)}
     (site / "data/member-stats.json").write_text(json.dumps(stats), encoding="utf-8")
     if roles and index.roster_date:
         badges = site / "data/alliance-roles.json"

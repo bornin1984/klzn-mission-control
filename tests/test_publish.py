@@ -91,6 +91,12 @@ class Publication(unittest.TestCase):
                     joined[players["merged"].get(pid, pid)] = {
                         "daysAgo": value, "observedOn": path.stem, "source": source,
                         "approximateJoinDate": (date.fromisoformat(path.stem) - timedelta(days=value)).isoformat()}
+            for pid, entry in json.loads((root / "joined/manual.json").read_text()).items():
+                pid = players["merged"].get(pid, pid)
+                day, value = entry["asOf"], entry["daysAgo"]
+                if pid not in joined or joined[pid]["observedOn"] < day:
+                    joined[pid] = {"daysAgo": value, "observedOn": day, "source": "manual",
+                                   "approximateJoinDate": (date.fromisoformat(day) - timedelta(days=value)).isoformat()}
             estimates = json.loads((root / "joined/estimates.json").read_text())
             for pid, estimate in estimates.items():
                 day, value = estimate["asOf"], estimate["daysAgo"]
@@ -180,6 +186,9 @@ class Publication(unittest.TestCase):
                 (root / "joined/identities/2026-12-31.json").write_text(json.dumps({
                     "observedAt": "2026-12-31T14:00:00-05:00", "memberCount": 3,
                     "playerIds": {"Consider1234": "P085"}, "manualDaysAgo": {"P033": 500}, "unavailable": ["P015"]}))
+                (root / "joined/manual.json").write_text(json.dumps({
+                    "P085": {"asOf": "2026-12-31", "daysAgo": 20},
+                    "P003": {"asOf": "2026-12-31", "daysAgo": 258}}))
                 (root / "joined/estimates.json").write_text(json.dumps({
                     "P033": {"asOf": "2027-01-01", "daysAgo": 263},
                     "P085": {"asOf": "2027-01-01", "daysAgo": 100}}))
@@ -199,6 +208,7 @@ class Publication(unittest.TestCase):
             self.assertEqual([people["P085"][f] for f in fields], [0, "2026-12-31", "screenshot", "2026-12-31"])
             self.assertEqual([people["P033"][f] for f in fields], [500, "2026-12-31", "manual", "2025-08-18"])
             self.assertFalse(set(fields) & set(people["P015"]))
+            self.assertEqual([people["P003"][f] for f in fields], [258, "2026-12-31", "manual", "2026-04-17"])
             for row in people.values():
                 for field in fields:
                     row.pop(field, None)

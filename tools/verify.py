@@ -11,9 +11,9 @@ Uses only the Python standard library, so any machine with Python 3 can run it.
 import argparse
 from datetime import date
 if __package__:
-    from .commander_attributes import LEGACY_KILLS, LEGACY_MEMBERS, capture_time, joined_days_capture_time, joined_estimates, valid_alliance_roles
+    from .commander_attributes import LEGACY_KILLS, LEGACY_MEMBERS, capture_time, joined_days_capture_time, supplemental_join_readings, valid_alliance_roles
 else:
-    from commander_attributes import LEGACY_KILLS, LEGACY_MEMBERS, capture_time, joined_days_capture_time, joined_estimates, valid_alliance_roles
+    from commander_attributes import LEGACY_KILLS, LEGACY_MEMBERS, capture_time, joined_days_capture_time, supplemental_join_readings, valid_alliance_roles
 import csv
 import hashlib
 import io
@@ -618,10 +618,11 @@ def check_joined_days(names, directory):
 
     Every member is accounted for once: captured, supplied by Sean (manualDaysAgo) or unavailable.
     """
-    try:
-        joined_estimates(ROOT, directory)
-    except (ValueError, OverflowError) as exc:
-        fail(f"joined/estimates.json: {exc}")
+    for source in ("estimate", "manual"):
+        try:
+            supplemental_join_readings(ROOT, directory, source)
+        except (ValueError, OverflowError) as exc:
+            fail(f"joined {source}: {exc}")
     days = set()
     for folder, suffix in ((JOINED_CAPTURE_DIR, ".csv"), (JOINED_IDS_DIR, ".json"), (JOINED_SHOTS, "")):
         for path in sorted((ROOT / folder).glob("*")):

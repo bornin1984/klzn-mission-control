@@ -1,4 +1,4 @@
-import {activeDuelDate,allianceDuelHistory,duelDays as days,duelWeekCalendar} from '../../shared/alliance-duel.js';
+import {earliestAllianceMemberId,activeDuelDate,allianceDuelHistory,duelDays as days,duelWeekCalendar} from '../../shared/alliance-duel.js';
 import {readTrainMail,allianceTrainHistory} from '../../shared/alliance-trains.js';
 import {loadAllianceRoles,allianceRoleBadge} from '../../shared/alliance-roles.js';
 import {loadMemberStats,commanderAllianceStandings,commanderDirectory,getCommanderProfile} from '../../shared/commanders.js';
@@ -144,7 +144,7 @@ function showStandings(standings,member,daysRecorded){
  }
 }
 
-function render({standings,allianceRole,member,name,aliases:names,allianceDuel:profile,trips,throughDate,strategyByWeek}){
+function render({commanderId,standings,allianceRole,member,name,aliases:names,allianceDuel:profile,trips,throughDate,strategyByWeek}){
  const {scores,dayRecord,weekRecord,current,best,missed,zeros}=profile;
  document.documentElement.lang=t('en','ko');
  document.title=name+' · KLZN';
@@ -159,14 +159,15 @@ function render({standings,allianceRole,member,name,aliases:names,allianceDuel:p
   $('#killsNote').textContent=kills.observedOn?stamp(kills.observedOn,true):
    t('Week of '+stamp(kills.week,true),stamp(kills.week,true)+' 주간');
  }
- const joined=member?.joined;
- $('#memberStats').hidden=!member?.observedOn&&!joined?.approximateJoinDate;
+ const joinedDate=member?.joined?.approximateJoinDate;
+ const showJoined=!!joinedDate||commanderId===earliestAllianceMemberId;
+ $('#memberStats').hidden=!member?.observedOn&&!showJoined;
  $('.readings').hidden=$('#memberUpdated').hidden=!member?.observedOn;
- $('#joined').hidden=!joined?.approximateJoinDate;
- if(joined?.approximateJoinDate){
+ $('#joined').hidden=!showJoined;
+ if(showJoined){
   $('#joinedLabel').textContent=t('Joined','가입일');
-  $('#joinedDate').dateTime=joined.approximateJoinDate;
-  $('#joinedDate').textContent=stamp(joined.approximateJoinDate,true);
+  if(joinedDate)$('#joinedDate').dateTime=joinedDate;
+  $('#joinedDate').textContent=joinedDate?stamp(joinedDate,true):'—';
  }
  if(member?.observedOn){
   const olderDate=key=>member.dates?.[key]&&member.dates[key]!==member.observedOn?' · '+stamp(member.dates[key],true):'';

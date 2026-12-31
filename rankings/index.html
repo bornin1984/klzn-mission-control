@@ -460,14 +460,14 @@ function render(){
   return observation?allianceRoleBadge(observation,KO()).outerHTML:'';
  };
  const nm=r=>'<td class="rk num">'+(r.duelStanding??'–')+'</td><td class="cm">'+linkedName(r)+badgeFor(r.id)+(!all0(view)&&r.partial?'<span class="ast">*</span>':'')+(r.irl?'<span class="ast">**</span>':'')+'</td>';
- const joinFormat=new Intl.DateTimeFormat(LOC(),{year:'numeric',month:KO()?'numeric':'short',day:'numeric',timeZone:'UTC'});
+ const joinFormat=new Intl.DateTimeFormat(LOC(),{year:'2-digit',month:KO()?'numeric':'short',day:'numeric',timeZone:'UTC'});
  const joinedCell=r=>{
   if(r.joined==null)return '<td class="joined">—</td>';
   const {source,approximateJoinDate}=memberStats[r.id].joined;
   const prefix=source==='estimate'?'~':'';
   const full=prefix+joinFormat.format(r.joined);
   const date=new Date(r.joined);
-  const brief=prefix+(date.getUTCMonth()+1)+'/'+date.getUTCDate()+'<small>'+date.getUTCFullYear()+'</small>';
+  const brief=prefix+(date.getUTCMonth()+1)+'/'+date.getUTCDate()+'<small>'+approximateJoinDate.slice(2,4)+'</small>';
   return '<td class="joined"><time datetime="'+approximateJoinDate+'" title="'+tx('Approximate alliance join date','연맹 가입일 추정치')+'">'+compactVsText(full,brief)+'</time></td>';
  };
  const vsPoints=value=>value>=1e6?compactVsText(fmt(value),short(value)):fmt(value);

@@ -535,7 +535,7 @@ class Features(unittest.TestCase):
             self.page.goto("about:blank")
             self.open(h(view))
             self.assertEqual(self.heads()[3], "Joined")
-            self.assertEqual([r[3] for r in self.table()[:4]], ["Apr 27, 2026", "Dec 25, 2025", "Apr 27, 2026", "—"])
+            self.assertEqual([r[3] for r in self.table()[:4]], ["Apr 27, 26", "Dec 25, 25", "Apr 27, 26", "—"])
             self.page.click("[data-k=joined]")
             self.assertEqual([[r[0], r[1].rstrip("*")] for r in self.table()[:3]],
                              [["1", b["name"]], ["2", a["name"]], ["3", c["name"]]])
@@ -545,7 +545,7 @@ class Features(unittest.TestCase):
             self.page.click("#lang")
             self.assertEqual(self.heads()[3], "가입일")
             self.assertTrue(self.page.url.endswith("/joined-desc/ko"))
-            self.assertIn("2026. 4. 27.", self.table()[0][3])
+            self.assertIn("26. 4. 27.", self.table()[0][3])
 
     def test_F20_totals_match_data(self):
         for v in VIEWS:

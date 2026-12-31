@@ -4,6 +4,8 @@
 
 Sean (`bornin1984`) maintains this public repository for [KLZN] Killzone in **Last War: Survival Game**. The repository is the source of truth for the code and records. The [live site](https://bornin1984.github.io/klzn-mission-control/rankings/) is a static GitHub Pages site. The browser reads the published files and calculates results when a page opens.
 
+Sean plays as **BongoMan69**. Use his permanent commander ID `P033` when he asks about his own stats, even if his in-game name changes.
+
 - **Commander identity.** The permanent player ID in [the player directory](data/players.json) connects records across tools. Resolve retired IDs through `merged`. Names can change. Keep the name shown in each original capture and use the canonical ID to combine history.
 - **Alliance Duel.** Daily Rank captures in `rankings/captures/` supply the scores. The rankings page reads `rankings/data/weeks/` and the weekly minimums, IRL exceptions and declared Alliance Duel strategies in `rankings/data/index.json`. It calculates standings, streaks and roster changes.
 - **Alliance Train.** The 🚂 in the rankings footer opens train history. The page groups [mail records](trains/data/alliance-trains.csv) by conductor ID to calculate totals and latest arrivals.

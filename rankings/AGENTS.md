@@ -35,8 +35,8 @@ After Saturday's 9 PM Eastern reset or a later week, a partial week is incomplet
 3. Add that day's rows to `data/weeks/<Monday>.json` (create it for a new week), with the IDs.
 4. New week: add `{"week":"<Monday>","min":<minimum>}` to the end of `data/index.json`. Keep `irl` entries as Sean gives them. Preserve the top-level `strategyByWeek` map. Record only Sean’s declared `win` or `save` strategy by Monday date, even before that week starts. Omit unknown strategies. Never infer strategy from points or add an entry to `weeks` before the first capture.
 5. Set each ID's current name in `../data/players.json` to the name shown on the latest captured day.
-6. Run `python3 ../tools/lock.py` from this folder, or `python3 tools/lock.py` from the repo root. It locks the new capture and screenshots, and the week file only if all six days are in.
-7. Run all checks (root `AGENTS.md`). The All time and current-week snapshots will change because there is new data: run `python3 tests/test_pages.py --update`, then confirm in the diff that only those snapshots changed and that no finished week's snapshot changed.
+6. Finish any other datasets in this capture before locking.
+7. Follow the root [routine capture checks](../AGENTS.md#routine-capture-checks) once for the combined update. Review the current week and All Time snapshot changes against the new scores.
 8. Commit with a message like `Week of 2026-12-14: Wed` on your task branch. Follow the [Git workflow](../docs/git-workflow.md) through PR, merge and verified publication.
 
 ## Late rename found after a week is locked

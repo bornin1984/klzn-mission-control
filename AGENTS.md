@@ -131,10 +131,11 @@ Outside that module, keep the event visible at the call site, for example `allia
 Run from the repo root. Always run the first command before committing. Pick the level from the actual impact. When in doubt, use the full suite.
 
 - **Quick** (wording, cosmetic CSS, documentation). Inspect the change and test the affected view on a phone-sized screen. Check both languages for copy. Run the relevant feature test, e.g. `python3 -m unittest tests.test_features.Features.test_F33_phone_layout` for phone layout. For documentation, check instructions and links instead. No design ceremony.
-- **Standard** (routine captures, small behavior changes). Follow the tool procedure. Test affected features and snapshots. Captures require all checks.
+- **Routine capture**. Follow [Routine capture checks](#routine-capture-checks) for data-only updates.
+- **Standard** (small behavior changes). Test affected features and snapshots and run the full suite locally.
 - **Significant** (data model, calculations, identity, locks, tests or deployment). Follow the engineering workflow above and run all checks. A one-line logic change still counts.
 
-The feature suite includes snapshots (F36) and integrity tests (F37), so the first and last commands together cover all four checks. The middle commands also work separately for focused feedback. GitHub runs integrity checks for every PR and merge. Documentation-only PRs outside the site can skip browsers. Merges always check and publish the combined site. All site changes require the full suite.
+The feature suite includes snapshots (F36) and integrity tests (F37), so the first and last commands together cover all four checks. The middle commands also work separately for focused feedback. GitHub runs integrity checks for every PR and merge. Documentation-only PRs outside the site can skip browsers. Merges always check and publish the combined site. All site changes require the full suite on GitHub. Run it locally for code changes. Routine data-only captures use the local checks below.
 
 ```
 python3 tools/verify.py --base origin/main      # data: locks, captures, page data
@@ -142,6 +143,17 @@ python3 -m unittest tests/test_verify.py        # proves the data check catches 
 python3 tests/test_pages.py                     # every view matches its saved text snapshot
 python3 -m unittest tests/test_features.py tests/test_publish.py   # features and published build
 ```
+
+### Routine capture checks
+
+Use this path only for new Daily Rank, train, Kills or Members records under existing rules, including their screenshots, confirmed IDs and names, week metadata, generated locks and expected snapshots. Code, test, schema, identity rule or lock policy changes and historical corrections require the full local suite. Never bypass a failure by reclassifying a change.
+
+1. Reconcile new records with the original screenshots, check coverage and commander IDs, and resolve discrepancies before locking. Preserve the tool-specific checks and confirmations.
+2. Once all datasets are ready, run `python3 tools/lock.py` once, then `python3 tools/verify.py --base origin/main`. Review the data and lock diff. A check already run for the same inputs and base counts.
+3. For new Daily Rank scores run `python3 tests/test_pages.py --update` once. Inspect `git diff -- tests/snapshots`. Only the captured week's and All Time views should change. Stop on unexpected changes, including any previously finished week. Without new scores run `python3 tests/test_pages.py` once without updating snapshots.
+4. Push through a PR. Leave the full feature, publication and verifier unit suites to GitHub Actions. Do not split or repeat them locally for routine captures. Require the full green check on the exact PR head before merge and successful checks and publication on the merged commit. Investigate failures with focused tests. If the inputs or base change, recheck the combined changes.
+
+### Test environment and rules
 
 Use Node 22.12 or newer for publication tests. No npm install is needed. One-time setup for the browser tests: `pip install playwright` then `python3 -m playwright install chromium`.
 

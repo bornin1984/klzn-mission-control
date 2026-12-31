@@ -32,7 +32,7 @@ Do not change the page code, layout or wording. Each capture only adds data. If 
 1. Attach the repo with `add_repo` (owner `bornin1984`, repo `klzn-mission-control`, access `push`), then clone it as that tool's answer says. If already cloned, fetch origin/main without modifying the shared checkout.
 2. Read `AGENTS.md`, `docs/git-workflow.md` and `rankings/AGENTS.md`. Create an isolated worktree and unique task branch from the latest origin/main.
 3. Run `python3 tools/verify.py`. If it fails before you change anything, stop and tell Sean.
-4. Back up this skill: compare the full text of this SKILL.md, as loaded, with `skills/klzn-rankings/SKILL.md` in the repo. If they differ, reconcile the versions first to preserve newer repo instructions. For an approved update, update the repo copy, commit `Back up klzn-rankings skill`, and integrate through a separate task branch and PR following `docs/git-workflow.md` (see "Keeping this skill backed up" below).
+4. Back up this skill: compare the full text of this SKILL.md, as loaded, with `skills/klzn-rankings/SKILL.md` in the repo. If the repo copy is newer, follow it immediately and refresh the installed copy where supported. Preserve any unmerged local edits and never overwrite newer repo instructions with a stale local copy. For an approved update, update the repo copy, commit `Back up klzn-rankings skill`, and integrate through a separate task branch and PR following `docs/git-workflow.md` (see "Keeping this skill backed up" below).
 
 **Resuming a local capture.** Compare saved files with the latest repo first. If the same evidence is already recorded, skip it. If it conflicts, preserve both and tell Sean. For complete local captures go directly to Step 4, then continue through Step 7. Collect only missing evidence on the phone.
 
@@ -151,11 +151,11 @@ Follow "Adding a captured day" in `rankings/AGENTS.md`. In short:
 
 **For every capture, including Members alone:**
 
-4. `python3 tools/lock.py`
-5. `python3 tools/verify.py --base origin/main` and `python3 -m unittest tests/test_verify.py` must pass.
-6. For Members alone run `python3 tests/test_pages.py` without updating snapshots. For site data changes run `python3 tests/test_pages.py --update`, then `git diff --stat tests/snapshots`: only the current week's and All time snapshots may change. If a finished week's snapshot changed, stop and tell Sean.
-7. `python3 -m unittest tests/test_features.py tests/test_publish.py` must pass.
-8. Commit (identify each dataset and its week) on your task branch and integrate through a PR following `docs/git-workflow.md`.
+4. Follow [Routine capture checks](../../AGENTS.md#routine-capture-checks) in the root AGENTS.md once for all datasets together. Reconcile the saved rows with the screenshots and confirmed IDs, then run `python3 tools/lock.py` once.
+5. Run `python3 tools/verify.py --base origin/main` and review the data and lock diff.
+6. With new Daily Rank scores run `python3 tests/test_pages.py --update` and inspect `git diff -- tests/snapshots`. Only the captured week and All Time should change. Stop on any unexpected change or change to a previously finished week. Otherwise, for captures without new scores run `python3 tests/test_pages.py` once without updating snapshots.
+7. For routine data-only captures, leave the full feature, publication and verifier unit suites to GitHub Actions. Do not run or shard them locally. If the change falls outside the routine scope, follow the full local test policy in AGENTS.md.
+8. Commit the combined capture on your task branch, identifying each dataset and its week. Follow `docs/git-workflow.md` through a PR. Require the full GitHub check to pass on the exact PR head before merging. Investigate any failure.
 9. Wait for the GitHub Actions run for the merged commit (`gh api repos/bornin1984/klzn-mission-control/actions/runs`) to finish with `success`. If it fails, read why, fix it through a new task branch and PR. Never force-push.
 
 ## Step 7: Report to Sean

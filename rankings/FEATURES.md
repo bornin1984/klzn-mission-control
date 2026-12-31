@@ -34,7 +34,7 @@ Run all tests: see "How to test" in the root `AGENTS.md`.
 
 ## Totals table
 
-19. **F19** Columns: Rank, Name, Total, Joined, Zero days, Missed minimums, Current streak, Best streak. Weekly and All Time show the latest approximate alliance join date. Sort oldest first, keeping unknown dates unranked at the end of each roster group.
+19. **F19** Columns: Rank, Name, Total, Joined, Zero days, Missed minimums, Current streak, Best streak. Weekly and All Time show the latest approximate alliance join date. Sort oldest first. While JayD2 (P015) has no date, show a dash on his profile and in both tables and sort him first for earliest, last for latest within his ranked group. Other unknown dates stay unranked at the end of each roster group.
 20. **F20** Each commander's total, zero days and missed minimums equal the data.
 21. **F21** Current and best streaks equal the data: consecutive days at or above the minimum, from Nov 30, 2026, Sundays and uncaptured dates skipped.
 22. **F22** Rows start sorted by total, highest first, with ranks 1 to N. On All time only, rank the latest recorded roster by canonical ID. Keep former members searchable in gray rows with a dash for rank after all ranked members.

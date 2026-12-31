@@ -50,26 +50,28 @@ export function summarizeDuelScores(scores) {
   return {total, missed, zeros};
 }
 
+// JayD2 precedes dated members in Joined order without a fabricated date.
+export const earliestAllianceMemberId = 'P015';
+
 // Rank best first, then reverse the display within each roster group if requested.
 // Searching happens afterwards so each commander keeps their standing.
 export function rankDuelStandings(players, column = 'total', direction = -1) {
   const bestDirection = ['missed', 'zeros', 'rank', 'name', 'joined'].includes(column) ? 1 : -1;
-  if (column === 'joined' && players.some(p => p.joined == null)) {
-    const known = rankDuelStandings(players.filter(p => p.joined != null), column, direction);
-    const missing = players.filter(p => p.joined == null).map(p => ({...p, duelStanding: null}));
-    return [false, true].flatMap(former => [...known, ...missing].filter(p => p.former === former));
-  }
+  const unknownJoin = p => column === 'joined' && p.joined == null && p.id !== earliestAllianceMemberId;
   const byName = (a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'});
-  const sorted = [...players].sort((a, b) => {
+  const sorted = players.filter(p => !unknownJoin(p)).sort((a, b) => {
     if (a.former !== b.former) return a.former ? 1 : -1;
+    if (column === 'joined' && (a.joined == null || b.joined == null)) {
+      return Number(b.joined == null) - Number(a.joined == null);
+    }
     const primary = column === 'name' ? byName(a, b) :
       column === 'rank' ? b.total - a.total : a[column] - b[column];
     return primary * bestDirection || b.total - a.total || byName(a, b) || a.id.localeCompare(b.id);
   });
   const ranked = sorted.map((player, i) => ({...player, duelStanding: player.former ? null : i + 1}));
-  if (direction === bestDirection) return ranked;
-  const former = ranked.filter(player => player.former);
-  return ranked.filter(player => !player.former).reverse().concat(former.reverse());
+  if (direction !== bestDirection) ranked.reverse();
+  const missing = players.filter(unknownJoin).map(p => ({...p, duelStanding: null}));
+  return [false, true].flatMap(former => [...ranked, ...missing].filter(p => !!p.former === former));
 }
 
 export function allianceDuelHistory(index, files, directory) {

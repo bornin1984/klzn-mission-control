@@ -569,11 +569,14 @@ class Features(unittest.TestCase):
             self.assertEqual(self.heads()[3], "Joined")
             self.assertEqual([r[3] for r in self.table()[:4]], ["Apr 27, 26", "Dec 25, 25", "Apr 27, 26", "—"])
             self.page.click("[data-k=joined]")
-            self.assertEqual([[r[0], r[1].rstrip("*")] for r in self.table()[:3]],
-                             [["1", b["name"]], ["2", a["name"]], ["3", c["name"]]])
-            self.assertEqual(self.table()[3][0], "–")
+            jay = next(p for p in players if p["id"] == "P015")
+            self.assertEqual([[r[0], r[1].rstrip("*")] for r in self.table()[:4]],
+                             [["1", jay["name"]], ["2", b["name"]], ["3", a["name"]], ["4", c["name"]]])
+            self.assertEqual(self.table()[0][3], "—")
+            self.assertEqual(self.table()[4][0], "–")
             self.page.click("[data-k=joined]")
-            self.assertEqual([r[0] for r in self.table()[:4]], ["3", "2", "1", "–"])
+            self.assertEqual([r[0] for r in self.table()[:5]], ["4", "3", "2", "1", "–"])
+            self.assertEqual(self.table()[3][1].rstrip("*"), jay["name"])
             self.page.click("#lang")
             self.assertEqual(self.heads()[3], "가입일")
             self.assertTrue(self.page.url.endswith("/joined-desc/ko"))
@@ -1041,6 +1044,16 @@ class Features(unittest.TestCase):
         self.page.goto(url)
         self.page.wait_for_selector("#dayRecord")
         self.assertTrue(self.page.is_hidden("#memberStats"))
+
+    def test_F43_undated_earliest_member(self):
+        self.page.route("**/data/member-stats.json*", lambda route: route.fulfill(json={}))
+        self.page.goto(self.base + "commander/?id=P015")
+        self.page.wait_for_selector("#dayRecord")
+        self.assertTrue(self.page.is_visible("#joined"))
+        self.assertEqual(self.page.inner_text("#joined"), "Joined —")
+        self.page.click("#lang")
+        self.assertEqual(self.page.inner_text("#joined"), "가입일 —")
+        self.assertIsNone(self.page.get_attribute("#joinedDate", "datetime"))
 
     def test_F43_profile_joined(self):
         self.page.set_viewport_size({"width": 320, "height": 700})

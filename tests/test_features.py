@@ -351,21 +351,21 @@ class Features(unittest.TestCase):
             self.assertEqual(line, want, v)
 
     def test_F10_missed_minimums_line(self):
-        for v in VIEWS:
+        for v in D.weeks:
             self.open(h(v))
             L = [p for p in D.players(v) if p["rank"] is not None]
             want = f"{plural(sum(1 for p in L if p['missed']), 'commander')} missed minimums {plural(sum(p['missed'] for p in L), 'time')}"
-            self.assertEqual(self.sum_lines()[1 - int(v != "all" and D.has_gap(v))], want, v)
+            self.assertEqual(self.sum_lines()[1 - int(D.has_gap(v))], want, v)
 
     def test_F11_zero_days_line(self):
-        for v in VIEWS:
+        for v in D.weeks:
             self.open(h(v))
             L = [p for p in D.players(v) if p["rank"] is not None]
             want = f"{plural(sum(p['zeros'] for p in L), 'zero day')}, from {plural(sum(1 for p in L if p['zeros']), 'commander')}"
-            self.assertEqual(self.sum_lines()[2 - int(v != "all" and D.has_gap(v))], want, v)
+            self.assertEqual(self.sum_lines()[2 - int(D.has_gap(v))], want, v)
 
     def test_F12_missed_every_day_line(self):
-        for v in VIEWS:
+        for v in D.weeks:
             self.open(h(v))
             nd = len(D.day_stats(v))
             ev = {p["name"] for p in D.players(v) if p["days"] == nd and p["missed"] == nd and not p["irl"]}
@@ -378,6 +378,33 @@ class Features(unittest.TestCase):
             self.assertEqual(got, ev, v)
             irl_names = {p["name"] for p in D.players(v) if p["irl"]}
             self.assertFalse(got & irl_names, v)
+
+    def test_F16_recent_all_time_rates(self):
+        self.open("#all-time")
+        latest = max(r["dn"] for r in D.H)
+        current = {r["id"] for r in D.H if r["dn"] == latest}
+        days = defaultdict(list)
+        for r in D.H:
+            if r["id"] in current and r["w"] in D.weeks[:4]:
+                days[r["dn"]].append(r)
+        hits = sum(sum(r["p"] >= r["min"] for r in day) / len(day) for day in days.values()) / len(days)
+        zeros = sum(sum(r["p"] == 0 for r in day) / len(day) for day in days.values()) / len(days)
+        self.assertEqual(self.sum_lines()[1:], [
+            f"On an average VS day over the last 4 weeks, {hits:.1%} of current members met minimums and {zeros:.1%} scored zero"])
+        self.page.click("#lang")
+        self.assertEqual(self.sum_lines()[1:], [
+            f"최근 4주간 VS 일평균 기준으로 현재 연맹원 중 {hits:.1%}가 최소 기준 달성, {zeros:.1%}가 0점"])
+
+    def test_F16_equal_day_weight(self):
+        week = "2026-12-07"
+        self.gap_page({week: ["Mon", "Wed"]}, "2026-12-10T12:00:00Z")
+        # Monday's only current member hit exactly the minimum. On Wednesday
+        # one of two hit and one scored zero. Tuesday has no capture.
+        rows = [["Mon", 1, "Nova", 10, "P001"], ["Mon", 2, "Former", 0, "P003"],
+                ["Wed", 1, "Moon", 15, "P002"], ["Wed", 2, "Nova", 0, "P001"]]
+        self.page.route("**/weeks/*.json", lambda r: r.fulfill(json={"week": week, "rows": rows}))
+        self.open("#all-time")
+        self.assertIn("75.0% of current members met minimums and 25.0% scored zero", self.sum_lines()[1])
 
     def test_F13_joined_left(self):
         for v in VIEWS:
@@ -489,6 +516,11 @@ class Features(unittest.TestCase):
 
         for v in VIEWS:
             self.open(h(v))
+            if v == "all":
+                self.assertEqual(len(self.sum_lines()), 2)
+                self.assertIn("leads all time", self.sum_lines()[0])
+                self.assertTrue(self.sum_lines()[1].startswith("On an average VS day over the last 4 weeks"))
+                continue
             ks = [kind(x) for x in self.sum_lines()]
             self.assertNotIn(99, ks, (v, self.sum_lines()))
             self.assertEqual(ks, sorted(ks), (v, order))
@@ -579,6 +611,8 @@ class Features(unittest.TestCase):
         self.assertEqual([r[:2] for r in self.table()], [["1", "Nova"], ["–", "Moon"]])
         self.assertEqual(self.page.locator("#pod .nm").all_text_contents(), ["Nova"])
         self.assertIn("Nova leads all time", self.sum_lines()[0])
+        self.assertEqual(self.sum_lines()[1],
+                         "On an average VS day this week, 50.0% of current members met minimums and 50.0% scored zero")
         self.assertEqual(self.page.locator("#sub").count(), 0)
         self.assertEqual(self.page.locator("#figs b").first.inner_text(), "1.1M")
         self.assertEqual(self.page.locator("#figs b").nth(1).inner_text(), "1")

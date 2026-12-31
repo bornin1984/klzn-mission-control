@@ -4,6 +4,10 @@ These are ideas for discussion. Sean decides which ones to build and when.
 
 Before building, ask who in KLZN would use the feature, what decision it would help them make and how they handle that today. Try the simplest way to meet the need with existing tools. If there’s no clear demand, leave the idea here.
 
+## Revisit alliance trends after four full VS weeks in 2027
+
+Once KLZN has recorded four complete Alliance Duel weeks starting in 2027, revisit whether trends would help officers make decisions. The holiday dip may skew December comparisons. Compare win weeks with win weeks and save weeks with save weeks when assessing the new data.
+
 ## Shipped · One link for asking assistants about KLZN
 
 [Alliance data for AI](https://bornin1984.github.io/klzn-mission-control/ai/) serves as the public guide for an assistant. It includes rules, coverage, the current roster and links to full histories in smaller pages. Every publication rebuilds the static HTML and downloadable JSON and CSVs from verified records. Keep GitHub-only notes out of the exports.

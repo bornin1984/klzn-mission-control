@@ -149,7 +149,7 @@ python3 -m unittest tests/test_features.py tests/test_publish.py   # features an
 
 ### Routine capture checks
 
-Use this path only for new Daily Rank, train, Kills or Members records under existing rules, including their screenshots, confirmed IDs and names, week metadata, generated locks and expected snapshots. Code, test, schema, identity rule or lock policy changes and historical corrections require the full local suite. Never bypass a failure by reclassifying a change.
+Use this path only for new Daily Rank, train, Kills, Members or Joined records under existing rules, including their screenshots, confirmed IDs and names, week metadata, generated locks and expected snapshots. Code, test, schema, identity rule or lock policy changes and historical corrections require the full local suite. Never bypass a failure by reclassifying a change.
 
 1. Reconcile new records with the original screenshots, check coverage and commander IDs, and resolve discrepancies before locking. Preserve the tool-specific checks and confirmations.
 2. Once all datasets are ready, run `python3 tools/lock.py` once, then `python3 tools/verify.py --base origin/main`. Review the data and lock diff. A check already run for the same inputs and base counts.

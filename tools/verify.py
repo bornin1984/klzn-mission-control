@@ -238,7 +238,7 @@ def check_screenshots():
             continue
         if len(parts) == 4 and parts[1] == "klzn-joined":
             if joined_shot_number(parts[3]) is None or not p.stat().st_size:
-                fail(f"{rel}: expected a nonempty joined_01.jpg or .png style screenshot")
+                fail(f"{rel}: name must look like joined_01.jpg (or .png) and the file must not be empty")
             continue
         if len(parts) == 4 and parts[1] == "klzn-kills" and WEEK_RE.match(parts[2]):
             if not STRENGTH_RANKING_KILLS_SHOT_RE.match(parts[3]):

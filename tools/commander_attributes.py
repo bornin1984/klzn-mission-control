@@ -115,23 +115,23 @@ class CommanderAttributes:
                 if key != "allianceRole" or pid in self.roster}
 
 
-def joined_estimates(root, directory):
-    path = root / "joined/estimates.json"
+def supplemental_join_readings(root, directory, source):
+    path = root / "joined" / {"estimate": "estimates.json", "manual": "manual.json"}[source]
     if not path.exists():
         return {}
-    estimates = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(estimates, dict):
-        raise ValueError("expected estimates keyed by commander ID")
+    entries = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(entries, dict):
+        raise ValueError("expected readings keyed by commander ID")
     result = {}
-    for pid, entry in estimates.items():
+    for pid, entry in entries.items():
         canonical = directory["merged"].get(pid, pid)
         if (canonical not in directory["players"] or canonical in result
                 or not isinstance(entry, dict) or set(entry) != {"asOf", "daysAgo"}
                 or not isinstance(entry["asOf"], str)
                 or date.fromisoformat(entry["asOf"]).isoformat() != entry["asOf"]
                 or type(entry["daysAgo"]) is not int or not 0 <= entry["daysAgo"] <= 9999):
-            raise ValueError(f"invalid join estimate for {pid}")
-        reading = Reading(entry["daysAgo"], None, entry["asOf"], "estimate")
+            raise ValueError(f"invalid join reading for {pid}")
+        reading = Reading(entry["daysAgo"], None, entry["asOf"], source)
         calculate_approximate_join_date(reading)
         result[canonical] = reading
     return result
@@ -144,8 +144,11 @@ def load_attributes(root, *, observations=None):
     directory = read("data/players.json")
     index = CommanderAttributes(directory["merged"])
     # Estimates always lose to observations regardless of import order or date.
-    for pid, reading in joined_estimates(root, directory).items():
+    for pid, reading in supplemental_join_readings(root, directory, "estimate").items():
         index._record(pid, "joinedDaysAgo", (date.min, 0, None), reading)
+    # A dated supplemental reading loses to a timed capture on the same day.
+    for pid, reading in supplemental_join_readings(root, directory, "manual").items():
+        index._record(pid, "joinedDaysAgo", (date.fromisoformat(reading.observed_on), 1, None), reading)
     history = read("data/alliance-roles.json")
     for week, roles in history.items():
         when = None if week in LEGACY_KILLS else read(f"kills/observations/{week}.json")["observedAt"]

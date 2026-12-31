@@ -36,6 +36,10 @@ The numbers above only show the format.
 
 The build subtracts the days from the observation date. The result is approximate because the game shows whole days. Never save it in a source file. The latest reading for each commander wins and keeps its own observation date. An unavailable reading does not erase an earlier known one.
 
+## Readings supplied after capture
+
+For a reading supplied after the roster files were locked, use `joined/manual.json` keyed by commander ID with `asOf` (Eastern date) and `daysAgo`. A timed roster reading on the same or a later day takes precedence. Sean supplied P033’s Manage screenshot showing 258 days on Dec 31, 2026.
+
 ## Provisional estimates
 
 Keep owner-approved estimates separate from locked captures in `joined/estimates.json`, keyed by commander ID with `asOf` (YYYY-MM-DD) and `daysAgo` (whole days). Publish them as `estimate` only when no screenshot or manual reading exists for that ID. Never infer a roster change from an estimated date or keep accounts linked because their dates match.

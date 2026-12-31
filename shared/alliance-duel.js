@@ -185,23 +185,28 @@ export function allianceDuelHistory(index, files, directory) {
     return {...result, calendar, consistency, dayRecord, weekRecord};
   }
 
-  // Give every recorded VS day equal weight, even when roster sizes differ.
-  function recentDailyDuelRates(ranked, weekCount) {
+  // Select the window before grouping so both strategies cover the same weeks.
+  function recentDailyDuelCounts(ranked, weekCount, strategyByWeek) {
     const recent = weeks.slice(-weekCount);
     const members = new Set(ranked.map(player => player.id));
-    let days = 0, hitSum = 0, zeroSum = 0;
-    for (const week of recent) {
-      for (const roster of week.days) {
-        if (!roster) continue;
-        const scores = [...roster.values()].filter(score => members.has(score.id));
-        if (!scores.length) continue;
-        const {missed, zeros} = summarizeDuelScores(scores);
-        hitSum += (scores.length - missed) / scores.length;
-        zeroSum += zeros / scores.length;
-        days++;
+    const groups = [];
+    for (const strategy of ['save', 'win']) {
+      let days = 0, hits = 0, zeros = 0;
+      for (const week of recent) {
+        if (strategyByWeek[week.week] !== strategy) continue;
+        for (const roster of week.days) {
+          if (!roster) continue;
+          const scores = [...roster.values()].filter(score => members.has(score.id));
+          if (!scores.length) continue;
+          const summary = summarizeDuelScores(scores);
+          hits += scores.length - summary.missed;
+          zeros += summary.zeros;
+          days++;
+        }
       }
+      if (days) groups.push({strategy, hits: hits / days, zeros: zeros / days});
     }
-    return days ? {weeks: recent.length, hitRate: hitSum / days, zeroRate: zeroSum / days} : null;
+    return {weeks: recent.length, groups};
   }
 
   function duelStandings(period) {
@@ -235,5 +240,5 @@ export function allianceDuelHistory(index, files, directory) {
 
   const lastWeek = weeks.at(-1);
   const throughDate = duelDate(lastWeek.week, lastWeek.days.findLastIndex(Boolean));
-  return {weeks, rows, ids, daily, capturedDays, allianceRosterChangesForWeek, duelStandings, recentDailyDuelRates, commanderHistory, throughDate};
+  return {weeks, rows, ids, daily, capturedDays, allianceRosterChangesForWeek, duelStandings, recentDailyDuelCounts, commanderHistory, throughDate};
 }

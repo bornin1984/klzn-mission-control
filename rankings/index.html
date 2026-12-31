@@ -50,9 +50,17 @@ html[lang=ko] body{word-break:keep-all}
 .sum{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .sum li{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600;font-size:clamp(18px,1.65vw,22px);line-height:1.18;padding-left:18px;position:relative}
 .sum li::before{content:"";position:absolute;left:2px;top:.45em;width:7px;height:7px;background:var(--oliveInk);opacity:.7}
-.sum li:first-child{font-size:clamp(23px,2.4vw,32px);font-weight:700;line-height:1.1;margin-bottom:4px}
-.sum li:first-child::before{top:.4em;width:9px;height:9px;opacity:1}
+.sum>li:first-child{font-size:clamp(23px,2.4vw,32px);font-weight:700;line-height:1.1;margin-bottom:4px}
+.sum>li:first-child::before{top:.4em;width:9px;height:9px;opacity:1}
 .sum b{font-weight:700}
+.sum:has(.period)>li:first-child{text-wrap:balance}
+.sum:has(.period)>li+li{margin-top:5px}
+.sum .period{padding:0;font-size:14px;letter-spacing:.09em;color:#ffdb85}
+.sum .period::before{display:none}
+.sum .detail{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:3px}
+.sum .detail li{font-size:clamp(16px,1.5vw,20px);font-weight:500;line-height:1.14;margin:0;padding-left:14px}
+.sum .detail li::before{width:5px;height:5px;top:.45em;left:1px;opacity:.55}
+.sum .detail b{color:#ffdb85;font-variant-numeric:tabular-nums}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .top{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:end}
 @media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
@@ -179,9 +187,9 @@ td.rk{color:var(--mute);width:3.5em}
  .top{gap:12px}
  .sum{gap:3px}
  .sum li{font-size:clamp(16px,4.1vw,18px);padding-left:14px;line-height:1.16}
- .sum li:first-child{font-size:clamp(21px,5.5vw,24px);margin-bottom:1px}
+ .sum>li:first-child{font-size:clamp(21px,5.5vw,24px);margin-bottom:1px}
  .sum li::before{left:0;width:6px;height:6px}
- .sum li:first-child::before{width:8px;height:8px}
+ .sum>li:first-child::before{width:8px;height:8px}
  .pod{gap:6px}
  .pd{padding:5px 4px 0}
  .pd .nm{font-size:13px}
@@ -326,14 +334,21 @@ function show(v){
  const gaps=all?WEEKS.some(w=>calendarFor(w).missingDays.length>0):cur.calendar.missingDays.length>0;
  $('title').textContent=all?tx('KLZN all-time summary','KLZN 전체 기간 요약'):tx('KLZN summary, week of ','KLZN 주간 요약, ')+md(dateOf(v,'Mon'));
  if(all){
-  const rates=duel.recentDailyDuelRates(ranked,4);
+  const {weeks,groups}=duel.recentDailyDuelCounts(ranked,4,duelStrategyByWeek);
   const leader=KO()?'전체 기간 1위: '+linkedName(lead)+' (VS '+cur.dayCount+'일간 '+short(lead.total)+')':
    linkedName(lead)+' leads all time with '+short(lead.total)+' over '+cur.dayCount+' VS '+(cur.dayCount===1?'day':'days');
-  const pct=rate=>(rate*100).toFixed(1)+'%';
-  const recent=rates&&tx(
-   'On an average VS day '+(rates.weeks===1?'this week':'over the last '+rates.weeks+' weeks')+', '+pct(rates.hitRate)+' of current members met minimums and '+pct(rates.zeroRate)+' scored zero',
-   '최근 '+rates.weeks+'주간 VS 일평균 기준으로 현재 연맹원 중 '+pct(rates.hitRate)+'가 최소 기준 달성, '+pct(rates.zeroRate)+'가 0점');
-  $('sum').innerHTML='<li>'+leader+'</li>'+(recent?'<li>'+recent+'</li>':'');
+  const period=tx('LAST '+weeks+' VS '+(weeks===1?'WEEK':'WEEKS'),'최근 '+weeks+'주 VS');
+  const countLine=(average,en,ko)=>{
+   const n=Math.round(average),number='<b>'+n+'</b>';
+   return '<li>'+tx(number+' current '+(n===1?'member':'members')+' '+en,'현재 연맹원 '+number+'명 '+ko)+'</li>';
+  };
+  const breakdown=groups.map(({strategy,hits,zeros})=>{
+   const heading=strategy==='save'?tx('On an average VS day in save weeks:','저축 주간 VS 일평균:'):
+    tx('On an average VS day in win weeks:','승리 목표 주간 VS 일평균:');
+   return '<li>'+heading+'<ul class="detail">'+countLine(hits,'met minimums','최소 기준 달성')+
+    countLine(zeros,'scored zero','0점')+'</ul></li>';
+  }).join('');
+  $('sum').innerHTML='<li>'+leader+'</li>'+(breakdown?'<li class="period">'+period+'</li>'+breakdown:'');
  }else{
   const dt=cur.days;
   const showDayComparisons=dt.size>=3;

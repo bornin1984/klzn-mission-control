@@ -1,5 +1,13 @@
 import {rankDuelStandings} from './alliance-duel.js';
 
+export async function loadMemberStats() {
+  const url = new URL('../data/member-stats.json', import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  const response = await fetch(url);
+  if (!response.ok) throw Error('Member stats unavailable');
+  return response.json();
+}
+
 // The verified directory maps retired IDs directly to a current player ID.
 // A historical display name is evidence, never an identity key.
 export function commanderDirectory({players = {}, merged = {}}) {

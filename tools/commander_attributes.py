@@ -115,11 +115,37 @@ class CommanderAttributes:
                 if key != "allianceRole" or pid in self.roster}
 
 
+def joined_estimates(root, directory):
+    path = root / "joined/estimates.json"
+    if not path.exists():
+        return {}
+    estimates = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(estimates, dict):
+        raise ValueError("expected estimates keyed by commander ID")
+    result = {}
+    for pid, entry in estimates.items():
+        canonical = directory["merged"].get(pid, pid)
+        if (canonical not in directory["players"] or canonical in result
+                or not isinstance(entry, dict) or set(entry) != {"asOf", "daysAgo"}
+                or not isinstance(entry["asOf"], str)
+                or date.fromisoformat(entry["asOf"]).isoformat() != entry["asOf"]
+                or type(entry["daysAgo"]) is not int or not 0 <= entry["daysAgo"] <= 9999):
+            raise ValueError(f"invalid join estimate for {pid}")
+        reading = Reading(entry["daysAgo"], None, entry["asOf"], "estimate")
+        calculate_approximate_join_date(reading)
+        result[canonical] = reading
+    return result
+
+
 def load_attributes(root, *, observations=None):
     def read(path):
         return json.loads((root / path).read_text(encoding="utf-8"))
 
-    index = CommanderAttributes(read("data/players.json")["merged"])
+    directory = read("data/players.json")
+    index = CommanderAttributes(directory["merged"])
+    # Estimates always lose to observations regardless of import order or date.
+    for pid, reading in joined_estimates(root, directory).items():
+        index._record(pid, "joinedDaysAgo", (date.min, 0, None), reading)
     history = read("data/alliance-roles.json")
     for week, roles in history.items():
         when = None if week in LEGACY_KILLS else read(f"kills/observations/{week}.json")["observedAt"]

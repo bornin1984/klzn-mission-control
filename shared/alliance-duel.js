@@ -53,7 +53,12 @@ export function summarizeDuelScores(scores) {
 // Rank best first, then reverse the display within each roster group if requested.
 // Searching happens afterwards so each commander keeps their standing.
 export function rankDuelStandings(players, column = 'total', direction = -1) {
-  const bestDirection = ['missed', 'zeros', 'rank', 'name'].includes(column) ? 1 : -1;
+  const bestDirection = ['missed', 'zeros', 'rank', 'name', 'joined'].includes(column) ? 1 : -1;
+  if (column === 'joined' && players.some(p => p.joined == null)) {
+    const known = rankDuelStandings(players.filter(p => p.joined != null), column, direction);
+    const missing = players.filter(p => p.joined == null).map(p => ({...p, duelStanding: null}));
+    return [false, true].flatMap(former => [...known, ...missing].filter(p => p.former === former));
+  }
   const byName = (a, b) => a.name.localeCompare(b.name, 'en', {sensitivity: 'base'});
   const sorted = [...players].sort((a, b) => {
     if (a.former !== b.former) return a.former ? 1 : -1;

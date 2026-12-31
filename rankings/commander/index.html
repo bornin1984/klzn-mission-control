@@ -31,8 +31,7 @@ h1{font-size:clamp(38px,6vw,62px);max-width:65%;margin:5px 0 0;overflow-wrap:any
 .readings:not([hidden]){display:flex;align-items:baseline;flex-wrap:wrap;row-gap:6px;color:#e0e2cb;font-size:15px}
 .readings>span+span{border-left:1px solid #ffffff45;padding-left:10px;margin-left:10px}
 #joined{line-height:1.5;text-align:left}
-#joined time{color:var(--cream);font-weight:600;border-bottom:1px dotted #ffffff70}
-#joinedNote{font-size:13px;color:#e0e2cb;flex-basis:100%}
+#joined time{color:var(--cream);font-weight:600}
 #memberStats:has(#joined:not([hidden])){column-gap:14px}
 #memberStats:has(#joined:not([hidden])) #memberUpdated{flex-basis:100%}
 @media(max-width:480px){
@@ -168,9 +167,8 @@ footer{color:var(--muted);font-size:13px;margin-top:18px}
 <div class="subtitle" id="alias"></div>
 <div id="memberStats" hidden>
  <div class="readings"><span><span id="powerLabel"></span><b id="power"></b></span><span><span id="hqLabel"></span><b id="hqLevel"></b></span></div>
- <button id="joined" hidden aria-expanded="false" aria-controls="joinedNote"><span id="joinedLabel"></span> <time id="joinedDate"></time></button>
+ <span id="joined" hidden><span id="joinedLabel"></span> <time id="joinedDate"></time></span>
  <time id="memberUpdated"></time>
- <span id="joinedNote" hidden></span>
 </div>
 <div class="highlights">
 <div id="killsMetric" hidden><b id="killsLabel"></b><strong id="totalKills"></strong><small id="killsNote"></small></div>

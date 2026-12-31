@@ -163,21 +163,10 @@ function render({standings,allianceRole,member,name,aliases:names,allianceDuel:p
  $('#memberStats').hidden=!member?.observedOn&&!joined?.approximateJoinDate;
  $('.readings').hidden=$('#memberUpdated').hidden=!member?.observedOn;
  $('#joined').hidden=!joined?.approximateJoinDate;
- $('#joinedNote').hidden=true;
- $('#joined').setAttribute('aria-expanded','false');
  if(joined?.approximateJoinDate){
-  $('#joinedLabel').textContent=joined.source==='estimate'?t('Joined ~','가입일 약'):t('Joined','가입일');
+  $('#joinedLabel').textContent=t('Joined','가입일');
   $('#joinedDate').dateTime=joined.approximateJoinDate;
   $('#joinedDate').textContent=stamp(joined.approximateJoinDate,true);
-  const asOf=stamp(joined.observedOn,true);
-  $('#joinedNote').textContent=joined.source==='estimate'
-   ?t('Provisional alliance join date','연맹 가입일 임시 추정치'):t(
-   'Approximate alliance join date · '+joined.daysAgo+(joined.daysAgo===1?' day':' days')+' as of '+asOf,
-   '연맹 가입일 추정치 · '+asOf+' 기준 가입 '+joined.daysAgo+'일');
-  $('#joined').onclick=()=>{
-   $('#joinedNote').hidden=!$('#joinedNote').hidden;
-   $('#joined').setAttribute('aria-expanded',String(!$('#joinedNote').hidden));
-  };
  }
  if(member?.observedOn){
   const olderDate=key=>member.dates?.[key]&&member.dates[key]!==member.observedOn?' · '+stamp(member.dates[key],true):'';

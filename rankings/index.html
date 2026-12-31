@@ -463,12 +463,11 @@ function render(){
  const joinFormat=new Intl.DateTimeFormat(LOC(),{year:'2-digit',month:KO()?'numeric':'short',day:'numeric',timeZone:'UTC'});
  const joinedCell=r=>{
   if(r.joined==null)return '<td class="joined">—</td>';
-  const {source,approximateJoinDate}=memberStats[r.id].joined;
-  const prefix=source==='estimate'?'~':'';
-  const full=prefix+joinFormat.format(r.joined);
+  const {approximateJoinDate}=memberStats[r.id].joined;
+  const full=joinFormat.format(r.joined);
   const date=new Date(r.joined);
-  const brief=prefix+(date.getUTCMonth()+1)+'/'+date.getUTCDate()+'<small>'+approximateJoinDate.slice(2,4)+'</small>';
-  return '<td class="joined"><time datetime="'+approximateJoinDate+'" title="'+tx('Approximate alliance join date','연맹 가입일 추정치')+'">'+compactVsText(full,brief)+'</time></td>';
+  const brief=(date.getUTCMonth()+1)+'/'+date.getUTCDate()+'<small>'+approximateJoinDate.slice(2,4)+'</small>';
+  return '<td class="joined"><time datetime="'+approximateJoinDate+'"><span class="fullVS">'+full+'</span><span class="narrowVS">'+brief+'</span></time></td>';
  };
  const vsPoints=value=>value>=1e6?compactVsText(fmt(value),short(value)):fmt(value);
  const averageCell=r=>all0(view)?'<td class="num avg">'+vsPoints(r.avg)+'</td>':'';

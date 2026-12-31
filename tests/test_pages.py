@@ -121,7 +121,7 @@ def main():
                     got = {}
                     for cells in table(page):
                         name = cells[1].rstrip("*")
-                        got[name] = (int(cells[2].replace(",", "")), int(cells[3]), int(cells[4]))
+                        got[name] = (int(cells[2].replace(",", "")), int(cells[-4]), int(cells[-3]))
                     if got != want:
                         miss = sorted(set(want) ^ set(got))[:5]
                         diff = [n for n in want if n in got and got[n] != want[n]][:5]

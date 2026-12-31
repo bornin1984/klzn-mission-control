@@ -1,7 +1,7 @@
 import {activeDuelDate,allianceDuelHistory,duelDays as days,duelWeekCalendar} from '../../shared/alliance-duel.js';
 import {readTrainMail,allianceTrainHistory} from '../../shared/alliance-trains.js';
 import {loadAllianceRoles,allianceRoleBadge} from '../../shared/alliance-roles.js';
-import {commanderDirectory,getCommanderProfile} from '../../shared/commanders.js';
+import {commanderAllianceStandings,commanderDirectory,getCommanderProfile} from '../../shared/commanders.js';
 const $=selector=>document.querySelector(selector);
 
 const duelEvents=['Drone Day','Building Day','Research Day','Hero Day','Total Mobilization','Buster Day'];
@@ -113,7 +113,38 @@ function showDetails(selector,title,count,headers,rows){
   rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody>';
 }
 
-function render({allianceRole,member,name,aliases:names,allianceDuel:profile,trips,throughDate,strategyByWeek}){
+function showStandings(standings,member,daysRecorded){
+ const group=$('#standings'), info=$('#standingInfo');
+ group.hidden=!standings;
+ if(!standings)return;
+ group.setAttribute('aria-label',t('Alliance rankings','연맹 내 순위'));
+ group.replaceChildren();
+ info.textContent='';
+ for(const [key,label] of [['power',t('Power','전투력')],['kills',t('Kills','처치 수')],
+                           ['total',t('Total VS','누적 VS')],['avg',t('Avg VS','평균 VS')]]){
+  const result=standings[key];
+  const button=document.createElement('button');
+  button.innerHTML='<strong>'+(result?'#'+result.position:'—')+'</strong><small>'+label+'</small>';
+  group.append(button);
+  button.disabled=!result;
+  if(!result)continue;
+  const {position,count,value}=result;
+  const amount=key==='power'?member.power:points(value);
+  const period=key==='avg'?t(' · '+daysRecorded+' VS days',' · VS '+daysRecorded+'일'):'';
+  const detail=label+' · '+amount+period+' · '+t('#'+position+' of '+count,count+'명 중 '+position+'위');
+  button.title=detail;
+  button.setAttribute('aria-pressed','false');
+  button.setAttribute('aria-controls','standingInfo');
+  button.onclick=()=>{
+   const open=button.getAttribute('aria-pressed')==='true';
+   group.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+   button.setAttribute('aria-pressed',String(!open));
+   info.textContent=open?'':detail;
+  };
+ }
+}
+
+function render({standings,allianceRole,member,name,aliases:names,allianceDuel:profile,trips,throughDate,strategyByWeek}){
  const {scores,dayRecord,weekRecord,current,best,missed,zeros}=profile;
  document.documentElement.lang=t('en','ko');
  document.title=name+' · KLZN';
@@ -151,6 +182,7 @@ function render({allianceRole,member,name,aliases:names,allianceDuel:profile,tri
   ['missed',missed,t('Missed minimums','최소 기준 미달')],
   ['zeros',zeros,t('Zero days','0점 일수')]
  ].map(([key,n,label])=>'<div><strong id="'+key+'">'+n+'</strong><small>'+label+'</small></div>').join('');
+ showStandings(standings,member,scores.length);
  const refreshCalendar=showCalendar(profile,throughDate,strategyByWeek);
  $('#personal').textContent=t('Personal bests','개인 최고 기록');
  $('#records').innerHTML=recordCard('day',t('Highest day','최고 일일 점수'),dayRecord,
@@ -199,12 +231,13 @@ async function start(){
  const id=commanders.canonicalId(url.searchParams.get('id')||'P033');
  if(!duel.ids.has(id))throw Error('Unknown commander');
  const profile=getCommanderProfile(id,{directory:commanders,duel,trains,memberStats});
+ const standings=commanderAllianceStandings(id,duel,memberStats);
  let refreshCalendar;
  function update(){
   url.searchParams.set('id',id);
   url.hash=korean?'ko':'';
   history.replaceState(null,'',url);
-  refreshCalendar=render({...profile,strategyByWeek,allianceRole:commanderAllianceRole?.(id)});
+  refreshCalendar=render({...profile,standings,strategyByWeek,allianceRole:commanderAllianceRole?.(id)});
  }
  $('#lang').onclick=()=>{korean=!korean;update()};
  update();

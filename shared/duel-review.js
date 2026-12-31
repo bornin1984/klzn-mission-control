@@ -1,5 +1,5 @@
 // Review filters apply only to analysis, never to the published VS standings.
-import {summarizeDuelScores} from './alliance-duel.js';
+import {averageDailyVsPoints, summarizeDuelScores} from './alliance-duel.js';
 
 export function duelReview(duel, strategyByWeek) {
   const periods = new Map(duel.weeks.map(({week}) => {
@@ -20,7 +20,7 @@ export function duelReview(duel, strategyByWeek) {
       (!strategy || periods.get(s.week).strategy === strategy));
     const counts = summarizeDuelScores(selected);
     return {...counts, days: selected.length,
-      average: selected.length ? Math.round(counts.total / selected.length) : null};
+      average: averageDailyVsPoints(counts.total, selected.length)};
   }
   return {periods, eligible, summarize};
 }

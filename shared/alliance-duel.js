@@ -35,6 +35,11 @@ export function duelWeekCalendar(week, capturedDays, throughDate, active = activ
   return {days, missingDays, status};
 }
 
+// Count only the commander's recorded VS scores, including real zeros.
+export function averageDailyVsPoints(total, recordedDays) {
+  return recordedDays ? Math.round(total / recordedDays) : null;
+}
+
 export function summarizeDuelScores(scores) {
   let total = 0, missed = 0, zeros = 0;
   for (const score of scores) {
@@ -187,7 +192,7 @@ export function allianceDuelHistory(index, files, directory) {
       const days = scores.length;
       frequencies.set(days, (frequencies.get(days) ?? 0) + 1);
       const former = all && !recordedDays.at(-1).has(id);
-      return {id, name, day, days, former, total, missed, zeros, best, current, irl: irl.has(id)};
+      return {id, name, day, days, former, total, avg: averageDailyVsPoints(total, days), missed, zeros, best, current, irl: irl.has(id)};
     });
     // The most common number of appearances defines full participation.
     // Use the higher day count when two counts occur equally often.

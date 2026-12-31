@@ -527,14 +527,14 @@ class Features(unittest.TestCase):
     def test_F20_totals_match_data(self):
         for v in VIEWS:
             self.open(h(v))
-            got = {r[1].rstrip("*"): (int(r[2].replace(",", "")), int(r[3]), int(r[4])) for r in self.table()}
+            got = {r[1].rstrip("*"): (int(r[2].replace(",", "")), int(r[-4]), int(r[-3])) for r in self.table()}
             want = {p["name"]: (p["total"], p["zeros"], p["missed"]) for p in D.players(v)}
             self.assertEqual(got, want, v)
 
     def test_F21_streaks_match_data(self):
         for v in VIEWS:
             self.open(h(v))
-            got = {r[1].rstrip("*"): (int(r[5]), int(r[6])) for r in self.table()}
+            got = {r[1].rstrip("*"): (int(r[-2]), int(r[-1])) for r in self.table()}
             want = {p["name"]: (p["cur"], p["best"]) for p in D.players(v)}
             self.assertEqual(got, want, v)
 
@@ -585,7 +585,7 @@ class Features(unittest.TestCase):
                     self.assertEqual({r[1]: r[0] for r in rows}, ranks, key)
                 if key == "zeros":
                     for group in (False, True):
-                        z = [int(r[3]) for r in rows if (r[1] in former) == group]
+                        z = [int(r[-4]) for r in rows if (r[1] in former) == group]
                         self.assertEqual(z, sorted(z, reverse=reverse))
                 if key == "name" and reverse:
                     names = [r[1].casefold() for r in rows if r[1] not in former]
@@ -610,7 +610,7 @@ class Features(unittest.TestCase):
                         former.reverse()
                     self.assertEqual([int(r[0]) for r in ranked], list(range(1, count + 1)))
                     self.assertTrue(all(r[0] == "–" for r in former))
-                    column = {"total": 2, "zeros": 3, "missed": 4, "cur": 5, "best": 6}[key]
+                    column = {"total": 2, "zeros": -4, "missed": -3, "cur": -2, "best": -1}[key]
                     for group in (ranked, former):
                         values = [((-1 if best_first else 1) * int(r[column].replace(",", "")),
                                    -int(r[2].replace(",", ""))) for r in group]
@@ -1153,7 +1153,7 @@ class Features(unittest.TestCase):
             "2026-12-15 11:00:00,Nova,P001,\n2026-12-16 12:00:00,Moon,,Unknown ID")))
         self.open("#all-time")
         self.assertEqual(len(self.table()), 2)
-        self.assertEqual(self.table()[0][2:], ["35", "0", "0", "2", "2"])
+        self.assertEqual(self.table()[0][2:], ["35", "18", "0", "0", "2", "2"])
         self.page.goto(self.base + "commander/?id=P002")
         self.page.wait_for_selector("#dayRecord")
         self.assertEqual(self.page.inner_text("h1"), "Nova")
@@ -1186,7 +1186,7 @@ class Features(unittest.TestCase):
         self.go(h(second))
         self.assertEqual(self.table()[0][2:], ["56", "0", "1", "1", "2"])
         self.go("#all-time")
-        self.assertEqual(self.table()[0][2:], ["76", "0", "1", "1", "2"])
+        self.assertEqual(self.table()[0][2:], ["76", "15", "0", "1", "1", "2"])
         self.page.goto(self.base + "commander/?id=P001")
         self.page.wait_for_selector("#dayRecord")
         self.assertEqual([self.page.inner_text("#" + k) for k in ("missed", "current", "best")], ["1", "1", "2"])
@@ -1246,7 +1246,7 @@ class Features(unittest.TestCase):
         self.assertTrue(self.page.is_hidden("#weekStatus"))
         self.assertEqual(self.table()[0][-2:], ["6", "6"])
         self.go("#all-time")
-        self.assertEqual(self.table()[0][2:], ["120", "0", "0", "6", "6"])
+        self.assertEqual(self.table()[0][2:], ["120", "20", "0", "0", "6", "6"])
 
     def test_F38_unavailable_events_on_phone(self):
         self.page.set_viewport_size({"width": 375, "height": 800})
@@ -1415,6 +1415,56 @@ class Features(unittest.TestCase):
                     self.assertEqual(row[label], str(review[field]) if review[field] is not None else "—")
             self.assertEqual(self.page.locator("#scores").count(), 0)
             self.assertLess(len(self.page.inner_text("body")), 20000)
+            self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+
+    def test_F46_profile_standings(self):
+        self.open("#all-time/avg-desc")
+        self.assertEqual(self.heads()[3], "Avg VS")
+        players = D.players("all")
+        current = [p for p in players if not p["former"]]
+        def average(p):
+            return int(p["total"] / p["days"] + 0.5)
+        ordered = sorted(players, key=lambda p: (p["former"], -average(p), -p["total"], p["name"].casefold()))
+        rows = self.table()
+        self.assertEqual([(r[1], r[3]) for r in rows], [(p["name"], f'{average(p):,}') for p in ordered])
+        positions = {r[1]: r[0] for r in rows}
+        self.assertEqual([r[0] for r in rows[:len(current)]], [str(i+1) for i in range(len(current))])
+        self.page.click("[data-k=avg]")
+        self.assertEqual(self.table()[:len(current)], rows[:len(current)][::-1])
+        for width in (320, 390, 620):
+            self.page.set_viewport_size({"width": width, "height": 800})
+            self.assertTrue(self.page.evaluate("roster.offsetWidth <= roster.parentElement.clientWidth"))
+        self.go(h(D.weeks[0]) + "/avg-desc")
+        self.assertNotIn("Avg VS", self.heads())
+        self.page.set_viewport_size({"width": 320, "height": 700})
+        first, second = current[0]["id"], current[1]["id"]
+        readings = {first: {"power": "72.6M", "kills": {"total": 0, "week": "2026-12-21"}},
+                    second: {"power": "128,600,000", "kills": {"total": 45, "week": "2026-12-21"}},
+                    current[2]["id"]: {"power": "50.1M"},  # No Kills observation.
+                    next(p["id"] for p in players if p["former"]): {"power": "222.2M"}}
+        self.page.route("**/data/member-stats.json*", lambda route: route.fulfill(json=readings))
+        for p in (current[0], current[1], current[-1], current[-2]):
+            pid = p["id"]
+            self.page.goto(self.base + "commander/?id=" + pid)
+            self.page.wait_for_selector("#dayRecord")
+            self.assertEqual(self.page.locator("#standings strong").all_text_contents(),
+                             (["#2", "#2"] if pid == first else ["#1", "#1"] if pid == second else ["—", "—"])
+                             + [f'#{p["rank"]}', '#' + positions[p["name"]]])
+            buttons = self.page.locator("#standings button")
+            for i, value in enumerate((readings.get(pid, {}).get("power"), 0 if pid == first else 45,
+                                       p["total"], average(p))):
+                button = buttons.nth(i)
+                if i < 2 and pid not in readings:
+                    self.assertTrue(button.is_disabled())
+                    continue
+                button.click()
+                info = self.page.inner_text("#standingInfo")
+                self.assertIn(value if isinstance(value, str) else f"{value:,}", info)
+                self.assertIn("of " + str((3, 2, len(current), len(current))[i]), info)
+            buttons.last.click()
+            self.assertEqual(self.page.text_content("#standingInfo"), "")
+            self.page.click("#lang")
+            self.assertIn("평균", buttons.last.inner_text())
             self.assertFalse(self.page.evaluate("document.documentElement.scrollWidth > innerWidth"))
 
     def test_every_feature_has_a_test(self):

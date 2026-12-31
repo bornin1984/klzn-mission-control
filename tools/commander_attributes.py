@@ -16,31 +16,52 @@ def valid_alliance_roles(roles):
             and all(role in ("R1", "R2", "R3", "R4", "R5") for role in roles.values()))
 
 
-def capture_time(week, value):
-    """Compare instants even when two devices report different offsets."""
+def observation_instant(value):
+    """Read an ISO 8601 observedAt with seconds and a UTC offset."""
     if not isinstance(value, str) or not re.fullmatch(
             r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:Z|[+-]\d\d:\d\d)", value):
         raise ValueError("invalid observedAt")
     if value[-1] != "Z" and (int(value[-5:-3]) > 23 or int(value[-2:]) > 59):
         raise ValueError("invalid timezone offset")
-    instant = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def capture_time(week, value):
+    """Compare instants even when two devices report different offsets."""
+    instant = observation_instant(value)
     close = datetime.fromisoformat(week + "T21:00:00").replace(tzinfo=EASTERN) + timedelta(days=5)
     if not close <= instant < close + timedelta(days=7):
         raise ValueError("observedAt outside capture window")
     return instant
 
 
+def joined_days_capture_time(day, value):
+    """Joined captures are keyed by the Eastern date of the pass, not by week."""
+    instant = observation_instant(value)
+    if instant.astimezone(EASTERN).date().isoformat() != day:
+        raise ValueError("observedAt outside capture date")
+    return instant
+
+
 @dataclass(frozen=True)
 class Reading:
     value: object
-    week: str
+    week: str | None  # None for readings that do not belong to a weekly capture
     observed_at: str | None
+    source: str = "screenshot"  # "manual" when Sean supplied the reading by hand
 
     @property
     def observed_on(self):
         if self.observed_at is None or len(self.observed_at) == 10:
             return self.observed_at
-        return capture_time(self.week, self.observed_at).astimezone(EASTERN).date().isoformat()
+        instant = capture_time(self.week, self.observed_at) if self.week else observation_instant(self.observed_at)
+        return instant.astimezone(EASTERN).date().isoformat()
+
+
+def calculate_approximate_join_date(joined_days_ago):
+    """Observation date minus the days shown. The game rounds to whole days, so this can be off by a day."""
+    observed_on = date.fromisoformat(joined_days_ago.observed_on)
+    return (observed_on - timedelta(days=joined_days_ago.value)).isoformat()
 
 
 class CommanderAttributes:
@@ -67,15 +88,26 @@ class CommanderAttributes:
         elif order == self.latest and roster != self.roster:
             raise ValueError("Conflicting rosters at the same capture time")
         for pid, fields in rows.items():
-            records = self.records.setdefault(self.merged.get(pid, pid), {})
             for field, value in fields.items():
-                if value in ("", None):
-                    continue
-                previous = records.get(field)
-                if previous and previous[0] == order and previous[1].value != value:
-                    raise ValueError(f"Conflicting {field} for {pid} at {observed_at}")
-                if not previous or order > previous[0]:
-                    records[field] = (order, Reading(value, week, observed_at))
+                self._record(pid, field, order, Reading(value, week, observed_at))
+
+    def observe_joined_days(self, observed_at, captured, manual):
+        """Record "Joined N days ago" by ID. This never affects roles or the latest roster."""
+        instant = observation_instant(observed_at)
+        order = (instant.astimezone(EASTERN).date(), 2, instant)
+        for source, days_by_id in (("screenshot", captured), ("manual", manual)):
+            for pid, days in days_by_id.items():
+                self._record(pid, "joinedDaysAgo", order, Reading(days, None, observed_at, source))
+
+    def _record(self, pid, field, order, reading):
+        records = self.records.setdefault(self.merged.get(pid, pid), {})
+        if reading.value in ("", None):
+            return
+        previous = records.get(field)
+        if previous and previous[0] == order and previous[1].value != reading.value:
+            raise ValueError(f"Conflicting {field} for {pid} at {reading.observed_at}")
+        if not previous or order > previous[0]:
+            records[field] = (order, reading)
 
     def get_latest_commander_attributes(self, commander_id):
         pid = self.merged.get(commander_id, commander_id)
@@ -122,4 +154,11 @@ def load_attributes(root, *, observations=None):
                                              id=index.merged.get(pid, pid), name=row["Commander"],
                                              role=roles[pid], power=row["Power"] or None, hq=row["HQ Level"] or None))
         index.observe(week, when, rows)
+    for path in (root / "joined/captures").glob("*.csv"):
+        metadata = read(f"joined/identities/{path.stem}.json")
+        joined_days_capture_time(path.stem, metadata["observedAt"])
+        with path.open(encoding="utf-8", newline="") as f:
+            captured = {metadata["playerIds"][row["Commander"]]: int(row["Joined Days Ago"])
+                        for row in csv.DictReader(f)}
+        index.observe_joined_days(metadata["observedAt"], captured, metadata["manualDaysAgo"])
     return index

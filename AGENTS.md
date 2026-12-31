@@ -100,6 +100,9 @@ Outside that module, keep the event visible at the call site, for example `allia
 | `members/captures/<week>.csv` | Alliance Members evidence in roster order, Commander, Power and HQ Level. Locked |
 | `members/identities/<week>.json` | Members screenshot timestamp (date only for the Dec 30 legacy capture), roster count and exact captured names mapped to permanent player IDs. Locked |
 | `screenshots/klzn-members/<week>/` | Original roster and R5 screenshots in order. Locked. Raw Members files stay off Pages. The build generates `data/member-stats.json` with the latest power, HQ level and total kills per canonical ID and the date or week for each reading |
+| `joined/captures/<date>.csv` | How many days ago each commander joined, as shown in Alliance > Members > Manage. Keyed by observation date (Eastern), not week. Locked. See `joined/AGENTS.md` |
+| `joined/identities/<date>.json` | Timestamp, member count, confirmed player IDs, days Sean supplied by hand and commanders with no reading. Locked |
+| `screenshots/klzn-joined/<date>/` | One pop-up screenshot per captured row, `joined_NN.jpg` in row order. Locked. Raw Joined files stay off Pages. The build adds the latest reading and calculated approximate join date to `data/member-stats.json` and the AI reference |
 | `kills/` | Weekly kill count from Alliance > Strength Ranking > Kills. Show the latest cumulative count on commander profiles. Never sum weekly readings. See `kills/AGENTS.md` |
 | `shared/alliance-trains.js` | One mail parser and history lookup for train totals and commander profiles. Keep the Eastern arrival date as recorded. |
 | `trains/` | Alliance Train list (who conducted each train, and when). History page linked only through the rankings footer emoji. See `trains/AGENTS.md` |

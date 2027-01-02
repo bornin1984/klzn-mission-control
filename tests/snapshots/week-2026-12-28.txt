@@ -1,21 +1,21 @@
 VIEW Week of Dec 28–Jan 2
 SUMMARY
-Twiigy the snowman leads the alliance with 322.7M over 4 days
-17 commanders missed minimums 30 times
-10 zero days, from 7 commanders
+Twiigy the snowman leads the alliance with 345.2M over 5 days
+22 commanders missed minimums 44 times
+13 zero days, from 7 commanders
 Breanni missed minimums every day
 CR3WD joined the alliance
 CoopieDDog, Shan lex and Unreal Tourny left the alliance
 Best day: Hero Day (Thu), 90 of 95 hit the minimum
-Worst day: Building Day (Tue), 86 of 96 hit the minimum
+Worst day: Total Mobilization (Fri), 81 of 95 hit the minimum
 FIGURES
-7.95B
+8.97B
 alliance total
 97
 commanders ranked
-79
+74
 hit 3.6M minimum every day
-17
+22
 missed mins at least once
 HEAD
 Rank
@@ -27,102 +27,102 @@ Missed minimums
 Current streak
 Best streak
 ROWS
-1 | Twiigy the snowman | 322,689,482 | — | 0 | 0 | 8 | 8
-2 | mike4gets | 226,459,832 | — | 0 | 0 | 26 | 26
-3 | Maia oïo | 194,941,629 | — | 0 | 0 | 26 | 26
-4 | Jatixx | 182,626,153 | — | 0 | 0 | 26 | 26
-5 | BehindUAfterDark | 178,945,000 | — | 0 | 0 | 21 | 21
-6 | icebot | 174,055,898 | — | 0 | 0 | 26 | 26
-7 | melody willow | 158,491,093 | — | 0 | 0 | 26 | 26
-8 | Omegia Rio | 150,620,800 | — | 0 | 0 | 26 | 26
-9 | CF in 2027 | 149,408,273 | — | 0 | 0 | 26 | 26
-10 | Space Ghost C2C | 142,777,277 | — | 0 | 0 | 26 | 26
-11 | abstabs | 141,174,819 | — | 0 | 0 | 26 | 26
-12 | Thornzi | 135,518,941 | — | 0 | 0 | 8 | 11
-13 | Sherrie7 | 132,410,788 | — | 0 | 0 | 26 | 26
-14 | Hardleon77 | 130,902,036 | — | 0 | 0 | 26 | 26
-15 | Rump1e | 128,927,829 | — | 0 | 0 | 26 | 26
-16 | Whitepau | 126,838,862 | — | 0 | 0 | 26 | 26
-17 | Pac313 | 125,757,939 | — | 0 | 0 | 26 | 26
-18 | Gh0std0g Samura1 | 124,341,799 | — | 0 | 0 | 12 | 12
-19 | GRUMPA G3NX | 124,293,242 | — | 0 | 0 | 26 | 26
-20 | LemonyStickIt | 123,695,071 | — | 0 | 0 | 12 | 13
-21 | BellaMaeve | 123,063,441 | — | 0 | 0 | 26 | 26
-22 | Stephy wyk | 120,786,878 | — | 0 | 0 | 26 | 26
-23 | MHJT | 119,658,396 | — | 0 | 0 | 26 | 26
-24 | xxHerc | 118,943,280 | — | 0 | 0 | 6 | 11
-25 | ScreamQueen90 | 117,651,941 | — | 0 | 0 | 26 | 26
-26 | Foxxy Claus | 117,179,253 | — | 0 | 0 | 26 | 26
-27 | JackDolph | 112,244,136 | — | 0 | 0 | 7 | 11
-28 | DashingThruTheSnow | 111,195,274 | — | 0 | 0 | 8 | 17
-29 | Law Prime X | 108,838,328 | — | 0 | 0 | 26 | 26
-30 | DWAB | 107,778,778 | — | 0 | 0 | 26 | 26
-31 | BongoMan69 | 105,778,900 | — | 0 | 0 | 26 | 26
-32 | Dark BS | 102,572,782 | — | 0 | 0 | 26 | 26
-33 | Starborn Archer | 102,066,003 | — | 0 | 0 | 26 | 26
-34 | Chavo661 | 101,729,138 | — | 0 | 0 | 26 | 26
-35 | woodman22 | 101,145,847 | — | 0 | 0 | 4 | 21
-36 | Schrödingers cat | 98,025,447 | — | 0 | 0 | 8 | 8
-37 | CR3WD | 96,665,289 | — | 0 | 0 | 4 | 4
-38 | Sir Cosmo | 95,934,068 | — | 0 | 0 | 26 | 26
-39 | RAMSÉS II | 94,937,450 | — | 0 | 0 | 14 | 14
-40 | ChocoNugget | 93,965,713 | — | 0 | 0 | 11 | 11
-41 | ROSIÉ | 92,639,423 | — | 0 | 0 | 26 | 26
-42 | JayD2 | 91,591,948 | — | 0 | 0 | 26 | 26
-43 | Sus Shi | 91,180,157 | — | 0 | 0 | 25 | 25
-44 | iceman5150 | 89,667,001 | — | 0 | 0 | 14 | 14
-45 | Pegasus2786 | 87,580,483 | — | 0 | 0 | 26 | 26
-46 | DubyaDoozie | 87,406,150 | — | 0 | 0 | 15 | 15
-47 | kurios2026 | 85,640,304 | — | 0 | 0 | 26 | 26
-48 | BoneInTheNewYear | 85,081,660 | — | 0 | 0 | 26 | 26
-49 | Yodeling ViXen | 84,118,760 | — | 0 | 0 | 9 | 16
-50 | Dark Hulk13 | 80,926,556 | — | 1 | 1 | 0 | 10
-51 | TheMissouriMonarch | 80,305,640 | — | 0 | 0 | 26 | 26
-52 | Jas0n79 | 70,153,442 | — | 0 | 0 | 26 | 26
-53 | Butter waffles | 69,241,251 | — | 0 | 0 | 26 | 26
-54 | Johnboy75 | 68,341,405 | — | 0 | 0 | 14 | 14
-55 | Lunnster | 60,561,700 | — | 0 | 0 | 26 | 26
-56 | King Tupezilla | 59,372,139 | — | 1 | 1 | 2 | 2
-57 | LilBunbun | 55,036,846 | — | 0 | 0 | 5 | 5
-58 | ThickerDRicker | 54,041,829 | — | 0 | 0 | 26 | 26
-59 | GoodGoodGod1883 | 53,110,817 | — | 0 | 0 | 26 | 26
-60 | Luptown | 52,647,885 | — | 0 | 0 | 19 | 19
-61 | Six Stars | 51,310,178 | — | 0 | 0 | 26 | 26
-62 | JILLIANSDAD 2 | 50,323,979 | — | 0 | 0 | 26 | 26
-63 | cubsfan80 | 46,215,766 | — | 0 | 0 | 5 | 8
-64 | NotMistressSam | 44,998,921 | — | 0 | 0 | 21 | 21
-65 | Lendawg1998 | 44,632,972 | — | 1 | 1 | 3 | 3
-66 | AdmiralAbe | 43,443,473 | — | 0 | 0 | 9 | 16
-67 | Pier02026 | 43,030,852 | — | 0 | 1 | 3 | 6
-68 | VibezTown | 42,783,050 | — | 0 | 0 | 9 | 9
-69 | 붕어빵123 | 39,852,935 | — | 0 | 0 | 8 | 11
-70 | Renutgade | 38,433,388 | — | 0 | 0 | 8 | 9
-71 | Johnny Boy 101 | 38,136,052 | — | 0 | 0 | 6 | 6
-72 | Clover Trini | 37,692,007 | — | 0 | 0 | 8 | 10
-73 | ColBeeKeeper | 37,268,454 | — | 0 | 0 | 26 | 26
-74 | obakekuma | 36,415,267 | — | 0 | 0 | 5 | 5
-75 | Vashthe stampeed | 35,880,413 | — | 0 | 0 | 26 | 26
-76 | Softails | 34,153,176 | — | 0 | 1 | 3 | 5
-77 | 3nips | 33,856,541 | — | 0 | 0 | 8 | 11
-78 | xMilz | 33,706,110 | — | 0 | 0 | 8 | 17
-79 | Aceverse | 32,264,105 | — | 0 | 0 | 23 | 23
-80 | Strength N Honor | 32,206,252 | — | 0 | 0 | 5 | 5
-81 | FabianoBR | 31,575,317 | — | 0 | 0 | 8 | 11
-82 | Equipo R | 29,631,061 | — | 0 | 0 | 26 | 26
-83 | DkdaHalswBowsvNallzy | 28,206,050 | — | 0 | 0 | 8 | 8
-84 | GhostMilkTea | 25,150,046 | — | 3 | 3 | 1 | 5
-85 | DanteDolly | 23,751,289 | — | 0 | 1 | 1 | 5
-86 | njlittlefish | 22,473,257 | — | 0 | 0 | 26 | 26
-87 | TeenyTaco | 21,620,681 | — | 2 | 2 | 0 | 4
-88 | CoopieDDog* | 21,437,789 | — | 0 | 0 | 0 | 25
-89 | MikeJ62 | 20,986,802 | — | 0 | 3 | 1 | 2
-90 | Becky3u | 18,528,220 | — | 0 | 1 | 1 | 6
-91 | FranchiseIce | 18,506,127 | — | 0 | 2 | 1 | 3
-92 | Jamkers | 16,100,846 | — | 1 | 1 | 2 | 10
-93 | GSXRRyder | 15,715,186 | — | 0 | 2 | 1 | 1
-94 | Consider1234 | 13,816,529 | — | 0 | 2 | 0 | 2
-95 | ULTRA Vegeta | 11,924,816 | — | 0 | 3 | 0 | 1
-96 | Breanni | 9,666,951 | — | 0 | 4 | 0 | 1
+1 | Twiigy the snowman | 345,177,512 | — | 0 | 0 | 9 | 9
+2 | mike4gets | 253,012,742 | — | 0 | 0 | 27 | 27
+3 | BehindUAfterDark | 211,155,400 | — | 0 | 0 | 22 | 22
+4 | Jatixx | 206,451,943 | — | 0 | 0 | 27 | 27
+5 | melody willow | 201,678,523 | — | 0 | 0 | 27 | 27
+6 | Maia oïo | 198,662,289 | — | 0 | 0 | 27 | 27
+7 | icebot | 186,206,228 | — | 0 | 0 | 27 | 27
+8 | Space Ghost C2C | 179,634,797 | — | 0 | 0 | 27 | 27
+9 | CF in 2027 | 168,745,034 | — | 0 | 0 | 27 | 27
+10 | Omegia Rio | 156,617,212 | — | 0 | 0 | 27 | 27
+11 | abstabs | 153,942,368 | — | 0 | 0 | 27 | 27
+12 | Rump1e | 152,185,239 | — | 0 | 0 | 27 | 27
+13 | Whitepau | 148,289,972 | — | 0 | 0 | 27 | 27
+14 | Foxxy Claus | 146,661,772 | — | 0 | 0 | 27 | 27
+15 | Thornzi | 144,596,041 | — | 0 | 0 | 9 | 11
+16 | Hardleon77 | 143,316,486 | — | 0 | 0 | 27 | 27
+17 | Sherrie7 | 142,734,268 | — | 0 | 0 | 27 | 27
+18 | Pac313 | 138,034,029 | — | 0 | 0 | 27 | 27
+19 | ScreamQueen90 | 137,440,841 | — | 0 | 0 | 27 | 27
+20 | Stephy wyk | 137,318,018 | — | 0 | 0 | 27 | 27
+21 | GRUMPA G3NX | 135,184,382 | — | 0 | 0 | 27 | 27
+22 | Gh0std0g Samura1 | 134,437,991 | — | 0 | 0 | 13 | 13
+23 | Law Prime X | 131,975,828 | — | 0 | 0 | 27 | 27
+24 | MHJT | 131,122,202 | — | 0 | 0 | 27 | 27
+25 | BellaMaeve | 130,415,391 | — | 0 | 0 | 27 | 27
+26 | xxHerc | 130,187,102 | — | 0 | 0 | 7 | 11
+27 | Sus Shi | 129,002,387 | — | 0 | 0 | 26 | 26
+28 | Dark BS | 128,701,402 | — | 0 | 0 | 27 | 27
+29 | LemonyStickIt | 128,131,621 | — | 0 | 0 | 13 | 13
+30 | BongoMan69 | 121,785,760 | — | 0 | 0 | 27 | 27
+31 | JackDolph | 119,002,626 | — | 0 | 0 | 8 | 11
+32 | DashingThruTheSnow | 118,587,424 | — | 0 | 0 | 9 | 17
+33 | Starborn Archer | 116,840,253 | — | 0 | 0 | 27 | 27
+34 | DWAB | 115,328,848 | — | 0 | 0 | 27 | 27
+35 | Schrödingers cat | 111,790,451 | — | 0 | 0 | 9 | 9
+36 | BoneInTheNewYear | 110,822,596 | — | 0 | 0 | 27 | 27
+37 | Chavo661 | 110,481,576 | — | 0 | 0 | 27 | 27
+38 | woodman22 | 109,116,112 | — | 0 | 0 | 5 | 21
+39 | RAMSÉS II | 109,036,280 | — | 0 | 0 | 15 | 15
+40 | ChocoNugget | 107,945,443 | — | 0 | 0 | 12 | 12
+41 | Pegasus2786 | 103,239,313 | — | 0 | 0 | 27 | 27
+42 | ROSIÉ | 101,501,423 | — | 0 | 0 | 27 | 27
+43 | Sir Cosmo | 101,281,448 | — | 0 | 0 | 27 | 27
+44 | JayD2 | 100,985,416 | — | 0 | 0 | 27 | 27
+45 | CR3WD | 99,332,092 | — | 0 | 1 | 0 | 4
+46 | iceman5150 | 96,290,656 | — | 0 | 0 | 15 | 15
+47 | TheMissouriMonarch | 92,940,140 | — | 0 | 0 | 27 | 27
+48 | kurios2026 | 92,853,944 | — | 0 | 0 | 27 | 27
+49 | DubyaDoozie | 92,777,440 | — | 0 | 0 | 16 | 16
+50 | Yodeling ViXen | 87,497,621 | — | 0 | 1 | 0 | 16
+51 | Dark Hulk13 | 83,707,406 | — | 1 | 2 | 0 | 10
+52 | Butter waffles | 82,859,858 | — | 0 | 0 | 27 | 27
+53 | Johnboy75 | 77,708,364 | — | 0 | 0 | 15 | 15
+54 | Jas0n79 | 73,140,732 | — | 0 | 1 | 0 | 26
+55 | LilBunbun | 73,076,226 | — | 0 | 0 | 6 | 6
+56 | ThickerDRicker | 68,949,069 | — | 0 | 0 | 27 | 27
+57 | Lunnster | 66,494,079 | — | 0 | 0 | 27 | 27
+58 | GoodGoodGod1883 | 63,669,751 | — | 0 | 0 | 27 | 27
+59 | King Tupezilla | 59,372,139 | — | 2 | 2 | 0 | 2
+60 | Luptown | 59,063,084 | — | 0 | 0 | 20 | 20
+61 | JILLIANSDAD 2 | 57,998,969 | — | 0 | 0 | 27 | 27
+62 | Six Stars | 57,937,928 | — | 0 | 0 | 27 | 27
+63 | NotMistressSam | 53,084,081 | — | 0 | 0 | 22 | 22
+64 | cubsfan80 | 50,546,206 | — | 0 | 0 | 6 | 8
+65 | 붕어빵123 | 50,040,840 | — | 0 | 0 | 9 | 11
+66 | Pier02026 | 49,335,926 | — | 0 | 1 | 4 | 6
+67 | AdmiralAbe | 49,131,757 | — | 0 | 0 | 10 | 16
+68 | Renutgade | 47,455,333 | — | 0 | 0 | 9 | 9
+69 | VibezTown | 46,118,090 | — | 0 | 1 | 0 | 9
+70 | Vashthe stampeed | 45,271,733 | — | 0 | 0 | 27 | 27
+71 | Lendawg1998 | 44,632,972 | — | 2 | 2 | 0 | 3
+72 | obakekuma | 44,137,567 | — | 0 | 0 | 6 | 6
+73 | Johnny Boy 101 | 42,109,892 | — | 0 | 0 | 7 | 7
+74 | GhostMilkTea | 41,414,786 | — | 3 | 3 | 2 | 5
+75 | ColBeeKeeper | 41,197,400 | — | 0 | 0 | 27 | 27
+76 | Clover Trini | 41,077,457 | — | 0 | 1 | 0 | 10
+77 | Softails | 38,790,866 | — | 0 | 1 | 4 | 5
+78 | Aceverse | 38,466,485 | — | 0 | 0 | 24 | 24
+79 | xMilz | 37,723,684 | — | 0 | 0 | 9 | 17
+80 | 3nips | 37,604,044 | — | 0 | 0 | 9 | 11
+81 | FabianoBR | 36,886,149 | — | 0 | 0 | 9 | 11
+82 | Strength N Honor | 36,607,480 | — | 0 | 0 | 6 | 6
+83 | TeenyTaco | 34,273,467 | — | 2 | 2 | 1 | 4
+84 | Equipo R | 34,184,011 | — | 0 | 0 | 27 | 27
+85 | DkdaHalswBowsvNallzy | 32,911,070 | — | 0 | 0 | 9 | 9
+86 | njlittlefish | 28,039,937 | — | 0 | 0 | 27 | 27
+87 | DanteDolly | 26,850,589 | — | 0 | 2 | 0 | 5
+88 | MikeJ62 | 24,620,040 | — | 0 | 3 | 2 | 2
+89 | Becky3u | 22,506,535 | — | 0 | 1 | 2 | 6
+90 | CoopieDDog* | 21,437,789 | — | 0 | 0 | 0 | 25
+91 | FranchiseIce | 21,136,456 | — | 0 | 3 | 0 | 3
+92 | GSXRRyder | 18,758,313 | — | 0 | 3 | 0 | 1
+93 | Consider1234 | 17,468,384 | — | 0 | 2 | 1 | 2
+94 | Jamkers | 16,100,846 | — | 2 | 2 | 0 | 10
+95 | ULTRA Vegeta | 14,410,966 | — | 0 | 4 | 0 | 1
+96 | Breanni | 12,189,366 | — | 0 | 5 | 0 | 1
 97 | Unreal Tourny* | 0 | — | 1 | 1 | 0 | 1
 NOTES
 * Joined or left the alliance during the week, so their total does not cover every day.
